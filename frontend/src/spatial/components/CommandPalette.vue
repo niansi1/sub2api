@@ -3,10 +3,10 @@
     <transition name="cmd-fade">
       <div
         v-if="commandPaletteOpen"
-        class="fixed inset-0 z-[70] flex items-start justify-center bg-slate-950/45 px-4 pt-[12vh] backdrop-blur-md dark:bg-black/65"
+        class="fixed inset-0 z-[70] flex items-start justify-center bg-slate-950/40 px-4 pt-[12vh] backdrop-blur-md dark:bg-black/65"
         @click.self="closeCommandPalette"
       >
-        <div class="w-full max-w-xl" role="dialog" aria-modal="true" :aria-label="t('home.lidar.cmd.title')">
+        <div class="w-full max-w-xl" role="dialog" aria-modal="true" :aria-label="st('cmd.title')">
           <LiquidGlassSurface variant="sheet" :interactive="false" class="lg-popover-glass overflow-hidden">
             <!-- Search Input Header -->
             <div class="flex items-center gap-3 border-b border-black/8 px-4 py-3.5 dark:border-white/12">
@@ -16,7 +16,7 @@
                 v-model="query"
                 type="text"
                 class="w-full bg-transparent text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white dark:placeholder:text-dark-400"
-                :placeholder="t('home.lidar.cmd.placeholder')"
+                :placeholder="st('cmd.placeholder')"
                 @keydown.down.prevent="moveSelection(1)"
                 @keydown.up.prevent="moveSelection(-1)"
                 @keydown.enter.prevent="executeSelected"
@@ -33,7 +33,7 @@
             <div class="max-h-[54vh] overflow-y-auto p-2.5">
               <div v-if="entries.length === 0" class="py-10 text-center">
                 <p class="font-mono text-xs uppercase tracking-widest text-slate-400 dark:text-dark-400">
-                  {{ t('home.lidar.cmd.empty') }}
+                  {{ st('cmd.empty') }}
                 </p>
               </div>
 
@@ -78,10 +78,10 @@
 
             <!-- Footer Keycap Legend -->
             <div class="flex items-center justify-between border-t border-black/8 bg-black/[0.02] px-4 py-2 font-mono text-[10px] text-slate-500 dark:border-white/10 dark:bg-white/[0.02] dark:text-dark-400">
-              <span>SPATIAL COMMAND // LIDAR OS</span>
+              <span>LIQUID GLASS // SPATIAL COMMAND</span>
               <div class="flex items-center gap-3">
-                <span>↑↓ {{ t('home.lidar.cmd.navigate') }}</span>
-                <span>↵ {{ t('home.lidar.cmd.select') }}</span>
+                <span>↑↓ {{ st('cmd.navigate') }}</span>
+                <span>↵ {{ st('cmd.select') }}</span>
               </div>
             </div>
           </LiquidGlassSurface>
@@ -95,11 +95,13 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { useCommandPalette, useSpatialNavigation } from '@/composables/useSpatialNavigation'
-import { useColorTheme } from '@/composables/useColorTheme'
-import { useLidarBackground } from '@/composables/useLidarBackground'
-import { useLayoutMode } from '@/composables/useLayoutMode'
-import LiquidGlassSurface from '@/components/common/LiquidGlassSurface.vue'
+import { useCommandPalette, useSpatialNavigation } from '../composables/useSpatialNavigation'
+import { useColorTheme } from '../composables/useColorTheme'
+import { useGlassMaterial } from '../composables/useGlassMaterial'
+import { useLidarBackground } from '../composables/useLidarBackground'
+import { useLayoutMode } from '../composables/useLayoutMode'
+import { useSpatialI18n } from '../locales'
+import LiquidGlassSurface from './LiquidGlassSurface.vue'
 import Icon from '@/components/icons/Icon.vue'
 
 interface PaletteEntry {
@@ -114,19 +116,21 @@ interface PaletteEntry {
 
 const router = useRouter()
 const { t } = useI18n()
+const { st } = useSpatialI18n()
 const { commandPaletteOpen, closeCommandPalette, toggleCommandPalette } = useCommandPalette()
 const { flatNavItems } = useSpatialNavigation()
 const { setColorTheme } = useColorTheme()
+const { setGlassMaterial } = useGlassMaterial()
 const { lidarBgEnabled, toggleLidarBg } = useLidarBackground()
-const { layoutMode, toggleLayoutMode } = useLayoutMode()
+const { layoutMode, dockVisible, toggleLayoutMode, toggleDockVisible } = useLayoutMode()
 
 const inputRef = ref<HTMLInputElement | null>(null)
 const query = ref('')
 const selectedIndex = ref(0)
 
 const allEntries = computed<PaletteEntry[]>(() => {
-  const navGroup = t('home.lidar.cmd.groupRoutes')
-  const actionGroup = t('home.lidar.cmd.groupActions')
+  const navGroup = st('cmd.groupRoutes')
+  const actionGroup = st('cmd.groupActions')
 
   const routeEntries: PaletteEntry[] = flatNavItems.value.map((item) => ({
     id: `route:${item.path}`,
@@ -142,31 +146,67 @@ const allEntries = computed<PaletteEntry[]>(() => {
 
   const actionEntries: PaletteEntry[] = [
     {
+      id: 'act:glass-clear',
+      group: actionGroup,
+      label: `${st('glass.materialLabel')}: ${st('glass.modes.clear')}`,
+      hint: 'OPTICS // CRYSTAL LIQUID GLASS',
+      iconName: 'sparkles',
+      searchText: 'liquid glass clear crystal refraction 液态玻璃 晶透 折射',
+      action: () => setGlassMaterial('clear')
+    },
+    {
+      id: 'act:glass-regular',
+      group: actionGroup,
+      label: `${st('glass.materialLabel')}: ${st('glass.modes.regular')}`,
+      hint: 'OPTICS // ADAPTIVE FROST GLASS',
+      iconName: 'sparkles',
+      searchText: 'liquid glass regular frost adaptive 液态玻璃 柔雾 磨砂',
+      action: () => setGlassMaterial('regular')
+    },
+    {
+      id: 'act:glass-prism',
+      group: actionGroup,
+      label: `${st('glass.materialLabel')}: ${st('glass.modes.prism')}`,
+      hint: 'OPTICS // RGB PRISM DISPERSION',
+      iconName: 'sparkles',
+      searchText: 'liquid glass prism rainbow rgb dispersion 液态玻璃 棱镜 色散',
+      action: () => setGlassMaterial('prism')
+    },
+    {
       id: 'act:theme-astral',
       group: actionGroup,
-      label: t('home.lidar.themes.astral'),
+      label: st('themes.astral'),
       hint: 'PALETTE // ASTRAL IRIS',
       iconName: 'sparkles',
       searchText: 'astral iris plasma theme palette 靛紫 配色 主题',
       action: () => setColorTheme('astral')
     },
     {
+      id: 'act:theme-glacier',
+      group: actionGroup,
+      label: st('themes.glacier'),
+      hint: 'PALETTE // ALPINE GLACIER',
+      iconName: 'sparkles',
+      searchText: 'glacier tahoe azure ice theme palette 极光 冰川 青岚 配色 主题',
+      action: () => setColorTheme('glacier')
+    },
+    {
       id: 'act:theme-magma',
       group: actionGroup,
-      label: t('home.lidar.themes.magma'),
+      label: st('themes.magma'),
       hint: 'PALETTE // SOLAR MAGMA',
       iconName: 'sparkles',
       searchText: 'magma amber thermal theme palette 熔岩 琥珀 配色 主题',
       action: () => setColorTheme('magma')
     },
     {
-      id: 'act:theme-glacier',
+      id: 'act:theme-prism',
       group: actionGroup,
-      label: t('home.lidar.themes.glacier'),
-      hint: 'PALETTE // ALPINE GLACIER',
+      label: st('themes.prism'),
+      hint: 'PALETTE // LIQUID EMERALD',
       iconName: 'sparkles',
-      searchText: 'glacier azure ice theme palette 极光 青岚 配色 主题',
-      action: () => setColorTheme('glacier')
+      searchText: 'prism emerald aurora theme palette 翡翠 流光 配色 主题',
+      action: () => setColorTheme('prism')
     },
     {
       id: 'act:dark-light',
@@ -189,7 +229,7 @@ const allEntries = computed<PaletteEntry[]>(() => {
     {
       id: 'act:lidar-bg',
       group: actionGroup,
-      label: lidarBgEnabled.value ? t('home.lidar.toggleAmbientOn') : t('home.lidar.toggleAmbientOff'),
+      label: lidarBgEnabled.value ? st('toggleAmbientOn') : st('toggleAmbientOff'),
       hint: 'ENGINE // AMBIENT 3D LIDAR',
       iconName: 'globe',
       searchText: 'lidar point cloud background 点云 背景 特效',
@@ -198,11 +238,20 @@ const allEntries = computed<PaletteEntry[]>(() => {
     {
       id: 'act:layout-mode',
       group: actionGroup,
-      label: layoutMode.value === 'island' ? t('home.lidar.layoutToSidebar') : t('home.lidar.layoutToIsland'),
+      label: layoutMode.value === 'island' ? st('layoutToSidebar') : st('layoutToIsland'),
       hint: 'LAYOUT // ISLAND ↔ SIDEBAR',
       iconName: 'swap',
       searchText: 'layout sidebar island dock 布局 侧边栏 导航岛',
       action: () => toggleLayoutMode()
+    },
+    {
+      id: 'act:dock-toggle',
+      group: actionGroup,
+      label: `${st('glass.dockLabel')}: ${dockVisible.value ? st('glass.off') : st('glass.on')}`,
+      hint: 'DOCK // FLOATING GLASS CAPSULE',
+      iconName: 'grid',
+      searchText: 'dock bottom quick bar 底部坞 悬浮坞 快捷栏',
+      action: () => toggleDockVisible()
     }
   ]
 

@@ -5,6 +5,7 @@ import { useAdminSettingsStore, useAppStore, useAuthStore } from '@/stores'
 import { FeatureFlags, isFeatureFlagEnabled } from '@/utils/featureFlags'
 import { resolveSiteBillingMode } from '@/utils/siteBillingMode'
 import { useBatchImageAccess } from '@/composables/useBatchImageAccess'
+import { useSpatialI18n } from '../locales'
 
 export interface SpatialNavLink {
   path: string
@@ -52,6 +53,7 @@ export function useCommandPalette() {
 export function useSpatialNavigation() {
   const route = useRoute()
   const { t } = useI18n()
+  const { st } = useSpatialI18n()
   const appStore = useAppStore()
   const authStore = useAuthStore()
   const adminSettingsStore = useAdminSettingsStore()
@@ -246,7 +248,7 @@ export function useSpatialNavigation() {
       const domains: SpatialNavDomain[] = []
 
       // 01 · Overview (Direct click -> /admin/dashboard)
-      const overviewLabel = t('home.lidar.nav.overview')
+      const overviewLabel = st('nav.overview')
       const overviewItems: SpatialNavLink[] = [
         {
           path: '/admin/dashboard',
@@ -279,7 +281,7 @@ export function useSpatialNavigation() {
       })
 
       // 02 · Compute & Routing (Accounts, Groups, Channels, Proxies, Plugins)
-      const computeLabel = t('home.lidar.nav.compute')
+      const computeLabel = st('nav.compute')
       const computeItems: SpatialNavLink[] = [
         {
           path: '/admin/accounts',
@@ -351,7 +353,7 @@ export function useSpatialNavigation() {
       })
 
       // 03 · Users & Commerce (Users, Subscriptions, Orders, Redeem, Promo, Affiliates, Announcements)
-      const commerceLabel = t('home.lidar.nav.commerce')
+      const commerceLabel = st('nav.commerce')
       const commerceItems: SpatialNavLink[] = []
       if (!isSimple.value) {
         commerceItems.push({
@@ -477,7 +479,7 @@ export function useSpatialNavigation() {
       })
 
       // 04 · Telemetry & Security (Usage, Ops, Risk Control, Prompt Audit, Audit Logs)
-      const telemetryLabel = t('home.lidar.nav.telemetry')
+      const telemetryLabel = st('nav.telemetry')
       const telemetryItems: SpatialNavLink[] = [
         {
           path: '/admin/usage',
@@ -542,7 +544,7 @@ export function useSpatialNavigation() {
       })
 
       // 05 · System & Personal Space (Split cleanly so admin vs personal never collide!)
-      const systemLabel = t('home.lidar.nav.systemSpace')
+      const systemLabel = st('nav.systemSpace')
       const systemPrimary: SpatialNavLink[] = [
         {
           path: '/admin/settings',
@@ -603,7 +605,7 @@ export function useSpatialNavigation() {
     // Regular User Navigation Domains (4 sleek direct/grouped pills)
     if (appStore.backendModeEnabled) return []
 
-    const selfItems = buildSelfItems(true, 'workspace', t('home.lidar.nav.workspace'))
+    const selfItems = buildSelfItems(true, 'workspace', st('nav.workspace'))
     const primaryPaths = new Set(['/dashboard', '/keys', '/usage'])
     const userDomains: SpatialNavDomain[] = []
 
@@ -642,7 +644,7 @@ export function useSpatialNavigation() {
     }
     const moreItems = selfItems.filter((i) => !primaryPaths.has(i.path))
     if (moreItems.length > 0) {
-      const moreLabel = t('home.lidar.nav.services')
+      const moreLabel = st('nav.services')
       userDomains.push({
         id: 'u-services',
         code: '04',
@@ -669,7 +671,7 @@ export function useSpatialNavigation() {
         path: '/model-plaza',
         label: t('nav.modelPlaza'),
         domainId: 'overview',
-        domainLabel: t('home.lidar.nav.overview'),
+        domainLabel: st('nav.overview'),
         iconName: 'grid',
         keywords: 'model plaza pricing 模型广场 价格'
       })

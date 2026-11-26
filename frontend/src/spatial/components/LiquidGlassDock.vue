@@ -1,0 +1,143 @@
+<template>
+  <nav
+    v-if="dockItems.length > 0"
+    class="pointer-events-none fixed inset-x-0 bottom-3.5 z-30 flex justify-center px-3 print:hidden"
+    :aria-label="st('nav.dockNav')"
+  >
+    <LiquidGlassSurface
+      variant="pill"
+      tone="elevated"
+      :interactive="true"
+      class="pointer-events-auto max-w-full px-1.5 py-1.5"
+    >
+      <div ref="trackRef" class="relative flex items-center gap-0.5 sm:gap-1">
+        <!-- Fluid Sliding Active Glass Droplet -->
+        <span
+          v-show="indicatorVisible"
+          class="lg-sliding-indicator"
+          :style="indicatorStyle"
+          aria-hidden="true"
+        ></span>
+
+        <router-link
+          v-for="(item, idx) in dockItems"
+          :key="item.path"
+          :ref="(el) => setItemRef(el, idx)"
+          :to="item.path"
+          class="group relative z-10 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5"
+          :class="
+            isPathActive(item.path)
+              ? 'text-slate-950 dark:text-white'
+              : 'text-slate-600 hover:text-slate-950 dark:text-dark-200 dark:hover:text-white'
+          "
+          :title="item.label"
+        >
+          <Icon
+            :name="(item.iconName as any)"
+            size="sm"
+            class="shrink-0 transition-transform duration-200 group-hover:scale-110"
+            :class="isPathActive(item.path) ? 'text-primary-600 dark:text-primary-300' : 'opacity-80'"
+          />
+          <span class="hidden max-w-[92px] truncate md:inline">{{ item.label }}</span>
+        </router-link>
+
+        <!-- Vertical Hairline -->
+        <span class="mx-1 h-5 w-px bg-black/10 dark:bg-white/15" aria-hidden="true"></span>
+
+        <!-- Quick Spotlight Command Palette Capsule -->
+        <button
+          type="button"
+          @click="openCommandPalette"
+          class="relative z-10 inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 font-mono text-[11px] font-semibold text-slate-600 transition-all hover:-translate-y-0.5 hover:bg-black/5 hover:text-slate-950 dark:text-dark-200 dark:hover:bg-white/10 dark:hover:text-white"
+          :title="st('cmd.openHint')"
+          :aria-label="st('cmd.openHint')"
+        >
+          <Icon name="search" size="xs" />
+          <span class="hidden sm:inline">⌘K</span>
+        </button>
+      </div>
+    </LiquidGlassSurface>
+  </nav>
+</template>
+
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type ComponentPublicInstance } from 'vue'
+import { useRoute } from 'vue-router'
+import Icon from '@/components/icons/Icon.vue'
+import LiquidGlassSurface from './LiquidGlassSurface.vue'
+import { useCommandPalette, useSpatialNavigation, type SpatialNavLink } from '../composables/useSpatialNavigation'
+import { useSpatialI18n } from '../locales'
+
+const route = useRoute()
+const { st } = useSpatialI18n()
+const { navDomains, isPathActive } = useSpatialNavigation()
+const { openCommandPalette } = useCommandPalette()
+
+const dockItems = computed<SpatialNavLink[]>(() => {
+  const picked: SpatialNavLink[] = []
+  const seen = new Set<string>()
+  for (const domain of navDomains.value) {
+    const primary = domain.items[0]
+    if (primary && !seen.has(primary.path)) {
+      seen.add(primary.path)
+      picked.push(primary)
+    }
+    if (picked.length >= 5) break
+  }
+  return picked
+})
+
+const trackRef = ref<HTMLElement | null>(null)
+const itemEls = ref<Array<HTMLElement | null>>([])
+const indicatorLeft = ref(0)
+const indicatorWidth = ref(0)
+const indicatorVisible = ref(false)
+let resizeObserver: ResizeObserver | null = null
+
+function setItemRef(el: Element | ComponentPublicInstance | null, idx: number) {
+  if (!el) {
+    itemEls.value[idx] = null
+    return
+  }
+  itemEls.value[idx] = '$el' in el ? (el.$el as HTMLElement) : (el as HTMLElement)
+}
+
+const indicatorStyle = computed(() => ({
+  width: `${indicatorWidth.value}px`,
+  transform: `translateX(${indicatorLeft.value}px)`
+}))
+
+function updateIndicator() {
+  const activeIdx = dockItems.value.findIndex((item) => isPathActive(item.path))
+  const el = activeIdx >= 0 ? itemEls.value[activeIdx] : null
+  if (!el || !trackRef.value) {
+    indicatorVisible.value = false
+    return
+  }
+  indicatorLeft.value = el.offsetLeft
+  indicatorWidth.value = el.offsetWidth
+  indicatorVisible.value = indicatorWidth.value > 0
+}
+
+watch(
+  () => [route.path, dockItems.value.length],
+  () => {
+    void nextTick(updateIndicator)
+  },
+  { immediate: true }
+)
+
+onMounted(() => {
+  void nextTick(updateIndicator)
+  if (typeof ResizeObserver !== 'undefined' && trackRef.value) {
+    resizeObserver = new ResizeObserver(() => updateIndicator())
+    resizeObserver.observe(trackRef.value)
+  }
+  window.addEventListener('resize', updateIndicator, { passive: true })
+})
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+  window.removeEventListener('resize', updateIndicator)
+})
+</script>

@@ -1,0 +1,265 @@
+/* ============================================================================
+ * Spatial Liquid Glass OS — Global Cockpit & CRUD Transformation Layer
+ * Elevates ALL 50+ untouched upstream views (Tables, Filters, Pagination,
+ * Cards, Empty States, Dialogs, Switches, Badges) into true Apple Liquid Glass
+ * while keeping every upstream CRUD `.vue` template 100% unmodified.
+ * ============================================================================ */
+
+/* 1. Spatial Topographical Precision Grid (L0 Living Stage) */
+.spatial-topo-grid {
+  background-image:
+    radial-gradient(circle at 1px 1px, rgb(var(--color-primary-700) / 0.1) 1px, transparent 0),
+    linear-gradient(to right, rgb(var(--color-primary-700) / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--color-primary-700) / 0.035) 1px, transparent 1px);
+  background-size: 32px 32px, 128px 128px, 128px 128px;
+  -webkit-mask-image: radial-gradient(ellipse 84% 76% at 50% 35%, #000 38%, transparent 100%);
+  mask-image: radial-gradient(ellipse 84% 76% at 50% 35%, #000 38%, transparent 100%);
+}
+
+.dark .spatial-topo-grid {
+  background-image:
+    radial-gradient(circle at 1px 1px, rgb(var(--color-primary-300) / 0.15) 1px, transparent 0),
+    linear-gradient(to right, rgb(var(--color-primary-300) / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--color-primary-300) / 0.045) 1px, transparent 1px);
+  background-size: 32px 32px, 128px 128px, 128px 128px;
+}
+
+/* 2. Desktop Spatial Island Mode: Hide Legacy Sidebar cleanly (Mobile Drawer untouched!) */
+@media (min-width: 1024px) {
+  html[data-layout-mode='island'] aside.sidebar {
+    display: none !important;
+  }
+
+  /* Crisp clearance under the 3-Island Top Chrome (and optional Bottom Dock) */
+  html[data-layout-mode='island'] .table-page-layout {
+    height: calc(100vh - 11.25rem);
+  }
+
+  html[data-layout-mode='island'][data-spatial-dock='on'] .table-page-layout {
+    height: calc(100vh - 14.25rem);
+  }
+}
+
+/* 3. Allow popovers / dropdowns inside LiquidGlassSurface + High-Legibility Popover Glass */
+.lg-surface.overflow-visible {
+  overflow: visible !important;
+}
+
+.lg-surface.overflow-visible > .lg-specular-rim,
+.lg-surface.overflow-visible > .lg-caustic-sheen,
+.lg-surface.overflow-visible > .lg-lens-glint {
+  border-radius: inherit;
+}
+
+/* Elevated Refractive Popover Sheet (High contrast over bright hero or dense table text) */
+.lg-surface.lg-popover-glass {
+  background: linear-gradient(
+    152deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(244, 247, 255, 0.8) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(215%) !important;
+  backdrop-filter: blur(28px) saturate(215%) !important;
+  box-shadow:
+    0 32px 72px -16px rgb(var(--color-primary-900) / 0.26),
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgb(var(--lg-accent-strong-rgb) / 0.22) !important;
+}
+
+.dark .lg-surface.lg-popover-glass {
+  background: linear-gradient(
+    152deg,
+    rgb(var(--color-dark-800) / 0.84) 0%,
+    rgb(var(--color-dark-950) / 0.9) 100%
+  ) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(220%) !important;
+  backdrop-filter: blur(32px) saturate(220%) !important;
+  box-shadow:
+    0 36px 82px -14px rgba(0, 0, 0, 0.88),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgb(var(--lg-accent-rgb) / 0.34) !important;
+}
+
+/* Instant zero-flash Dark <-> Light mode switching */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
+/* 4. Luminous Liquid Glass Workbench Cards & Table Containers
+ * Overrides upstream TablePageLayout.vue scoped `.table-scroll-container` (`bg-white dark:bg-dark-800`) */
+.spatial-cockpit-root .card,
+.spatial-cockpit-root .table-scroll-container {
+  border-radius: 26px !important;
+  background: linear-gradient(
+    152deg,
+    var(--lg-light-fill-a) 0%,
+    var(--lg-light-fill-b) 50%,
+    var(--lg-light-fill-c) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.82) !important;
+  box-shadow:
+    0 20px 48px -18px rgb(var(--color-primary-900) / 0.15),
+    0 2px 8px rgb(var(--color-primary-900) / 0.05),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgb(var(--lg-accent-strong-rgb) / 0.16) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-card)) saturate(210%) !important;
+  backdrop-filter: blur(var(--lg-blur-card)) saturate(210%) !important;
+}
+
+.dark .spatial-cockpit-root .card,
+.dark .spatial-cockpit-root .table-scroll-container {
+  background: linear-gradient(
+    152deg,
+    var(--lg-dark-fill-a) 0%,
+    var(--lg-dark-fill-b) 48%,
+    var(--lg-dark-fill-c) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    0 24px 56px -16px rgba(0, 0, 0, 0.7),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgb(var(--lg-accent-rgb) / 0.26) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-card)) saturate(215%) !important;
+  backdrop-filter: blur(var(--lg-blur-card)) saturate(215%) !important;
+}
+
+/* 5. Re-architect All Upstream DataTable & Pagination Surfaces (Eliminate opaque bg-white/dark-900!) */
+.spatial-cockpit-root .table-wrapper,
+.spatial-cockpit-root .table-container {
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  background: transparent;
+}
+
+.dark .spatial-cockpit-root .table-wrapper,
+.dark .spatial-cockpit-root .table-container {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: transparent;
+}
+
+/* Upstream DataTable.vue sets `bg-white dark:bg-dark-900` on tbody.table-body */
+.spatial-cockpit-root tbody.table-body,
+.spatial-cockpit-root .table tbody {
+  background-color: transparent !important;
+}
+
+/* Upstream TablePageLayout + DataTable sticky headers */
+.spatial-cockpit-root .table-wrapper .table-header,
+.spatial-cockpit-root .table-wrapper .sticky-header-cell,
+.spatial-cockpit-root .table-scroll-container thead,
+.spatial-cockpit-root .table thead th {
+  background: rgba(255, 255, 255, 0.56) !important;
+  font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgb(51 65 85);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  backdrop-filter: blur(18px) saturate(190%);
+}
+
+.dark .spatial-cockpit-root .table-wrapper .table-header,
+.dark .spatial-cockpit-root .table-wrapper .sticky-header-cell,
+.dark .spatial-cockpit-root .table-scroll-container thead,
+.dark .spatial-cockpit-root .table thead th {
+  background: rgb(var(--color-dark-800) / 0.68) !important;
+  color: rgb(var(--color-dark-100));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.spatial-cockpit-root .table-wrapper tbody .sticky-col {
+  background-color: rgba(246, 248, 255, 0.82) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.dark .spatial-cockpit-root .table-wrapper tbody .sticky-col {
+  background-color: rgb(var(--color-dark-900) / 0.84) !important;
+}
+
+.dark .spatial-cockpit-root .table-wrapper tbody tr:hover .sticky-col {
+  background-color: rgb(var(--color-dark-800) / 0.92) !important;
+}
+
+.spatial-cockpit-root .table tbody tr {
+  border-color: rgba(15, 23, 42, 0.06);
+  transition: background-color 0.16s ease;
+}
+
+.dark .spatial-cockpit-root .table tbody tr {
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+.spatial-cockpit-root .table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.36);
+}
+
+.dark .spatial-cockpit-root .table tbody tr:hover {
+  background: rgb(var(--lg-accent-rgb) / 0.1);
+}
+
+.spatial-cockpit-root .table td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Upstream Pagination.vue opaque bar inside table-page-layout */
+.spatial-cockpit-root .table-page-layout > .layout-section-fixed:last-child > div {
+  border-radius: 9999px !important;
+  background: linear-gradient(148deg, var(--lg-light-fill-a) 0%, var(--lg-light-fill-c) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.82) !important;
+  box-shadow:
+    0 12px 32px -12px rgb(var(--color-primary-900) / 0.14),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(200%);
+  backdrop-filter: blur(18px) saturate(200%);
+}
+
+.dark .spatial-cockpit-root .table-page-layout > .layout-section-fixed:last-child > div {
+  background: linear-gradient(148deg, var(--lg-dark-fill-a) 0%, var(--lg-dark-fill-c) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    0 16px 36px -12px rgba(0, 0, 0, 0.62),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.32) !important;
+}
+
+/* 6. Elevate Buttons, Badges, Inputs & Segmented Tabs into Apple Capsule Geometry */
+.spatial-cockpit-root .btn {
+  border-radius: 9999px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.spatial-cockpit-root .btn-icon {
+  border-radius: 9999px;
+}
+
+.spatial-cockpit-root .input,
+.spatial-cockpit-root select.input {
+  border-radius: 16px;
+}
+
+.spatial-cockpit-root .badge {
+  border-radius: 9999px;
+  font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* 7. Filter Toolbar & Empty State Refinement on Untouched CRUD Pages */
+.spatial-cockpit-root .table-page-header {
+  gap: 0.75rem;
+}
+
+.dark .spatial-cockpit-root .empty-state-icon {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
