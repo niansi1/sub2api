@@ -26,7 +26,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 
 export type LiquidGlassVariant = 'pill' | 'chip' | 'card' | 'sheet'
 export type LiquidGlassTone = 'default' | 'clear' | 'elevated' | 'recessed' | 'popover'
@@ -54,28 +54,56 @@ const mx = ref(50)
 const my = ref(18)
 const rimAngle = ref(135)
 
+let rafId = 0
+let pendingClientX = 0
+let pendingClientY = 0
+
 const specularStyle = computed(() => ({
   '--lg-mx': `${mx.value.toFixed(1)}%`,
   '--lg-my': `${my.value.toFixed(1)}%`,
   '--lg-local-angle': `${rimAngle.value.toFixed(1)}deg`
 }))
 
-function handlePointerMove(e: PointerEvent) {
-  if (!props.interactive || !rootRef.value) return
+function flushPointerUpdate() {
+  rafId = 0
+  if (!rootRef.value) return
   const rect = rootRef.value.getBoundingClientRect()
   if (rect.width <= 0 || rect.height <= 0) return
-  const rx = (e.clientX - rect.left) / rect.width
-  const ry = (e.clientY - rect.top) / rect.height
+  const rx = (pendingClientX - rect.left) / rect.width
+  const ry = (pendingClientY - rect.top) / rect.height
   mx.value = Math.max(0, Math.min(100, rx * 100))
   my.value = Math.max(0, Math.min(100, ry * 100))
   const angleRad = Math.atan2(ry - 0.5, rx - 0.5)
   rimAngle.value = ((angleRad * 180) / Math.PI + 225) % 360
 }
 
+function handlePointerMove(e: PointerEvent) {
+  if (!props.interactive || !rootRef.value) return
+  pendingClientX = e.clientX
+  pendingClientY = e.clientY
+  if (rafId) return
+  if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+    rafId = window.requestAnimationFrame(flushPointerUpdate)
+  } else {
+    flushPointerUpdate()
+  }
+}
+
 function handlePointerLeave() {
+  if (rafId && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+    window.cancelAnimationFrame(rafId)
+    rafId = 0
+  }
   hovering.value = false
   mx.value = 50
   my.value = 18
   rimAngle.value = 135
 }
+
+onBeforeUnmount(() => {
+  if (rafId && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+    window.cancelAnimationFrame(rafId)
+    rafId = 0
+  }
+})
 </script>

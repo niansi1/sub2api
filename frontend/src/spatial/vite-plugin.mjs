@@ -68,7 +68,9 @@ export function lookupSpatialOverride(resolvedId, importer, srcRoot = DEFAULT_SR
   const overrideAbs = resolve(srcRoot, overrideRel)
   if (importer) {
     const cleanImporter = toPosix(stripQuery(importer).path)
-    if (cleanImporter === toPosix(overrideAbs)) {
+    // Prevent self-redirect loops and keep Vue SFC virtual sub-blocks (`?vue&type=...`)
+    // bound to the upstream SFC when imported via `?upstream`.
+    if (cleanImporter === toPosix(overrideAbs) || cleanImporter === toPosix(cleanPath)) {
       return null
     }
   }

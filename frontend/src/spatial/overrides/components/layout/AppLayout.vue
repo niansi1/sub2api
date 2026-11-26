@@ -20,9 +20,9 @@
     <!-- Mobile Slide-Over Drawer (and optional desktop Sidebar fallback when layoutMode === 'sidebar') -->
     <AppSidebar />
 
-    <!-- Main Spatial Viewport -->
+    <!-- Main Spatial Viewport (no trapping z-index so sticky z-30 header floats above z-20 dock) -->
     <div
-      class="relative z-10 min-h-screen transition-all duration-300"
+      class="relative min-h-screen transition-all duration-300"
       :class="
         layoutMode === 'island'
           ? 'w-full'
@@ -36,7 +36,7 @@
 
       <!-- Main Spatial Workspace Canvas -->
       <main
-        class="mx-auto w-full px-3 pt-5 sm:px-5 md:pt-6 lg:px-8"
+        class="relative z-10 mx-auto w-full px-3 pt-5 sm:px-5 md:pt-6 lg:px-8"
         :class="[
           layoutMode === 'island' ? 'max-w-[1480px]' : '',
           layoutMode === 'island' && dockVisible ? 'pb-24' : 'pb-10'

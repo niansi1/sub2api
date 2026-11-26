@@ -128,22 +128,22 @@
     <!-- Floating Apple Liquid Glass Dynamic Island Navbar -->
     <header class="sticky top-4 z-30 px-4 sm:px-6">
       <div class="mx-auto max-w-6xl">
-        <LiquidGlassSurface variant="pill" tone="elevated" :interactive="true" class="overflow-visible px-3 py-2 sm:px-4">
-          <nav class="flex items-center justify-between gap-3">
+        <LiquidGlassSurface variant="pill" tone="elevated" :interactive="true" class="overflow-visible px-2.5 py-2 sm:px-4">
+          <nav class="flex items-center justify-between gap-2 sm:gap-3">
             <!-- Brand Jewel -->
-            <div class="flex items-center gap-3 pl-1">
+            <div class="flex min-w-0 items-center gap-2 pl-0.5 sm:gap-3 sm:pl-1">
               <div
-                class="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-white/85 p-1 shadow-sm ring-1 ring-white/80 dark:bg-white/10 dark:ring-white/20"
+                class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/85 p-1 shadow-sm ring-1 ring-white/80 dark:bg-white/10 dark:ring-white/20 sm:h-9 sm:w-9"
               >
                 <img v-if="siteLogo" :src="siteLogo" alt="Logo" class="h-full w-full object-contain" />
                 <LidarBrandMark v-else />
               </div>
-              <div class="flex items-center gap-2">
-                <span class="text-sm font-semibold tracking-tight text-slate-900 dark:text-white sm:text-base">
+              <div class="flex min-w-0 items-center gap-2">
+                <span class="max-w-[104px] truncate text-sm font-semibold tracking-tight text-slate-900 dark:text-white sm:max-w-none sm:text-base">
                   {{ siteName }}
                 </span>
                 <span
-                  class="hidden rounded-full bg-primary-500/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary-700 ring-1 ring-primary-500/25 dark:bg-primary-400/15 dark:text-primary-300 dark:ring-primary-400/30 sm:inline-block"
+                  class="hidden shrink-0 rounded-full bg-primary-500/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary-700 ring-1 ring-primary-500/25 dark:bg-primary-400/15 dark:text-primary-300 dark:ring-primary-400/30 sm:inline-block"
                 >
                   Spatial LiDAR
                 </span>
@@ -151,7 +151,7 @@
             </div>
 
             <!-- Nav Actions -->
-            <div class="flex items-center gap-1.5 sm:gap-2">
+            <div class="flex shrink-0 items-center gap-1 sm:gap-2">
               <LiquidGlassControlCenter :show-workspace-controls="false" />
               <LocaleSwitcher />
 
@@ -160,7 +160,7 @@
                 :href="docUrl"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="rounded-full p-2 text-slate-600 transition-colors hover:bg-white/60 hover:text-slate-900 dark:text-dark-200 dark:hover:bg-white/10 dark:hover:text-white"
+                class="hidden rounded-full p-2 text-slate-600 transition-colors hover:bg-white/60 hover:text-slate-900 dark:text-dark-200 dark:hover:bg-white/10 dark:hover:text-white md:inline-flex"
                 :title="t('home.viewDocs')"
               >
                 <Icon name="book" size="md" />
@@ -169,7 +169,7 @@
               <router-link
                 v-if="showModelPlazaEntry"
                 to="/model-plaza"
-                class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-white/60 hover:text-slate-900 dark:text-dark-100 dark:hover:bg-white/10 dark:hover:text-white"
+                class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-white/60 hover:text-slate-900 dark:text-dark-100 dark:hover:bg-white/10 dark:hover:text-white sm:px-3"
                 :title="t('nav.modelPlaza')"
               >
                 <Icon name="grid" size="sm" />
@@ -179,7 +179,7 @@
               <button
                 type="button"
                 @click="toggleTheme"
-                class="rounded-full p-2 text-slate-600 transition-colors hover:bg-white/60 hover:text-slate-900 dark:text-dark-200 dark:hover:bg-white/10 dark:hover:text-white"
+                class="hidden rounded-full p-2 text-slate-600 transition-colors hover:bg-white/60 hover:text-slate-900 dark:text-dark-200 dark:hover:bg-white/10 dark:hover:text-white sm:inline-flex"
                 :title="isDark ? t('home.switchToLight') : t('home.switchToDark')"
               >
                 <Icon v-if="isDark" name="sun" size="md" />
@@ -189,10 +189,10 @@
               <router-link
                 v-if="isAuthenticated"
                 :to="dashboardPath"
-                class="lg-pill-btn lg-pill-btn-primary py-1.5 pl-1.5 pr-3.5 text-xs"
+                class="lg-pill-btn lg-pill-btn-primary shrink-0 whitespace-nowrap py-1.5 pl-1.5 pr-3 text-xs sm:pr-3.5"
               >
                 <span
-                  class="flex h-5 w-5 items-center justify-center rounded-full bg-white/25 text-[10px] font-bold text-white"
+                  class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/25 text-[10px] font-bold text-white"
                 >
                   {{ userInitial }}
                 </span>
@@ -201,7 +201,7 @@
               <router-link
                 v-else
                 to="/login"
-                class="lg-pill-btn lg-pill-btn-primary px-4 py-1.5 text-xs"
+                class="lg-pill-btn lg-pill-btn-primary shrink-0 whitespace-nowrap px-3.5 py-1.5 text-xs sm:px-4"
               >
                 {{ t('home.login') }}
               </router-link>
@@ -574,7 +574,7 @@
     <!-- Floating Liquid Glass Footer -->
     <footer class="relative z-10 px-4 pb-8 sm:px-6">
       <div class="mx-auto max-w-6xl">
-        <LiquidGlassSurface variant="pill" :interactive="false" class="px-6 py-3.5">
+        <LiquidGlassSurface variant="pill" :interactive="false" class="!rounded-3xl px-6 py-3.5 sm:!rounded-full">
           <div class="flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
             <p class="text-xs text-slate-600 dark:text-dark-200 sm:text-sm">
               &copy; {{ currentYear }} {{ siteName }}. {{ t('home.footer.allRightsReserved') }}
@@ -606,7 +606,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onBeforeUnmount, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore, useAppStore } from '@/stores'
 import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'
@@ -757,9 +757,17 @@ const userInitial = computed(() => {
 
 const currentYear = computed(() => new Date().getFullYear())
 
+let themeObserver: MutationObserver | null = null
+
 function toggleTheme() {
   isDark.value = !isDark.value
-  document.documentElement.classList.toggle('dark', isDark.value)
+  const html = document.documentElement
+  html.classList.add('theme-switching')
+  html.classList.toggle('dark', isDark.value)
+  void html.offsetWidth
+  window.requestAnimationFrame(() => {
+    html.classList.remove('theme-switching')
+  })
   localStorage.setItem('theme', isDark.value ? 'dark' : 'light')
 }
 
@@ -771,15 +779,30 @@ function initTheme() {
   ) {
     isDark.value = true
     document.documentElement.classList.add('dark')
+  } else {
+    isDark.value = document.documentElement.classList.contains('dark')
   }
 }
 
 onMounted(() => {
   initTheme()
+  if (typeof MutationObserver !== 'undefined') {
+    themeObserver = new MutationObserver(() => {
+      isDark.value = document.documentElement.classList.contains('dark')
+    })
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class']
+    })
+  }
   authStore.checkAuth()
   if (!appStore.publicSettingsLoaded) {
     appStore.fetchPublicSettings()
   }
+})
+
+onBeforeUnmount(() => {
+  themeObserver?.disconnect()
 })
 </script>
 

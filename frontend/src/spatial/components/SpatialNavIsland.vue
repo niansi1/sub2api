@@ -240,8 +240,9 @@
             <!-- User Profile Popover -->
             <div v-if="user" ref="userMenuRef" class="relative">
               <button
+                ref="userMenuTriggerRef"
                 type="button"
-                @click="userMenuOpen = !userMenuOpen"
+                @click="toggleUserMenu"
                 class="flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2 transition-colors hover:bg-black/5 dark:hover:bg-white/10"
               >
                 <img
@@ -262,13 +263,16 @@
                 <Icon name="chevronDown" size="xs" class="text-slate-500 dark:text-dark-300" />
               </button>
 
-              <!-- User Utility Popover -->
-              <transition name="island-popover">
-                <div
-                  v-if="userMenuOpen"
-                  class="absolute right-0 top-full z-50 mt-3 w-72"
-                >
-                  <LiquidGlassSurface variant="sheet" :interactive="false" class="lg-popover-glass p-3.5">
+              <!-- User Utility Popover (Teleported to body for real backdrop-filter blur & mobile clamping) -->
+              <Teleport to="body">
+                <transition name="island-popover">
+                  <div
+                    v-if="userMenuOpen"
+                    ref="userMenuPanelRef"
+                    class="fixed z-[60] w-72 max-w-[calc(100vw-24px)]"
+                    :style="userMenuStyle"
+                  >
+                    <LiquidGlassSurface variant="sheet" :interactive="false" class="lg-popover-glass p-3.5">
                     <!-- User Identity Card -->
                     <div class="mb-3 flex items-center gap-3 border-b border-black/5 pb-3 dark:border-white/10">
                       <span
@@ -388,9 +392,10 @@
                         <span>{{ t('nav.logout') }}</span>
                       </button>
                     </div>
-                  </LiquidGlassSurface>
-                </div>
-              </transition>
+                    </LiquidGlassSurface>
+                  </div>
+                </transition>
+              </Teleport>
             </div>
           </div>
         </LiquidGlassSurface>
@@ -440,13 +445,44 @@ const navContainerRef = ref<HTMLElement | null>(null)
 const navTrackRef = ref<HTMLElement | null>(null)
 const domainEls = ref<Array<HTMLElement | null>>([])
 const userMenuRef = ref<HTMLElement | null>(null)
+const userMenuTriggerRef = ref<HTMLElement | null>(null)
+const userMenuPanelRef = ref<HTMLElement | null>(null)
 const openDomainId = ref<string | null>(null)
 const userMenuOpen = ref(false)
+const userMenuTop = ref(64)
+const userMenuLeft = ref(12)
 
 const navSliderLeft = ref(0)
 const navSliderWidth = ref(0)
 const navSliderVisible = ref(false)
 let navResizeObserver: ResizeObserver | null = null
+let unmounted = false
+
+const userMenuStyle = computed(() => ({
+  top: `${userMenuTop.value}px`,
+  left: `${userMenuLeft.value}px`
+}))
+
+function updateUserMenuPosition() {
+  if (typeof window === 'undefined' || !userMenuTriggerRef.value) return
+  const margin = 12
+  const vw = window.innerWidth || 375
+  const vh = window.innerHeight || 800
+  const rect = userMenuTriggerRef.value.getBoundingClientRect()
+  const panelW = Math.min(userMenuPanelRef.value?.offsetWidth || 288, Math.max(220, vw - margin * 2))
+  const panelH = userMenuPanelRef.value?.offsetHeight || 360
+  userMenuLeft.value = Math.round(Math.max(margin, Math.min(rect.right - panelW, vw - panelW - margin)))
+  userMenuTop.value = Math.round(Math.max(margin, Math.min(rect.bottom + 12, Math.max(margin, vh - panelH - margin))))
+}
+
+function toggleUserMenu() {
+  userMenuOpen.value = !userMenuOpen.value
+  if (userMenuOpen.value) {
+    openDomainId.value = null
+    updateUserMenuPosition()
+    void nextTick(updateUserMenuPosition)
+  }
+}
 
 function setDomainRef(el: Element | ComponentPublicInstance | null, idx: number) {
   if (!el) {
@@ -462,6 +498,7 @@ const navSliderStyle = computed(() => ({
 }))
 
 function updateNavSlider() {
+  if (unmounted) return
   const highlightedIdx = openDomainId.value
     ? navDomains.value.findIndex((d) => d.id === openDomainId.value)
     : navDomains.value.findIndex((d) => isDomainActive(d))
@@ -556,7 +593,11 @@ function handleOutsideClick(event: MouseEvent) {
   if (navContainerRef.value && !navContainerRef.value.contains(target)) {
     openDomainId.value = null
   }
-  if (userMenuRef.value && !userMenuRef.value.contains(target)) {
+  if (
+    userMenuOpen.value &&
+    !userMenuRef.value?.contains(target) &&
+    !userMenuPanelRef.value?.contains(target)
+  ) {
     userMenuOpen.value = false
   }
 }
@@ -567,6 +608,19 @@ function handleKeydown(event: KeyboardEvent) {
     userMenuOpen.value = false
   }
 }
+
+watch(userMenuOpen, (open) => {
+  if (typeof window === 'undefined') return
+  if (open) {
+    updateUserMenuPosition()
+    void nextTick(updateUserMenuPosition)
+    window.addEventListener('resize', updateUserMenuPosition, { passive: true })
+    window.addEventListener('scroll', updateUserMenuPosition, { passive: true, capture: true })
+  } else {
+    window.removeEventListener('resize', updateUserMenuPosition)
+    window.removeEventListener('scroll', updateUserMenuPosition, true)
+  }
+})
 
 watch(
   () => route.path,
@@ -590,6 +644,9 @@ onMounted(() => {
   window.addEventListener('keydown', handleKeydown)
   window.addEventListener('resize', updateNavSlider, { passive: true })
   void nextTick(updateNavSlider)
+  if (typeof document !== 'undefined' && document.fonts?.ready) {
+    void document.fonts.ready.then(updateNavSlider)
+  }
   if (typeof ResizeObserver !== 'undefined' && navTrackRef.value) {
     navResizeObserver = new ResizeObserver(() => updateNavSlider())
     navResizeObserver.observe(navTrackRef.value)
@@ -597,9 +654,12 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  unmounted = true
   document.removeEventListener('click', handleOutsideClick)
   window.removeEventListener('keydown', handleKeydown)
   window.removeEventListener('resize', updateNavSlider)
+  window.removeEventListener('resize', updateUserMenuPosition)
+  window.removeEventListener('scroll', updateUserMenuPosition, true)
   navResizeObserver?.disconnect()
 })
 </script>

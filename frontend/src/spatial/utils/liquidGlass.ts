@@ -5,8 +5,10 @@
  * 1. Continuous C2 convex squircle bezel height profile h(t) = (1 - (1 - t)^4)^(1/4)
  * 2. Exact Snell's law refraction (n = 1.48 borosilicate glass) across the curved rim
  *    with exact zero distortion on the central reading plateau (sharp text legibility)
- * 3. Directional 3D Fresnel specular highlight map along the curved bevel normal
- * 4. Four aspect-matched lens geometries (`pill`, `chip`, `card`, `sheet`) for Chromium
+ * 3. Aspect-ratio compensated displacement vectors for `primitiveUnits="objectBoundingBox"`
+ *    so wide pills, narrow chips, bento cards, and tall sheets all refract cleanly edge-to-edge
+ * 4. Directional 3D Fresnel specular highlight map along the curved bevel normal
+ * 5. Four aspect-matched lens geometries (`pill`, `chip`, `card`, `sheet`) for Chromium
  *    SVG `backdrop-filter: url(#lg-refract-...)` + rich Fresnel fallback on Safari/Firefox.
  */
 
@@ -58,8 +60,9 @@ export function convexSquircleSurface(t: number): { height: number; slope: numbe
 
 /**
  * Exact Snell's law lateral ray displacement magnitude along inward normal.
- * Returns normalized magnitude in [0, 1]: peaks cleanly near the curved bevel edge
- * and smoothly reaches 0 on the flat interior plateau so UI typography stays crisp.
+ * Returns normalized magnitude in [0, 1]: smoothly tapers from 0 at the outermost
+ * anti-aliased edge, peaks cleanly along the curved bevel, and reaches exact 0 on
+ * the flat interior reading plateau so UI typography stays razor-sharp.
  */
 export function computeSnellBezelDisplacement(t: number, ior = 1.48): number {
   if (t >= 1 || t <= 0) return 0
@@ -71,10 +74,28 @@ export function computeSnellBezelDisplacement(t: number, ior = 1.48): number {
   const deflection = Math.max(0, theta1 - theta2)
   // Lateral ray offset through glass slab depth (base thickness 0.35 + bezel dome height)
   const rawShift = (height + 0.35) * Math.tan(deflection)
-  // Smooth outer anti-aliasing taper in the first 3% of the rim
-  const edgeFade = Math.min(1, t / 0.04)
+  // Smooth outer taper across outermost 14% of rim to prevent 1px boundary discontinuities
+  const edgeFade = Math.min(1, t / 0.14)
   // Normalize physical shift to [0, 1]
   return Math.max(0, Math.min(1, rawShift * 1.45 * edgeFade))
+}
+
+/**
+ * Aspect-ratio vector compensation for SVG `primitiveUnits="objectBoundingBox"`,
+ * where `<feDisplacementMap>` multiplies X by bbox.width and Y by bbox.height.
+ * Attenuating the longer axis keeps horizontal and vertical rim lensing physically balanced
+ * across ultra-wide navbar pills, compact chips, bento cards, and tall sheets.
+ */
+export function computeAspectCompensation(width: number, height: number): {
+  xScale: number
+  yScale: number
+} {
+  const safeW = Math.max(1, width)
+  const safeH = Math.max(1, height)
+  return {
+    xScale: safeW > safeH ? Math.max(0.22, (safeH / safeW) * 1.15) : 1,
+    yScale: safeH > safeW ? Math.max(0.22, (safeW / safeH) * 1.15) : 1
+  }
 }
 
 function createOffscreenCanvas(width: number, height: number): {
@@ -118,24 +139,25 @@ export function generateLiquidGlassMap(shape: LiquidGlassShape): string {
   const halfW = width * 0.5
   const halfH = height * 0.5
   const radius = Math.min(width, height) * radiusRatio
+  const { xScale, yScale } = computeAspectCompensation(width, height)
   const eps = 0.75
 
   for (let y = 0; y < height; y++) {
     const py = y + 0.5 - halfH
     for (let x = 0; x < width; x++) {
       const px = x + 0.5 - halfW
-      const sd = roundedBoxSdf(px, py, halfW - 1, halfH - 1, radius)
+      const sd = roundedBoxSdf(px, py, halfW, halfH, radius)
 
       let dx = 0
       let dy = 0
 
       if (sd < 0 && sd > -bezelWidth) {
         const gx =
-          roundedBoxSdf(px + eps, py, halfW - 1, halfH - 1, radius) -
-          roundedBoxSdf(px - eps, py, halfW - 1, halfH - 1, radius)
+          roundedBoxSdf(px + eps, py, halfW, halfH, radius) -
+          roundedBoxSdf(px - eps, py, halfW, halfH, radius)
         const gy =
-          roundedBoxSdf(px, py + eps, halfW - 1, halfH - 1, radius) -
-          roundedBoxSdf(px, py - eps, halfW - 1, halfH - 1, radius)
+          roundedBoxSdf(px, py + eps, halfW, halfH, radius) -
+          roundedBoxSdf(px, py - eps, halfW, halfH, radius)
         const len = Math.hypot(gx, gy) || 1
         const nx = gx / len
         const ny = gy / len
@@ -144,8 +166,8 @@ export function generateLiquidGlassMap(shape: LiquidGlassShape): string {
         const mag = computeSnellBezelDisplacement(t, ior)
 
         // Convex lens pulls background rays inward along negative outward normal
-        dx = -nx * mag
-        dy = -ny * mag
+        dx = -nx * mag * xScale
+        dy = -ny * mag * yScale
       }
 
       const idx = (y * width + x) * 4
@@ -203,16 +225,16 @@ export function generateLiquidGlassSpecularMap(shape: LiquidGlassShape): string 
     const py = y + 0.5 - halfH
     for (let x = 0; x < width; x++) {
       const px = x + 0.5 - halfW
-      const sd = roundedBoxSdf(px, py, halfW - 1, halfH - 1, radius)
+      const sd = roundedBoxSdf(px, py, halfW, halfH, radius)
       const idx = (y * width + x) * 4
 
       if (sd < 0 && sd > -bezelWidth) {
         const gx =
-          roundedBoxSdf(px + eps, py, halfW - 1, halfH - 1, radius) -
-          roundedBoxSdf(px - eps, py, halfW - 1, halfH - 1, radius)
+          roundedBoxSdf(px + eps, py, halfW, halfH, radius) -
+          roundedBoxSdf(px - eps, py, halfW, halfH, radius)
         const gy =
-          roundedBoxSdf(px, py + eps, halfW - 1, halfH - 1, radius) -
-          roundedBoxSdf(px, py - eps, halfW - 1, halfH - 1, radius)
+          roundedBoxSdf(px, py + eps, halfW, halfH, radius) -
+          roundedBoxSdf(px, py - eps, halfW, halfH, radius)
         const len = Math.hypot(gx, gy) || 1
         const ox = gx / len
         const oy = gy / len
@@ -231,8 +253,9 @@ export function generateLiquidGlassSpecularMap(shape: LiquidGlassShape): string 
         const dot1 = Math.max(0, nx * l1x + ny * l1y + nz * l1z)
         const dot2 = Math.max(0, nx * l2x + ny * l2y + nz * l2z)
 
-        // Fresnel grazing boost near outer rim
-        const fresnel = Math.pow(1 - t, 2.2)
+        // Fresnel grazing boost near outer rim with smooth boundary anti-aliasing
+        const edgeFade = Math.min(1, t / 0.1)
+        const fresnel = Math.pow(1 - t, 2.2) * edgeFade
         const keySpec = Math.pow(dot1, 2.8) * fresnel
         const bounceSpec = Math.pow(dot2, 3.2) * fresnel * 0.45
         const alpha = Math.max(0, Math.min(1, keySpec * 0.82 + bounceSpec * 0.48))

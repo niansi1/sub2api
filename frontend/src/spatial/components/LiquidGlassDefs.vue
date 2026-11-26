@@ -11,19 +11,21 @@
         :key="shape"
         :id="`lg-refract-${shape}`"
         color-interpolation-filters="sRGB"
+        primitiveUnits="objectBoundingBox"
         x="0%"
         y="0%"
         width="100%"
         height="100%"
       >
-        <!-- 1. Subtle pre-lens backdrop softening so bevel refraction stays razor-sharp -->
+        <!-- 1. Isotropic pre-lens backdrop softening with edgeMode="duplicate" (zero border bleed) -->
         <feGaussianBlur
           in="SourceGraphic"
           :stdDeviation="filterParams[shape].preBlur"
+          edgeMode="duplicate"
           result="softBg"
         />
 
-        <!-- 2. Snell's-law 2D displacement map -->
+        <!-- 2. Snell's-law 2D displacement map scaled cleanly to 100% of filtered element bbox -->
         <feImage
           v-if="maps[shape]"
           :href="maps[shape]"
@@ -31,11 +33,11 @@
           preserveAspectRatio="none"
           x="0"
           y="0"
-          width="100%"
-          height="100%"
+          width="1"
+          height="1"
         />
 
-        <!-- 3. 3-pass RGB chromatic dispersion refraction -->
+        <!-- 3. 3-pass RGB chromatic dispersion refraction (zero interior shift, curved bezel dispersion) -->
         <feDisplacementMap
           in="softBg"
           in2="dispMap"
@@ -92,8 +94,8 @@
           preserveAspectRatio="none"
           x="0"
           y="0"
-          width="100%"
-          height="100%"
+          width="1"
+          height="1"
         />
         <feComponentTransfer in="specMap" result="specScaled">
           <feFuncA type="linear" :slope="filterParams[shape].specularSlope" />
@@ -132,7 +134,9 @@ const specMaps = reactive<Record<LiquidGlassShape, string>>({
 })
 
 interface ShapeOptics {
-  preBlur: number
+  /** Isotropic `sx sy` blur radii in objectBoundingBox units */
+  preBlur: string
+  /** R/G/B displacement scales in objectBoundingBox units */
   scaleR: number
   scaleG: number
   scaleB: number
@@ -141,22 +145,22 @@ interface ShapeOptics {
 
 const MODE_PRESETS: Record<GlassMaterialMode, Record<LiquidGlassShape, ShapeOptics>> = {
   clear: {
-    pill: { preBlur: 1.0, scaleR: 28, scaleG: 24, scaleB: 20, specularSlope: 0.56 },
-    chip: { preBlur: 0.9, scaleR: 24, scaleG: 20, scaleB: 16, specularSlope: 0.54 },
-    card: { preBlur: 1.3, scaleR: 24, scaleG: 20, scaleB: 16, specularSlope: 0.44 },
-    sheet: { preBlur: 1.8, scaleR: 22, scaleG: 18, scaleB: 15, specularSlope: 0.4 }
+    pill: { preBlur: '0.0022 0.024', scaleR: 0.145, scaleG: 0.125, scaleB: 0.105, specularSlope: 0.52 },
+    chip: { preBlur: '0.005 0.022', scaleR: 0.135, scaleG: 0.115, scaleB: 0.095, specularSlope: 0.5 },
+    card: { preBlur: '0.005 0.009', scaleR: 0.09, scaleG: 0.078, scaleB: 0.065, specularSlope: 0.42 },
+    sheet: { preBlur: '0.006 0.007', scaleR: 0.082, scaleG: 0.07, scaleB: 0.058, specularSlope: 0.38 }
   },
   regular: {
-    pill: { preBlur: 2.6, scaleR: 20, scaleG: 18, scaleB: 16, specularSlope: 0.38 },
-    chip: { preBlur: 2.4, scaleR: 18, scaleG: 16, scaleB: 14, specularSlope: 0.36 },
-    card: { preBlur: 3.4, scaleR: 17, scaleG: 15, scaleB: 13, specularSlope: 0.3 },
-    sheet: { preBlur: 4.2, scaleR: 16, scaleG: 14, scaleB: 12, specularSlope: 0.28 }
+    pill: { preBlur: '0.006 0.058', scaleR: 0.095, scaleG: 0.086, scaleB: 0.076, specularSlope: 0.34 },
+    chip: { preBlur: '0.014 0.052', scaleR: 0.09, scaleG: 0.08, scaleB: 0.07, specularSlope: 0.32 },
+    card: { preBlur: '0.013 0.022', scaleR: 0.062, scaleG: 0.055, scaleB: 0.048, specularSlope: 0.28 },
+    sheet: { preBlur: '0.015 0.018', scaleR: 0.056, scaleG: 0.05, scaleB: 0.044, specularSlope: 0.25 }
   },
   prism: {
-    pill: { preBlur: 0.7, scaleR: 38, scaleG: 26, scaleB: 14, specularSlope: 0.68 },
-    chip: { preBlur: 0.6, scaleR: 34, scaleG: 23, scaleB: 12, specularSlope: 0.66 },
-    card: { preBlur: 0.9, scaleR: 34, scaleG: 23, scaleB: 12, specularSlope: 0.56 },
-    sheet: { preBlur: 1.2, scaleR: 30, scaleG: 20, scaleB: 11, specularSlope: 0.5 }
+    pill: { preBlur: '0.0016 0.016', scaleR: 0.195, scaleG: 0.132, scaleB: 0.07, specularSlope: 0.62 },
+    chip: { preBlur: '0.0036 0.015', scaleR: 0.18, scaleG: 0.122, scaleB: 0.064, specularSlope: 0.6 },
+    card: { preBlur: '0.003 0.0052', scaleR: 0.14, scaleG: 0.092, scaleB: 0.046, specularSlope: 0.56 },
+    sheet: { preBlur: '0.0036 0.0046', scaleR: 0.125, scaleG: 0.082, scaleB: 0.042, specularSlope: 0.5 }
   }
 }
 

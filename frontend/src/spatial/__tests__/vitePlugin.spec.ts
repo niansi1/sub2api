@@ -32,10 +32,14 @@ describe('spatialUiPlugin overlay architecture', () => {
     )
   })
 
-  it('prevents infinite self-redirect when importer is already the override file', () => {
+  it('prevents infinite self-redirect when importer is already the override file or upstream SFC sub-block', () => {
     const upstreamAbs = resolve(FAKE_SRC, 'views/HomeView.vue')
     const overrideAbs = resolve(FAKE_SRC, 'spatial/overrides/views/HomeView.vue')
     expect(lookupSpatialOverride(upstreamAbs, overrideAbs, FAKE_SRC)).toBeNull()
+    // Vue SFC virtual sub-block (`?vue&type=style`) imported by upstream file itself via `?upstream`
+    expect(
+      lookupSpatialOverride(`${upstreamAbs}?vue&type=style&index=0`, upstreamAbs, FAKE_SRC)
+    ).toBeNull()
   })
 
   it('returns null for non-overridden upstream files and external paths', () => {

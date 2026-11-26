@@ -1,7 +1,7 @@
 <template>
   <nav
     v-if="dockItems.length > 0"
-    class="pointer-events-none fixed inset-x-0 bottom-3.5 z-30 flex justify-center px-3 print:hidden"
+    class="pointer-events-none fixed inset-x-0 bottom-3.5 z-20 flex justify-center px-3 print:hidden"
     :aria-label="st('nav.dockNav')"
   >
     <LiquidGlassSurface
@@ -93,6 +93,7 @@ const indicatorLeft = ref(0)
 const indicatorWidth = ref(0)
 const indicatorVisible = ref(false)
 let resizeObserver: ResizeObserver | null = null
+let unmounted = false
 
 function setItemRef(el: Element | ComponentPublicInstance | null, idx: number) {
   if (!el) {
@@ -108,6 +109,7 @@ const indicatorStyle = computed(() => ({
 }))
 
 function updateIndicator() {
+  if (unmounted) return
   const activeIdx = dockItems.value.findIndex((item) => isPathActive(item.path))
   const el = activeIdx >= 0 ? itemEls.value[activeIdx] : null
   if (!el || !trackRef.value) {
@@ -129,6 +131,9 @@ watch(
 
 onMounted(() => {
   void nextTick(updateIndicator)
+  if (typeof document !== 'undefined' && document.fonts?.ready) {
+    void document.fonts.ready.then(updateIndicator)
+  }
   if (typeof ResizeObserver !== 'undefined' && trackRef.value) {
     resizeObserver = new ResizeObserver(() => updateIndicator())
     resizeObserver.observe(trackRef.value)
@@ -137,6 +142,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  unmounted = true
   resizeObserver?.disconnect()
   window.removeEventListener('resize', updateIndicator)
 })

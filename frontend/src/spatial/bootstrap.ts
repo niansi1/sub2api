@@ -27,52 +27,10 @@ function mountOpticalDefs() {
   defsApp.mount(host)
 }
 
-function initAmbientSpecularTracker() {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return
-  const reduced =
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (reduced) return
-
-  let rafPending = false
-  let lastX = 0.5
-  let lastY = 0.2
-
-  window.addEventListener(
-    'pointermove',
-    (e: PointerEvent) => {
-      const w = window.innerWidth || 1
-      const h = window.innerHeight || 1
-      lastX = Math.max(0, Math.min(1, e.clientX / w))
-      lastY = Math.max(0, Math.min(1, e.clientY / h))
-      if (rafPending) return
-      rafPending = true
-      window.requestAnimationFrame(() => {
-        rafPending = false
-        const root = document.documentElement
-        root.style.setProperty('--lg-ambient-x', `${(lastX * 100).toFixed(1)}%`)
-        root.style.setProperty('--lg-ambient-y', `${(lastY * 100).toFixed(1)}%`)
-        // Subtle light-angle shift (115deg -> 155deg) across the viewport
-        const angle = 115 + lastX * 40
-        root.style.setProperty('--lg-rim-angle', `${angle.toFixed(1)}deg`)
-      })
-    },
-    { passive: true }
-  )
-}
-
 if (typeof document !== 'undefined') {
   if (document.readyState === 'loading') {
-    document.addEventListener(
-      'DOMContentLoaded',
-      () => {
-        mountOpticalDefs()
-        initAmbientSpecularTracker()
-      },
-      { once: true }
-    )
+    document.addEventListener('DOMContentLoaded', mountOpticalDefs, { once: true })
   } else {
     mountOpticalDefs()
-    initAmbientSpecularTracker()
   }
 }

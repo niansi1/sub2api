@@ -1,6 +1,10 @@
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   clearLiquidGlassCache,
+  computeAspectCompensation,
   computeSnellBezelDisplacement,
   convexSquircleSurface,
   generateLiquidGlassMap,
@@ -10,6 +14,8 @@ import {
   supportsBackdropSvgFilter,
   type LiquidGlassShape
 } from '../utils/liquidGlass'
+
+const currentDir = dirname(fileURLToPath(import.meta.url))
 
 describe('liquidGlass Snell optical engine', () => {
   afterEach(() => {
@@ -57,6 +63,27 @@ describe('liquidGlass Snell optical engine', () => {
       expect(spec.height).toBeGreaterThan(0)
       expect(spec.ior).toBeGreaterThan(1.4)
     }
+  })
+
+  it('computes balanced aspect compensation for wide pills and tall sheets under objectBoundingBox', () => {
+    const pillComp = computeAspectCompensation(384, 64)
+    expect(pillComp.xScale).toBeLessThan(0.5)
+    expect(pillComp.xScale).toBeGreaterThanOrEqual(0.22)
+    expect(pillComp.yScale).toBe(1)
+
+    const sheetComp = computeAspectCompensation(240, 300)
+    expect(sheetComp.xScale).toBe(1)
+    expect(sheetComp.yScale).toBeLessThanOrEqual(1)
+    expect(sheetComp.yScale).toBeGreaterThan(0.5)
+  })
+
+  it('uses objectBoundingBox primitiveUnits and duplicate blur edgeMode in LiquidGlassDefs SVG', () => {
+    const defsSource = readFileSync(resolve(currentDir, '../components/LiquidGlassDefs.vue'), 'utf8')
+    expect(defsSource).toContain('primitiveUnits="objectBoundingBox"')
+    expect(defsSource).toContain('edgeMode="duplicate"')
+    expect(defsSource).toContain('width="1"')
+    expect(defsSource).toContain('height="1"')
+    expect(defsSource).not.toContain('width="100%"\n          height="100%"\n        />')
   })
 
   it('handles canvas map generation and capability detection safely in jsdom', () => {

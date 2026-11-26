@@ -23,16 +23,16 @@
   --lg-blur-chip: 12px;
   --lg-blur-card: 16px;
   --lg-blur-sheet: 20px;
-  --lg-refract-sat: 225%;
-  --lg-refract-bright: 1.07;
+  --lg-refract-sat: 215%;
+  --lg-refract-bright: 1.05;
   --lg-rim-opacity: 0.92;
-  --lg-glint-opacity: 0.92;
-  --lg-light-fill-a: rgba(255, 255, 255, 0.44);
-  --lg-light-fill-b: rgba(255, 255, 255, 0.16);
-  --lg-light-fill-c: rgba(255, 255, 255, 0.28);
-  --lg-dark-fill-a: rgba(255, 255, 255, 0.11);
-  --lg-dark-fill-b: rgb(var(--color-dark-800) / 0.22);
-  --lg-dark-fill-c: rgb(var(--color-dark-950) / 0.36);
+  --lg-glint-opacity: 0.9;
+  --lg-light-fill-a: rgba(255, 255, 255, 0.54);
+  --lg-light-fill-b: rgba(255, 255, 255, 0.24);
+  --lg-light-fill-c: rgba(255, 255, 255, 0.36);
+  --lg-dark-fill-a: rgba(255, 255, 255, 0.12);
+  --lg-dark-fill-b: rgb(var(--color-dark-800) / 0.28);
+  --lg-dark-fill-c: rgb(var(--color-dark-950) / 0.44);
 }
 
 :root[data-glass-material='regular'] {
@@ -41,13 +41,13 @@
   --lg-blur-card: 24px;
   --lg-blur-sheet: 28px;
   --lg-refract-sat: 195%;
-  --lg-refract-bright: 1.03;
+  --lg-refract-bright: 1.02;
   --lg-rim-opacity: 0.78;
   --lg-glint-opacity: 0.65;
-  --lg-light-fill-a: rgba(255, 255, 255, 0.76);
-  --lg-light-fill-b: rgba(248, 250, 255, 0.52);
-  --lg-light-fill-c: rgba(240, 244, 255, 0.66);
-  --lg-dark-fill-a: rgba(255, 255, 255, 0.12);
+  --lg-light-fill-a: rgba(255, 255, 255, 0.78);
+  --lg-light-fill-b: rgba(248, 250, 255, 0.56);
+  --lg-light-fill-c: rgba(240, 244, 255, 0.68);
+  --lg-dark-fill-a: rgba(255, 255, 255, 0.13);
   --lg-dark-fill-b: rgb(var(--color-dark-800) / 0.56);
   --lg-dark-fill-c: rgb(var(--color-dark-950) / 0.68);
 }
@@ -57,16 +57,16 @@
   --lg-blur-chip: 10px;
   --lg-blur-card: 12px;
   --lg-blur-sheet: 16px;
-  --lg-refract-sat: 255%;
-  --lg-refract-bright: 1.1;
+  --lg-refract-sat: 245%;
+  --lg-refract-bright: 1.08;
   --lg-rim-opacity: 1;
   --lg-glint-opacity: 1;
-  --lg-light-fill-a: rgba(255, 255, 255, 0.36);
-  --lg-light-fill-b: rgba(255, 255, 255, 0.12);
-  --lg-light-fill-c: rgba(255, 255, 255, 0.24);
-  --lg-dark-fill-a: rgba(255, 255, 255, 0.13);
-  --lg-dark-fill-b: rgb(var(--color-dark-800) / 0.16);
-  --lg-dark-fill-c: rgb(var(--color-dark-950) / 0.28);
+  --lg-light-fill-a: rgba(255, 255, 255, 0.44);
+  --lg-light-fill-b: rgba(255, 255, 255, 0.18);
+  --lg-light-fill-c: rgba(255, 255, 255, 0.3);
+  --lg-dark-fill-a: rgba(255, 255, 255, 0.14);
+  --lg-dark-fill-b: rgb(var(--color-dark-800) / 0.22);
+  --lg-dark-fill-c: rgb(var(--color-dark-950) / 0.36);
 }
 
 /* ---------------- Optical Atmospheric Canvas ---------------- */
