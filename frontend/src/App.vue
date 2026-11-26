@@ -3,6 +3,7 @@ import { RouterView, useRouter, useRoute } from 'vue-router'
 import { computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import Toast from '@/components/common/Toast.vue'
 import NavigationProgress from '@/components/common/NavigationProgress.vue'
+import LiquidGlassDefs from '@/components/common/LiquidGlassDefs.vue'
 import AdminComplianceDialog from '@/components/admin/AdminComplianceDialog.vue'
 import { resolveRouteDocumentTitle } from '@/router/title'
 import AnnouncementPopup from '@/components/common/AnnouncementPopup.vue'
@@ -162,6 +163,7 @@ onMounted(async () => {
 </script>
 
 <template>
+  <LiquidGlassDefs />
   <NavigationProgress />
   <RouterView />
   <Toast />
