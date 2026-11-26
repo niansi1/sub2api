@@ -1,88 +1,174 @@
 <template>
-  <div class="relative flex min-h-screen items-center justify-center overflow-hidden p-4">
-    <!-- Background -->
-    <div
-      class="absolute inset-0 bg-gradient-to-br from-gray-50 via-primary-50/30 to-gray-100 dark:from-dark-950 dark:via-dark-900 dark:to-dark-950"
-    ></div>
-
-    <!-- Decorative Elements -->
+  <div class="lg-canvas-backdrop spatial-cockpit-root relative flex min-h-screen items-center justify-center overflow-hidden p-4 sm:p-6 transition-colors duration-300">
+    <!-- L0 Living Spatial Stage: Topographical Grid + Optical Aurora + 3D LiDAR Point Cloud -->
     <div class="pointer-events-none absolute inset-0 overflow-hidden">
-      <!-- Gradient Orbs -->
+      <div class="spatial-topo-grid absolute inset-0"></div>
       <div
-        class="absolute -right-40 -top-40 h-80 w-80 rounded-full bg-primary-400/20 blur-3xl"
+        class="lg-aurora-orb lg-orb-1 absolute -left-24 -top-24 h-[34rem] w-[34rem] rounded-full blur-[115px] transition-colors duration-500"
       ></div>
       <div
-        class="absolute -bottom-40 -left-40 h-80 w-80 rounded-full bg-primary-500/15 blur-3xl"
-      ></div>
-      <div
-        class="absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-300/10 blur-3xl"
+        class="lg-aurora-orb lg-orb-2 absolute -bottom-28 -right-24 h-[34rem] w-[34rem] rounded-full blur-[115px] transition-colors duration-500"
+        style="animation-delay: -6s"
       ></div>
 
-      <!-- Grid Pattern -->
+      <LidarPointCloudCanvas variant="auth" :show-boxes="true" />
+
       <div
-        class="absolute inset-0 bg-[linear-gradient(rgba(20,184,166,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(20,184,166,0.03)_1px,transparent_1px)] bg-[size:64px_64px]"
+        class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0.04)_52%,rgba(15,23,42,0.06)_100%)] dark:bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.2)_0%,rgba(0,0,0,0.08)_55%,rgba(0,0,0,0.58)_100%)]"
       ></div>
     </div>
 
-    <!-- Content Container -->
-    <div class="relative z-10 w-full max-w-md">
-      <!-- Logo/Brand -->
-      <div class="mb-8 text-center">
-        <!-- Custom Logo or Default Logo -->
-        <template v-if="settingsLoaded">
-          <div
-            class="mb-4 inline-flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl shadow-lg shadow-primary-500/30"
-          >
-            <img :src="siteLogo || '/logo.svg'" alt="Logo" class="h-full w-full object-contain" />
+    <!-- Floating Liquid Glass Palette + Dark/Light Controls -->
+    <div class="fixed right-5 top-5 z-20 flex items-center gap-2.5">
+      <ColorThemePicker />
+      <LiquidGlassSurface variant="pill" :interactive="true" class="p-0.5">
+        <button
+          type="button"
+          @click="toggleTheme"
+          class="flex h-10 w-10 items-center justify-center rounded-full text-slate-700 transition-colors hover:text-slate-950 dark:text-dark-100 dark:hover:text-white"
+          :title="isDark ? t('home.switchToLight') : t('home.switchToDark')"
+          :aria-label="isDark ? t('home.switchToLight') : t('home.switchToDark')"
+        >
+          <Icon v-if="isDark" name="sun" size="md" />
+          <Icon v-else name="moon" size="md" />
+        </button>
+      </LiquidGlassSurface>
+    </div>
+
+    <!-- Wide Asymmetric Split visionOS Spatial Auth Portal -->
+    <div class="relative z-10 w-full max-w-md lg:max-w-4xl">
+      <div class="grid items-stretch gap-6 lg:grid-cols-12">
+        <!-- Left 5 Cols (Desktop): Spatial Identity & ASPRS Telemetry Wing -->
+        <LiquidGlassSurface
+          variant="sheet"
+          :interactive="true"
+          class="relative hidden flex-col justify-between p-8 lg:col-span-5 lg:flex"
+        >
+          <!-- Corner Calibration Ticks -->
+          <span class="pointer-events-none absolute left-4 top-4 h-3 w-3 border-l border-t border-primary-400/50"></span>
+          <span class="pointer-events-none absolute bottom-4 right-4 h-3 w-3 border-b border-r border-primary-400/50"></span>
+
+          <div class="space-y-6">
+            <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-primary-600 dark:text-primary-300">
+              <span class="inline-flex items-center gap-2">
+                <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-primary-400"></span>
+                <span>SPATIAL GATEWAY</span>
+              </span>
+              <span class="opacity-65">ASPRS-3D</span>
+            </div>
+
+            <template v-if="settingsLoaded">
+              <div class="inline-flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-white/80 p-2 shadow-md ring-1 ring-white/80 dark:bg-white/[0.08] dark:ring-white/20">
+                <img v-if="siteLogo" :src="siteLogo" alt="Logo" class="h-full w-full object-contain" />
+                <LidarBrandMark v-else />
+              </div>
+              <div>
+                <p class="mb-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-primary-600 dark:text-primary-300">
+                  {{ t('home.lidar.badge') }}
+                </p>
+                <h1 class="lg-hero-title text-4xl font-bold tracking-[-0.04em]">
+                  {{ siteName }}
+                </h1>
+                <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-dark-200">
+                  {{ siteSubtitle }}
+                </p>
+              </div>
+            </template>
           </div>
-          <h1 class="text-gradient mb-2 text-3xl font-bold">
-            {{ siteName }}
-          </h1>
-          <p class="text-sm text-gray-500 dark:text-dark-400">
-            {{ siteSubtitle }}
-          </p>
-        </template>
+
+          <div class="mt-10 space-y-3 border-t border-black/5 pt-6 dark:border-white/10">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="rounded-full bg-white/65 px-2.5 py-1 font-mono text-[10px] text-slate-700 dark:bg-white/[0.08] dark:text-dark-200">C2 {{ t('home.lidar.classes.ground') }}</span>
+              <span class="rounded-full bg-white/65 px-2.5 py-1 font-mono text-[10px] text-slate-700 dark:bg-white/[0.08] dark:text-dark-200">C11 {{ t('home.lidar.classes.road') }}</span>
+              <span class="rounded-full bg-white/65 px-2.5 py-1 font-mono text-[10px] text-slate-700 dark:bg-white/[0.08] dark:text-dark-200">C6 {{ t('home.lidar.classes.building') }}</span>
+              <span class="rounded-full bg-white/65 px-2.5 py-1 font-mono text-[10px] text-slate-700 dark:bg-white/[0.08] dark:text-dark-200">C5 {{ t('home.lidar.classes.vegetation') }}</span>
+              <span class="rounded-full bg-white/65 px-2.5 py-1 font-mono text-[10px] text-slate-700 dark:bg-white/[0.08] dark:text-dark-200">C7 {{ t('home.lidar.classes.vehicle') }}</span>
+            </div>
+            <p class="font-mono text-[11px] text-slate-500 dark:text-dark-400">
+              &copy; {{ currentYear }} {{ siteName }} · Optical Glass OS
+            </p>
+          </div>
+        </LiquidGlassSurface>
+
+        <!-- Mobile Brand Header -->
+        <div class="mb-2 text-center lg:hidden">
+          <template v-if="settingsLoaded">
+            <div class="mb-3 inline-block">
+              <LiquidGlassSurface variant="pill" :interactive="true" class="p-2">
+                <div class="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full p-1">
+                  <img v-if="siteLogo" :src="siteLogo" alt="Logo" class="h-full w-full object-contain" />
+                  <LidarBrandMark v-else />
+                </div>
+              </LiquidGlassSurface>
+            </div>
+            <h1 class="lg-hero-title mb-1 text-3xl font-bold tracking-[-0.03em]">
+              {{ siteName }}
+            </h1>
+            <p class="text-sm text-slate-600 dark:text-dark-200">
+              {{ siteSubtitle }}
+            </p>
+          </template>
+        </div>
+
+        <!-- Right 7 Cols: Refractive Liquid Glass Auth Form Sheet -->
+        <div class="flex flex-col justify-center lg:col-span-7">
+          <LiquidGlassSurface variant="sheet" :interactive="true" class="p-8 sm:p-10">
+            <slot />
+          </LiquidGlassSurface>
+
+          <div class="mt-5 text-center text-sm">
+            <slot name="footer" />
+          </div>
+        </div>
       </div>
 
-      <!-- Card Container -->
-      <div class="card-glass rounded-2xl p-8 shadow-glass">
-        <slot />
-      </div>
-
-      <!-- Footer Links -->
-      <div class="mt-6 text-center text-sm">
-        <slot name="footer" />
-      </div>
-
-      <!-- Copyright -->
-      <div class="mt-8 text-center text-xs text-gray-400 dark:text-dark-500">
-        &copy; {{ currentYear }} {{ siteName }}. All rights reserved.
+      <!-- Mobile Copyright -->
+      <div class="mt-6 text-center font-mono text-xs text-slate-500 dark:text-dark-400 lg:hidden">
+        &copy; {{ currentYear }} {{ siteName }}
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores'
 import { sanitizeUrl } from '@/utils/url'
+import ColorThemePicker from '@/components/common/ColorThemePicker.vue'
+import LiquidGlassSurface from '@/components/common/LiquidGlassSurface.vue'
+import LidarBrandMark from '@/components/common/LidarBrandMark.vue'
+import LidarPointCloudCanvas from '@/components/common/LidarPointCloudCanvas.vue'
+import Icon from '@/components/icons/Icon.vue'
 
+const { t } = useI18n()
 const appStore = useAppStore()
 
 const siteName = computed(() => appStore.siteName || 'Sub2API')
 const siteLogo = computed(() => sanitizeUrl(appStore.siteLogo || '', { allowRelative: true, allowDataUrl: true }))
 const siteSubtitle = computed(() => appStore.cachedPublicSettings?.site_subtitle || 'Subscription to API Conversion Platform')
 const settingsLoaded = computed(() => appStore.publicSettingsLoaded)
-
 const currentYear = computed(() => new Date().getFullYear())
 
+const isDark = ref(
+  typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+)
+
+function toggleTheme() {
+  isDark.value = !isDark.value
+  document.documentElement.classList.toggle('dark', isDark.value)
+  localStorage.setItem('theme', isDark.value ? 'dark' : 'light')
+}
+
 onMounted(() => {
+  const savedTheme = localStorage.getItem('theme')
+  if (
+    savedTheme === 'dark' ||
+    (!savedTheme && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+  ) {
+    isDark.value = true
+    document.documentElement.classList.add('dark')
+  }
   appStore.fetchPublicSettings()
 })
 </script>
-
-<style scoped>
-.text-gradient {
-  @apply bg-gradient-to-r from-primary-600 to-primary-500 bg-clip-text text-transparent;
-}
-</style>

@@ -1,0 +1,221 @@
+/* ============================================================================
+ * Spatial LiDAR OS — Global Cockpit Layout & Component Transformation Layer
+ * Transforms ALL 50+ views (Tables, Filters, Cards, Empty States, Dialogs,
+ * Pagination, Badges) into an Apple Liquid Glass × LiDAR Scientific Cockpit
+ * while keeping upstream CRUD `.vue` templates untouched for clean upgrades.
+ * ============================================================================ */
+
+/* 1. Spatial Topographical Precision Grid (L0 Living Stage) */
+.spatial-topo-grid {
+  background-image:
+    radial-gradient(circle at 1px 1px, rgb(var(--color-primary-700) / 0.085) 1px, transparent 0),
+    linear-gradient(to right, rgb(var(--color-primary-700) / 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--color-primary-700) / 0.03) 1px, transparent 1px);
+  background-size: 32px 32px, 128px 128px, 128px 128px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 72% at 50% 35%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 72% at 50% 35%, #000 35%, transparent 100%);
+}
+
+.dark .spatial-topo-grid {
+  background-image:
+    radial-gradient(circle at 1px 1px, rgb(var(--color-primary-300) / 0.13) 1px, transparent 0),
+    linear-gradient(to right, rgb(var(--color-primary-300) / 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--color-primary-300) / 0.04) 1px, transparent 1px);
+  background-size: 32px 32px, 128px 128px, 128px 128px;
+}
+
+/* 2. Desktop Spatial Island Mode: Hide Legacy Sidebar cleanly (Mobile Drawer untouched!) */
+@media (min-width: 1024px) {
+  html[data-layout-mode='island'] aside.sidebar {
+    display: none !important;
+  }
+
+  /* Give full-height TablePageLayout views crisp clearance under the 3-Island Top Chrome */
+  html[data-layout-mode='island'] .table-page-layout {
+    height: calc(100vh - 10.75rem);
+  }
+}
+
+/* 3. Allow popovers / dropdowns inside LiquidGlassSurface + High-Legibility Popover Glass */
+.lg-surface.overflow-visible {
+  overflow: visible !important;
+}
+
+.lg-surface.overflow-visible > .lg-specular-rim,
+.lg-surface.overflow-visible > .lg-caustic-sheen {
+  border-radius: inherit;
+}
+
+/* Elevated Refractive Popover Sheet (Prevents bright hero text from bleeding through) */
+.lg-surface.lg-popover-glass {
+  background: linear-gradient(
+    152deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(246, 245, 255, 0.9) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(195%) !important;
+  backdrop-filter: blur(28px) saturate(195%) !important;
+  box-shadow:
+    0 28px 64px -16px rgb(var(--color-primary-900) / 0.24),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98) !important;
+}
+
+.dark .lg-surface.lg-popover-glass {
+  background: linear-gradient(
+    152deg,
+    rgb(var(--color-dark-800) / 0.9) 0%,
+    rgb(var(--color-dark-950) / 0.94) 100%
+  ) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(200%) !important;
+  backdrop-filter: blur(30px) saturate(200%) !important;
+  box-shadow:
+    0 34px 76px -14px rgba(0, 0, 0, 0.86),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -1px 0 rgb(var(--lg-accent-rgb) / 0.26) !important;
+}
+
+/* Instant zero-flash Dark <-> Light mode switching */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
+/* 4. Higher-Clarity Apple Liquid Glass Card & Workbench Surfaces (Less Murky, More Luminous) */
+.spatial-cockpit-root .card {
+  border-radius: 24px;
+  background: linear-gradient(
+    152deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    var(--lg-surface-light-b) 55%,
+    var(--lg-surface-light-c) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 18px 42px -18px rgb(var(--color-primary-900) / 0.12),
+    0 2px 6px rgb(var(--color-primary-900) / 0.04),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgb(var(--lg-accent-strong-rgb) / 0.12);
+  -webkit-backdrop-filter: blur(22px) saturate(195%);
+  backdrop-filter: blur(22px) saturate(195%);
+}
+
+.dark .spatial-cockpit-root .card {
+  background: linear-gradient(
+    152deg,
+    rgba(255, 255, 255, 0.075) 0%,
+    rgb(var(--color-dark-800) / 0.52) 48%,
+    rgb(var(--color-dark-900) / 0.58) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 22px 52px -16px rgba(0, 0, 0, 0.65),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgb(var(--lg-accent-rgb) / 0.22);
+  -webkit-backdrop-filter: blur(24px) saturate(205%);
+  backdrop-filter: blur(24px) saturate(205%);
+}
+
+/* 5. Re-architect All Data Tables (Eliminate Sub2API Gray-Blue Headers & Boxy Rows) */
+.spatial-cockpit-root .table-wrapper,
+.spatial-cockpit-root .table-container {
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.56);
+  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  backdrop-filter: blur(18px) saturate(185%);
+}
+
+.dark .spatial-cockpit-root .table-wrapper,
+.dark .spatial-cockpit-root .table-container {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgb(var(--color-dark-900) / 0.44);
+}
+
+.spatial-cockpit-root .table-wrapper .table-header,
+.spatial-cockpit-root .table-wrapper .sticky-header-cell,
+.spatial-cockpit-root .table thead th {
+  background: rgba(255, 255, 255, 0.72) !important;
+  font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgb(71 85 105);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.dark .spatial-cockpit-root .table-wrapper .table-header,
+.dark .spatial-cockpit-root .table-wrapper .sticky-header-cell,
+.dark .spatial-cockpit-root .table thead th {
+  background: rgb(var(--color-dark-800) / 0.72) !important;
+  color: rgb(var(--color-dark-200));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.dark .spatial-cockpit-root .table-wrapper tbody .sticky-col {
+  background-color: rgb(var(--color-dark-900) / 0.88) !important;
+}
+
+.dark .spatial-cockpit-root .table-wrapper tbody tr:hover .sticky-col {
+  background-color: rgb(var(--color-dark-800) / 0.94) !important;
+}
+
+.spatial-cockpit-root .table tbody tr {
+  border-color: rgba(15, 23, 42, 0.05);
+  transition: background-color 0.16s ease;
+}
+
+.dark .spatial-cockpit-root .table tbody tr {
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+.spatial-cockpit-root .table tbody tr:hover {
+  background: rgb(var(--color-primary-500) / 0.05);
+}
+
+.dark .spatial-cockpit-root .table tbody tr:hover {
+  background: rgb(var(--lg-accent-rgb) / 0.085);
+}
+
+.spatial-cockpit-root .table td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 6. Elevate Buttons, Badges, Inputs & Segmented Tabs into Apple Capsule Geometry */
+.spatial-cockpit-root .btn {
+  border-radius: 9999px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.spatial-cockpit-root .btn-icon {
+  border-radius: 9999px;
+}
+
+.spatial-cockpit-root .input,
+.spatial-cockpit-root select.input {
+  border-radius: 14px;
+}
+
+.spatial-cockpit-root .badge {
+  border-radius: 9999px;
+  font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* 7. Filter Toolbar & Empty State Refinement on Untouched CRUD Pages */
+.spatial-cockpit-root .table-page-header {
+  gap: 0.75rem;
+}
+
+.dark .spatial-cockpit-root .empty-state-icon {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}

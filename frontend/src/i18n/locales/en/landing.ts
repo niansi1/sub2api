@@ -109,6 +109,68 @@ export default {
       description: 'Sign up now and get free trial credits to experience seamless AI access',
       button: 'Sign Up Free'
     },
+    lidar: {
+      badge: '3D Point Cloud Semantics · LiDAR',
+      pointsUnit: 'pts',
+      scanLive: 'LIVE SCAN',
+      boxesOn: '3D OBBs · ON',
+      boxesOff: '3D OBBs · OFF',
+      switchPalette: 'Switch color palette',
+      inspectorTitle: 'Semantic Layer Inspector',
+      metricReturns: 'Live Returns',
+      metricSemantics: 'Semantic Layers',
+      metricProbe: 'Spatial Probe',
+      probeHint: 'Hover cloud to probe',
+      layoutToSidebar: 'Switch to classic sidebar layout',
+      layoutToDock: 'Switch to floating dock layout',
+      layoutToIsland: 'Switch to top grouped island nav',
+      nav: {
+        primaryNav: 'Spatial primary navigation',
+        overview: 'Overview',
+        compute: 'Compute',
+        commerce: 'Users & Billing',
+        telemetry: 'Telemetry',
+        systemSpace: 'System & Space',
+        workspace: 'Workspace',
+        services: 'Services',
+        systemCore: 'System Core',
+        nodesUnit: 'nodes'
+      },
+      cmd: {
+        title: 'Spatial Command Palette',
+        openHint: 'Open command palette (⌘K)',
+        quickJump: 'Quick Jump',
+        placeholder: 'Search routes, paths, palettes, or controls...',
+        empty: 'No matching routes or commands',
+        groupRoutes: 'Navigation',
+        groupActions: 'Spatial Controls',
+        navigate: 'Navigate',
+        select: 'Open'
+      },
+      cockpit: {
+        telemetryStream: 'GATEWAY TELEMETRY // LIVE STREAM'
+      },
+      themes: {
+        astral: 'Astral Iris · Plasma',
+        magma: 'Solar Magma · Thermal',
+        glacier: 'Alpine Glacier · Azure'
+      },
+      toggleAmbientOn: 'Disable point cloud backdrop',
+      toggleAmbientOff: 'Enable point cloud backdrop',
+      classes: {
+        all: 'All Classes',
+        ground: 'Ground',
+        road: 'Road',
+        building: 'Building',
+        vegetation: 'Vegetation',
+        vehicle: 'Vehicle'
+      },
+      modes: {
+        semantic: 'Semantic',
+        elevation: 'Elevation',
+        intensity: 'Intensity'
+      }
+    },
     footer: {
       allRightsReserved: 'All rights reserved.'
     }
