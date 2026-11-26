@@ -1,7 +1,9 @@
 <template>
   <nav
     v-if="dockItems.length > 0"
-    class="pointer-events-none fixed inset-x-0 bottom-3.5 z-20 flex justify-center px-3 print:hidden"
+    data-testid="liquid-glass-dock"
+    class="pointer-events-none fixed inset-x-0 z-20 flex justify-center px-3 print:hidden"
+    style="bottom: calc(0.875rem + env(safe-area-inset-bottom, 0px))"
     :aria-label="st('nav.dockNav')"
   >
     <LiquidGlassSurface

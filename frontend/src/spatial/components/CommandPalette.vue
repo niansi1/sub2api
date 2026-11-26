@@ -3,10 +3,16 @@
     <transition name="cmd-fade">
       <div
         v-if="commandPaletteOpen"
-        class="fixed inset-0 z-[70] flex items-start justify-center bg-slate-950/40 px-4 pt-[12vh] backdrop-blur-md dark:bg-black/65"
-        @click.self="closeCommandPalette"
+        class="fixed inset-0 z-[70] flex items-start justify-center px-4 pt-[12vh]"
       >
-        <div class="w-full max-w-xl" role="dialog" aria-modal="true" :aria-label="st('cmd.title')">
+        <!-- Independent Scrim Sibling (prevents Chromium nested backdrop-filter suppression) -->
+        <div
+          class="fixed inset-0 bg-slate-950/28 backdrop-blur-md dark:bg-black/60"
+          data-testid="command-palette-scrim"
+          aria-hidden="true"
+          @click="closeCommandPalette"
+        ></div>
+        <div class="relative z-10 w-full max-w-xl" role="dialog" aria-modal="true" :aria-label="st('cmd.title')">
           <LiquidGlassSurface variant="sheet" :interactive="false" class="lg-popover-glass overflow-hidden">
             <!-- Search Input Header -->
             <div class="flex items-center gap-3 border-b border-black/8 px-4 py-3.5 dark:border-white/12">
@@ -297,6 +303,9 @@ function handleGlobalShortcut(event: KeyboardEvent) {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
     event.preventDefault()
     toggleCommandPalette()
+  } else if (event.key === 'Escape' && commandPaletteOpen.value) {
+    event.preventDefault()
+    closeCommandPalette()
   }
 }
 

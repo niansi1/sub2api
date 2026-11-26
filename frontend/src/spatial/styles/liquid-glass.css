@@ -776,8 +776,13 @@ html.liquid-glass-refract .lg-surface-sheet {
 
 /* Liquid Glass Modals, Dialogs, Dropdowns & Toasts */
 .modal-overlay {
-  -webkit-backdrop-filter: blur(10px) saturate(140%);
-  backdrop-filter: blur(10px) saturate(140%);
+  background-color: rgba(15, 23, 42, 0.28);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
+}
+
+.dark .modal-overlay {
+  background-color: rgba(2, 4, 14, 0.62);
 }
 
 .modal-content,
@@ -787,14 +792,14 @@ html.liquid-glass-refract .lg-surface-sheet {
   border-radius: 28px;
   background: linear-gradient(
     152deg,
-    rgba(255, 255, 255, 0.82) 0%,
-    rgba(244, 247, 255, 0.74) 100%
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(246, 248, 255, 0.84) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.94);
   box-shadow:
-    0 32px 72px -16px rgb(var(--color-primary-900) / 0.26),
+    0 32px 72px -16px rgb(var(--color-primary-900) / 0.24),
     inset 0 1.5px 0 rgba(255, 255, 255, 1),
-    inset 0 -1px 0 rgb(var(--lg-accent-strong-rgb) / 0.2);
+    inset 0 -1px 0 rgb(var(--lg-accent-strong-rgb) / 0.18);
   -webkit-backdrop-filter: blur(28px) saturate(215%);
   backdrop-filter: blur(28px) saturate(215%);
 }
@@ -813,6 +818,20 @@ html.liquid-glass-refract .lg-surface-sheet {
     0 36px 84px -16px rgba(0, 0, 0, 0.8),
     inset 0 1.5px 0 rgba(255, 255, 255, 0.42),
     inset 0 -1px 0 rgb(var(--lg-accent-rgb) / 0.32);
+}
+
+.modal-header,
+.modal-footer,
+.dialog-header,
+.dialog-footer {
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.dark .modal-header,
+.dark .modal-footer,
+.dark .dialog-header,
+.dark .dialog-footer {
+  border-color: rgba(255, 255, 255, 0.1);
 }
 
 .tabs {

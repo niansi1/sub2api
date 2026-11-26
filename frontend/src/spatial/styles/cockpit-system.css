@@ -24,7 +24,19 @@
   background-size: 32px 32px, 128px 128px, 128px 128px;
 }
 
-/* 2. Desktop Spatial Island Mode: Hide Legacy Sidebar cleanly (Mobile Drawer untouched!) */
+/* 2. Spatial Layout & Floating Dock Clearance (Desktop + Mobile, zero upstream template edits) */
+/* Ensure scrolled desktop & mobile pages clear cleanly above the floating bottom Liquid Glass Dock */
+html[data-layout-mode='island'][data-spatial-dock='on'] .spatial-cockpit-root main {
+  padding-bottom: calc(6.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Upstream TablePageLayout.vue keeps a fixed desktop height in mobile-mode, causing mobile cards
+ * and pagination to overflow past <main>'s bottom padding and collide with the floating bottom dock. */
+.spatial-cockpit-root .table-page-layout.mobile-mode {
+  height: auto !important;
+  min-height: 0;
+}
+
 @media (min-width: 1024px) {
   html[data-layout-mode='island'] aside.sidebar {
     display: none !important;
@@ -33,10 +45,21 @@
   /* Crisp clearance under the 3-Island Top Chrome (and optional Bottom Dock) */
   html[data-layout-mode='island'] .table-page-layout {
     height: calc(100vh - 11.25rem);
+    min-height: 28rem;
   }
 
   html[data-layout-mode='island'][data-spatial-dock='on'] .table-page-layout {
-    height: calc(100vh - 14.25rem);
+    height: calc(100vh - 15.5rem);
+    min-height: 27rem;
+  }
+
+  /* Avoid redundant vertical page scroll on fixed-height desktop TablePageLayout screens */
+  html[data-layout-mode='island'] .spatial-cockpit-root main:has(> .table-page-layout:not(.mobile-mode)) {
+    padding-bottom: 1.5rem;
+  }
+
+  html[data-layout-mode='island'][data-spatial-dock='on'] .spatial-cockpit-root main:has(> .table-page-layout:not(.mobile-mode)) {
+    padding-bottom: 5rem;
   }
 }
 
@@ -128,6 +151,13 @@ html.theme-switching *::after {
 }
 
 /* 5. Re-architect All Upstream DataTable & Pagination Surfaces (Eliminate opaque bg-white/dark-900!) */
+/* Eliminate Chromium's default solid-white ::-webkit-scrollbar-corner on dual-axis scroll surfaces */
+html .spatial-cockpit-root ::-webkit-scrollbar-corner,
+html.dark ::-webkit-scrollbar-corner {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
 .spatial-cockpit-root .table-wrapper,
 .spatial-cockpit-root .table-container {
   border-radius: 24px;
@@ -139,6 +169,191 @@ html.theme-switching *::after {
 .dark .spatial-cockpit-root .table-container {
   border-color: rgba(255, 255, 255, 0.12);
   background: transparent;
+}
+
+/* Inside .table-scroll-container, let the outer 26px Liquid Glass card own the rounded border & clip */
+.spatial-cockpit-root .table-scroll-container .table-wrapper {
+  border: none;
+  border-radius: 0;
+}
+
+/* Override upstream DataTable.vue !important webkit scrollbar rules with higher specificity:
+ * - Transparent scrollbar corner eliminates the white triangle in dark mode
+ * - Horizontal/vertical track inset margins keep the thumb clear of the 26px rounded container corners */
+html .spatial-cockpit-root .table-wrapper::-webkit-scrollbar {
+  width: 10px !important;
+  height: 10px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+html .spatial-cockpit-root .table-wrapper::-webkit-scrollbar-corner,
+html.dark .spatial-cockpit-root .table-wrapper::-webkit-scrollbar-corner {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+html .spatial-cockpit-root .table-wrapper::-webkit-scrollbar-track,
+html.dark .spatial-cockpit-root .table-wrapper::-webkit-scrollbar-track {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-radius: 9999px !important;
+  margin: 0 !important;
+}
+
+html .spatial-cockpit-root .table-wrapper::-webkit-scrollbar-track:horizontal,
+html.dark .spatial-cockpit-root .table-wrapper::-webkit-scrollbar-track:horizontal {
+  margin: 0 22px !important;
+}
+
+html .spatial-cockpit-root .table-wrapper::-webkit-scrollbar-track:vertical,
+html.dark .spatial-cockpit-root .table-wrapper::-webkit-scrollbar-track:vertical {
+  margin: 8px 0 22px 0 !important;
+}
+
+html .spatial-cockpit-root .table-wrapper::-webkit-scrollbar-thumb {
+  background-color: rgba(100, 116, 139, 0.36) !important;
+  border-radius: 9999px !important;
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
+}
+
+html .spatial-cockpit-root .table-wrapper::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(71, 85, 105, 0.58) !important;
+}
+
+html.dark .spatial-cockpit-root .table-wrapper::-webkit-scrollbar-thumb {
+  background-color: rgba(196, 206, 238, 0.28) !important;
+}
+
+html.dark .spatial-cockpit-root .table-wrapper::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(220, 228, 255, 0.48) !important;
+}
+
+/* 5b. Mobile DataTable Liquid Glass Cards (< 1024px, zero upstream DataTable.vue modifications)
+ * Restore upstream TablePageLayout mobile transparent wrapper so each row card gets independent
+ * Liquid Glass backdrop-filter without triggering Chromium nested backdrop-filter suppression. */
+html .spatial-cockpit-root .table-page-layout.mobile-mode .table-scroll-container {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  overflow: visible !important;
+}
+
+/* Mobile bulk-actions bar inside transparent mobile table-scroll-container */
+html .spatial-cockpit-root .table-page-layout.mobile-mode .table-scroll-container > div.rounded-lg {
+  border-radius: 20px !important;
+  background: linear-gradient(152deg, var(--lg-light-fill-a) 0%, var(--lg-light-fill-c) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.84) !important;
+  box-shadow:
+    0 14px 32px -14px rgb(var(--color-primary-900) / 0.16),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(200%) !important;
+  backdrop-filter: blur(18px) saturate(200%) !important;
+}
+
+html.dark .spatial-cockpit-root .table-page-layout.mobile-mode .table-scroll-container > div.rounded-lg {
+  background: linear-gradient(
+    152deg,
+    rgb(var(--color-primary-900) / 0.36) 0%,
+    var(--lg-dark-fill-c) 100%
+  ) !important;
+  border-color: rgb(var(--lg-accent-rgb) / 0.32) !important;
+  box-shadow:
+    0 16px 36px -14px rgba(0, 0, 0, 0.65),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.28) !important;
+}
+
+/* Standalone mobile DataTable cards (e.g. DataTable rendered inside an outer .card) */
+html .spatial-cockpit-root .space-y-3 > div.rounded-lg:has(> .space-y-3 > [data-field]) {
+  border-radius: 22px !important;
+  background: linear-gradient(
+    152deg,
+    rgba(255, 255, 255, 0.66) 0%,
+    rgba(244, 247, 255, 0.48) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.82) !important;
+  box-shadow:
+    0 12px 28px -14px rgb(var(--color-primary-900) / 0.12),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96) !important;
+}
+
+html.dark .spatial-cockpit-root .space-y-3 > div.rounded-lg:has(> .space-y-3 > [data-field]) {
+  background: linear-gradient(
+    152deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgb(var(--color-dark-900) / 0.5) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow:
+    0 16px 36px -14px rgba(0, 0, 0, 0.56),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.28) !important;
+}
+
+/* TablePageLayout mobile DataTable cards (populated rows, loading skeletons & empty states) */
+html .spatial-cockpit-root .table-page-layout.mobile-mode .table-scroll-container .space-y-3 > div.rounded-lg {
+  border-radius: 22px !important;
+  background: linear-gradient(
+    152deg,
+    var(--lg-light-fill-a) 0%,
+    var(--lg-light-fill-b) 50%,
+    var(--lg-light-fill-c) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.84) !important;
+  box-shadow:
+    0 16px 38px -16px rgb(var(--color-primary-900) / 0.16),
+    0 2px 6px rgb(var(--color-primary-900) / 0.05),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgb(var(--lg-accent-strong-rgb) / 0.14) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-card)) saturate(210%) !important;
+  backdrop-filter: blur(var(--lg-blur-card)) saturate(210%) !important;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+html.dark .spatial-cockpit-root .table-page-layout.mobile-mode .table-scroll-container .space-y-3 > div.rounded-lg {
+  background: linear-gradient(
+    152deg,
+    var(--lg-dark-fill-a) 0%,
+    var(--lg-dark-fill-b) 48%,
+    var(--lg-dark-fill-c) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    0 20px 44px -14px rgba(0, 0, 0, 0.68),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgb(var(--lg-accent-rgb) / 0.24) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-card)) saturate(215%) !important;
+  backdrop-filter: blur(var(--lg-blur-card)) saturate(215%) !important;
+}
+
+/* Selected mobile DataTable card state & luminous internal hairlines */
+html .spatial-cockpit-root .space-y-3 > div.rounded-lg.border-primary-300 {
+  border-color: rgb(var(--color-primary-500) / 0.55) !important;
+  box-shadow:
+    0 16px 38px -12px rgb(var(--color-primary-500) / 0.28),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98) !important;
+}
+
+html.dark .spatial-cockpit-root .space-y-3 > div.rounded-lg.border-primary-300 {
+  border-color: rgb(var(--color-primary-400) / 0.55) !important;
+  box-shadow:
+    0 20px 44px -12px rgb(var(--color-primary-500) / 0.34),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+html .spatial-cockpit-root .space-y-3 > div.rounded-lg:has(> .space-y-3 > [data-field]) .border-t {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.dark .spatial-cockpit-root .space-y-3 > div.rounded-lg:has(> .space-y-3 > [data-field]) .border-t {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html.dark .spatial-cockpit-root [data-field] > span:first-child {
+  color: rgb(var(--color-dark-300));
 }
 
 /* Upstream DataTable.vue sets `bg-white dark:bg-dark-900` on tbody.table-body */
