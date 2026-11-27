@@ -551,3 +551,140 @@ html.dark .spatial-cockpit-root [data-field] > span:first-child {
 .driver-active-element {
   outline-color: rgb(var(--color-primary-400) / 0.45) !important;
 }
+
+/* ============================================================================
+ * Lite / Performance Mode (`html[data-ui-effects='lite']`)
+ * Loaded last in cascade: eliminates ALL backdrop-filter blur/SVG shaders,
+ * aurora blurs, decorative animations, and heavy shadows for instant 120fps.
+ * ============================================================================ */
+html[data-ui-effects='lite'] .lg-surface,
+html[data-ui-effects='lite'] .lg-surface-pill,
+html[data-ui-effects='lite'] .lg-surface-chip,
+html[data-ui-effects='lite'] .lg-surface-card,
+html[data-ui-effects='lite'] .lg-surface-sheet,
+html[data-ui-effects='lite'] .lg-surface.lg-popover-glass,
+html[data-ui-effects='lite'] .glass,
+html[data-ui-effects='lite'] .glass-card,
+html[data-ui-effects='lite'] .card-glass,
+html[data-ui-effects='lite'] .card,
+html[data-ui-effects='lite'] .spatial-cockpit-root .card,
+html[data-ui-effects='lite'] .sidebar,
+html[data-ui-effects='lite'] .modal-content,
+html[data-ui-effects='lite'] .dialog-container,
+html[data-ui-effects='lite'] .dropdown,
+html[data-ui-effects='lite'] .toast,
+html[data-ui-effects='lite'] .tabs,
+html[data-ui-effects='lite'] .table-container,
+html[data-ui-effects='lite'] .table-wrapper,
+html[data-ui-effects='lite'] .spatial-cockpit-root .table-wrapper,
+html[data-ui-effects='lite'] .spatial-cockpit-root .table-container,
+html[data-ui-effects='lite'] .spatial-cockpit-root .table-wrapper .table-header,
+html[data-ui-effects='lite'] .spatial-cockpit-root .table-wrapper .sticky-header-cell,
+html[data-ui-effects='lite'] .spatial-cockpit-root .table thead th,
+html[data-ui-effects='lite'] .btn-secondary,
+html[data-ui-effects='lite'] .lg-pill-btn-glass,
+html[data-ui-effects='lite'] .input,
+html[data-ui-effects='lite'] .driver-popover.theme-tour-popover,
+html[data-ui-effects='lite'] [class*='backdrop-blur'] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html[data-ui-effects='lite'] body,
+html[data-ui-effects='lite'] .lg-canvas-backdrop {
+  background-color: #f4f6fa !important;
+}
+
+html.dark[data-ui-effects='lite'] body,
+html.dark[data-ui-effects='lite'] .lg-canvas-backdrop {
+  background-color: #0b0e14 !important;
+}
+
+html[data-ui-effects='lite'] .lg-surface,
+html[data-ui-effects='lite'] .glass,
+html[data-ui-effects='lite'] .glass-card,
+html[data-ui-effects='lite'] .card-glass,
+html[data-ui-effects='lite'] .card,
+html[data-ui-effects='lite'] .spatial-cockpit-root .card,
+html[data-ui-effects='lite'] .sidebar,
+html[data-ui-effects='lite'] .table-container,
+html[data-ui-effects='lite'] .table-wrapper,
+html[data-ui-effects='lite'] .spatial-cockpit-root .table-wrapper,
+html[data-ui-effects='lite'] .spatial-cockpit-root .table-container {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+}
+
+html.dark[data-ui-effects='lite'] .lg-surface,
+html.dark[data-ui-effects='lite'] .glass,
+html.dark[data-ui-effects='lite'] .glass-card,
+html.dark[data-ui-effects='lite'] .card-glass,
+html.dark[data-ui-effects='lite'] .card,
+html.dark[data-ui-effects='lite'] .spatial-cockpit-root .card,
+html.dark[data-ui-effects='lite'] .sidebar,
+html.dark[data-ui-effects='lite'] .table-container,
+html.dark[data-ui-effects='lite'] .table-wrapper,
+html.dark[data-ui-effects='lite'] .spatial-cockpit-root .table-wrapper,
+html.dark[data-ui-effects='lite'] .spatial-cockpit-root .table-container {
+  background: #131722 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35) !important;
+}
+
+html[data-ui-effects='lite'] .lg-surface.lg-popover-glass,
+html[data-ui-effects='lite'] .modal-content,
+html[data-ui-effects='lite'] .dialog-container,
+html[data-ui-effects='lite'] .dropdown,
+html[data-ui-effects='lite'] .toast,
+html[data-ui-effects='lite'] .driver-popover.theme-tour-popover {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  box-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.18) !important;
+}
+
+html.dark[data-ui-effects='lite'] .lg-surface.lg-popover-glass,
+html.dark[data-ui-effects='lite'] .modal-content,
+html.dark[data-ui-effects='lite'] .dialog-container,
+html.dark[data-ui-effects='lite'] .dropdown,
+html.dark[data-ui-effects='lite'] .toast,
+html.dark[data-ui-effects='lite'] .driver-popover.theme-tour-popover {
+  background: #171c28 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.6) !important;
+}
+
+html[data-ui-effects='lite'] .spatial-cockpit-root .table-wrapper .table-header,
+html[data-ui-effects='lite'] .spatial-cockpit-root .table-wrapper .sticky-header-cell,
+html[data-ui-effects='lite'] .spatial-cockpit-root .table thead th {
+  background: #f8fafc !important;
+}
+
+html.dark[data-ui-effects='lite'] .spatial-cockpit-root .table-wrapper .table-header,
+html.dark[data-ui-effects='lite'] .spatial-cockpit-root .table-wrapper .sticky-header-cell,
+html.dark[data-ui-effects='lite'] .spatial-cockpit-root .table thead th {
+  background: #181d2a !important;
+}
+
+html[data-ui-effects='lite'] .lg-surface-interactive:hover {
+  transform: none !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+}
+
+html.dark[data-ui-effects='lite'] .lg-surface-interactive:hover {
+  transform: none !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45) !important;
+}
+
+html[data-ui-effects='lite'] .lg-aurora-orb,
+html[data-ui-effects='lite'] .spatial-topo-grid,
+html[data-ui-effects='lite'] .lg-lens-glint,
+html[data-ui-effects='lite'] .lg-specular-rim,
+html[data-ui-effects='lite'] .lg-caustic-sheen {
+  display: none !important;
+}
+
+html[data-ui-effects='lite'] .animate-ping,
+html[data-ui-effects='lite'] .animate-pulse {
+  animation: none !important;
+}

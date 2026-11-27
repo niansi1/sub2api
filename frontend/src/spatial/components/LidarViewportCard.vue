@@ -1,7 +1,33 @@
 <template>
   <LiquidGlassSurface variant="card" :interactive="false" class="lidar-vp-shell relative flex flex-col overflow-hidden">
+    <!-- Lite Mode Zero-GPU Standby Plaque -->
+    <div
+      v-if="liteMode"
+      data-testid="lidar-lite-standby"
+      class="flex h-full min-h-[180px] flex-col items-center justify-center gap-2.5 p-5 text-center"
+    >
+      <div class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+        <span>{{ st('glass.liteShort') }} · 0 GPU</span>
+      </div>
+      <p class="text-xs font-semibold text-slate-800 dark:text-white">
+        {{ st('glass.liteStandbyTitle') }}
+      </p>
+      <p class="max-w-xs text-[11px] text-slate-500 dark:text-dark-300">
+        {{ st('glass.liteStandbyDesc') }}
+      </p>
+      <button
+        type="button"
+        data-testid="lidar-lite-resume"
+        @click="setLiteMode(false)"
+        class="mt-1 rounded-full border border-primary-500/35 bg-primary-500/10 px-3.5 py-1 text-xs font-semibold text-primary-700 transition-colors hover:bg-primary-500/20 dark:text-primary-200"
+      >
+        {{ st('glass.liteResumeBtn') }}
+      </button>
+    </div>
+
     <!-- Live 3D LiDAR Point Cloud Canvas -->
-    <div class="relative h-full w-full flex-1 overflow-hidden">
+    <div v-else class="relative h-full w-full flex-1 overflow-hidden">
       <LidarPointCloudCanvas
         variant="viewport"
         :active-class="activeClass"
@@ -96,6 +122,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useColorTheme, type ColorThemeId } from '../composables/useColorTheme'
+import { usePerformanceMode } from '../composables/usePerformanceMode'
 import { useSpatialI18n } from '../locales'
 import LiquidGlassSurface from './LiquidGlassSurface.vue'
 import LidarPointCloudCanvas, {
@@ -107,6 +134,7 @@ import LidarPointCloudCanvas, {
 
 const { st } = useSpatialI18n()
 const { colorTheme } = useColorTheme()
+const { liteMode, setLiteMode } = usePerformanceMode()
 
 const activeClass = ref<LidarSemanticClass | 'all'>('all')
 const colorMode = ref<LidarColorMode>('semantic')

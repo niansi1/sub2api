@@ -6,11 +6,13 @@ import LiquidGlassDefs from './components/LiquidGlassDefs.vue'
 import { initColorTheme } from './composables/useColorTheme'
 import { initGlassMaterial } from './composables/useGlassMaterial'
 import { initLayoutMode } from './composables/useLayoutMode'
+import { initPerformanceMode } from './composables/usePerformanceMode'
 
 // Apply optical tokens synchronously before first paint (zero FOUC)
 initColorTheme()
 initGlassMaterial()
 initLayoutMode()
+initPerformanceMode()
 
 const DEFS_HOST_ID = 'spatial-liquid-glass-defs'
 

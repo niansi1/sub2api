@@ -96,7 +96,7 @@
     class="lg-canvas-backdrop relative flex min-h-screen flex-col overflow-x-hidden text-slate-900 transition-colors duration-300 dark:text-white"
   >
     <!-- Full-Bleed Theme-Driven Optical Aurora + 3D LiDAR Point Cloud Stage -->
-    <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+    <div v-if="!liteMode" class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
       <div class="spatial-topo-grid absolute inset-0"></div>
       <div
         class="lg-aurora-orb lg-orb-1 absolute -left-24 -top-28 h-[38rem] w-[38rem] rounded-full blur-[120px] transition-colors duration-500"
@@ -612,6 +612,7 @@ import { useAuthStore, useAppStore } from '@/stores'
 import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'
 import LiquidGlassControlCenter from '../../components/LiquidGlassControlCenter.vue'
 import { useLidarBackground } from '../../composables/useLidarBackground'
+import { usePerformanceMode } from '../../composables/usePerformanceMode'
 import { useSpatialI18n } from '../../locales'
 import { useColorTheme, type ColorThemeId } from '../../composables/useColorTheme'
 import LiquidGlassSurface from '../../components/LiquidGlassSurface.vue'
@@ -632,6 +633,7 @@ const authStore = useAuthStore()
 const appStore = useAppStore()
 const { colorTheme } = useColorTheme()
 const { lidarBgEnabled } = useLidarBackground()
+const { liteMode } = usePerformanceMode()
 const { st } = useSpatialI18n()
 
 // Site settings - directly from appStore (already initialized from injected config)

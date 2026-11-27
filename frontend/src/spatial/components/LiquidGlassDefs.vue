@@ -1,7 +1,7 @@
 <template>
   <!-- Global SVG Optical Refraction, 3-Pass Chromatic Dispersion & Fresnel Specular Filters -->
   <svg
-    v-if="enabled"
+    v-if="enabled && !liteMode"
     class="pointer-events-none fixed left-0 top-0 h-0 w-0 overflow-hidden opacity-0"
     aria-hidden="true"
   >
@@ -107,7 +107,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import {
   generateLiquidGlassMap,
   generateLiquidGlassSpecularMap,
@@ -115,9 +115,11 @@ import {
   type LiquidGlassShape
 } from '../utils/liquidGlass'
 import { useGlassMaterial, type GlassMaterialMode } from '../composables/useGlassMaterial'
+import { usePerformanceMode } from '../composables/usePerformanceMode'
 
 const shapes: LiquidGlassShape[] = ['pill', 'chip', 'card', 'sheet']
 const { glassMaterial } = useGlassMaterial()
+const { liteMode } = usePerformanceMode()
 
 const enabled = ref(false)
 const maps = reactive<Record<LiquidGlassShape, string>>({
@@ -174,8 +176,13 @@ onMounted(() => {
   }
   if (maps.pill || maps.card || maps.sheet || maps.chip) {
     enabled.value = true
-    document.documentElement.classList.add('liquid-glass-refract')
+    document.documentElement.classList.toggle('liquid-glass-refract', !liteMode.value)
   }
+})
+
+watch(liteMode, (isLite) => {
+  if (typeof document === 'undefined') return
+  document.documentElement.classList.toggle('liquid-glass-refract', enabled.value && !isLite)
 })
 
 onBeforeUnmount(() => {

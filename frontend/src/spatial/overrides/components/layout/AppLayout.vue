@@ -1,7 +1,7 @@
 <template>
   <div class="lg-canvas-backdrop spatial-cockpit-root min-h-screen transition-colors duration-300">
     <!-- L0 Living Spatial Stage: Topographical Precision Grid + Optical Aurora Wells + Ambient 3D LiDAR -->
-    <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+    <div v-if="!liteMode" class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
       <div class="spatial-topo-grid absolute inset-0"></div>
       <div
         class="lg-aurora-orb lg-orb-1 absolute -left-28 -top-28 h-[38rem] w-[38rem] rounded-full blur-[120px] transition-colors duration-500"
@@ -101,6 +101,7 @@ import LidarPointCloudCanvas from '../../../components/LidarPointCloudCanvas.vue
 import CommandPalette from '../../../components/CommandPalette.vue'
 import LiquidGlassDock from '../../../components/LiquidGlassDock.vue'
 import { useLidarBackground } from '../../../composables/useLidarBackground'
+import { usePerformanceMode } from '../../../composables/usePerformanceMode'
 import { useLayoutMode } from '../../../composables/useLayoutMode'
 import { useCommandPalette, useSpatialNavigation } from '../../../composables/useSpatialNavigation'
 import { useSpatialI18n } from '../../../locales'
@@ -112,6 +113,7 @@ const appStore = useAppStore()
 const authStore = useAuthStore()
 const adminSettingsStore = useAdminSettingsStore()
 const { lidarBgEnabled } = useLidarBackground()
+const { liteMode } = usePerformanceMode()
 const { layoutMode, dockVisible } = useLayoutMode()
 const { openCommandPalette } = useCommandPalette()
 const { currentSectorTag } = useSpatialNavigation()

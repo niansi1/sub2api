@@ -105,6 +105,7 @@ import { useCommandPalette, useSpatialNavigation } from '../composables/useSpati
 import { useColorTheme } from '../composables/useColorTheme'
 import { useGlassMaterial } from '../composables/useGlassMaterial'
 import { useLidarBackground } from '../composables/useLidarBackground'
+import { usePerformanceMode } from '../composables/usePerformanceMode'
 import { useLayoutMode } from '../composables/useLayoutMode'
 import { useSpatialI18n } from '../locales'
 import LiquidGlassSurface from './LiquidGlassSurface.vue'
@@ -128,6 +129,7 @@ const { flatNavItems } = useSpatialNavigation()
 const { setColorTheme } = useColorTheme()
 const { setGlassMaterial } = useGlassMaterial()
 const { lidarBgEnabled, toggleLidarBg } = useLidarBackground()
+const { liteMode, toggleLiteMode } = usePerformanceMode()
 const { layoutMode, dockVisible, toggleLayoutMode, toggleDockVisible } = useLayoutMode()
 
 const inputRef = ref<HTMLInputElement | null>(null)
@@ -151,6 +153,15 @@ const allEntries = computed<PaletteEntry[]>(() => {
   }))
 
   const actionEntries: PaletteEntry[] = [
+    {
+      id: 'act:lite-mode',
+      group: actionGroup,
+      label: `${st('glass.liteLabel')}: ${liteMode.value ? st('glass.off') : st('glass.on')}`,
+      hint: 'PERFORMANCE // ZERO BLUR · ZERO MOTION',
+      iconName: 'bolt',
+      searchText: 'lite performance fast lag smooth disable effects 极简 流畅 性能 卡顿 关闭特效 简洁',
+      action: () => toggleLiteMode()
+    },
     {
       id: 'act:glass-clear',
       group: actionGroup,

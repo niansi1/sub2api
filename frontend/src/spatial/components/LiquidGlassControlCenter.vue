@@ -1,5 +1,26 @@
 <template>
-  <div ref="containerRef" class="relative inline-flex">
+  <div ref="containerRef" class="relative inline-flex items-center gap-1">
+    <!-- 1-Click Direct Lite / Performance Mode Toggle (no popover required when lagging) -->
+    <button
+      type="button"
+      @click="toggleLiteMode"
+      data-testid="ui-lite-mode-toggle"
+      :aria-pressed="liteMode"
+      :title="liteMode ? st('glass.liteDisableHint') : st('glass.liteEnableHint')"
+      :aria-label="liteMode ? st('glass.liteDisableHint') : st('glass.liteEnableHint')"
+      class="inline-flex h-8 items-center gap-1 rounded-full border px-2 text-xs font-semibold transition-colors"
+      :class="
+        liteMode
+          ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 dark:border-emerald-400/45 dark:bg-emerald-500/20 dark:text-emerald-200 dark:hover:bg-emerald-500/30'
+          : 'border-white/65 bg-white/45 text-slate-600 hover:bg-white/75 hover:text-slate-950 dark:border-white/18 dark:bg-white/[0.08] dark:text-dark-200 dark:hover:bg-white/[0.15] dark:hover:text-white'
+      "
+    >
+      <Icon name="bolt" size="xs" :class="liteMode ? 'text-emerald-600 dark:text-emerald-300' : 'text-amber-500 dark:text-amber-300'" />
+      <span class="hidden font-mono text-[10px] uppercase tracking-wider sm:inline">
+        {{ st('glass.liteShort') }}
+      </span>
+    </button>
+
     <!-- Trigger Capsule -->
     <button
       ref="triggerRef"
@@ -28,8 +49,8 @@
           stroke-linecap="round"
         />
       </svg>
-      <span class="hidden font-mono text-[10px] uppercase tracking-wider sm:inline">
-        {{ st(`glass.modes.${glassMaterial}`) }}
+      <span class="hidden font-mono text-[10px] uppercase tracking-wider md:inline">
+        {{ liteMode ? st('glass.off') : st(`glass.modes.${glassMaterial}`) }}
       </span>
     </button>
 
@@ -62,14 +83,54 @@
                 </p>
               </div>
               <span
-                class="shrink-0 rounded-full bg-primary-500/12 px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-primary-700 ring-1 ring-primary-500/25 dark:bg-primary-400/15 dark:text-primary-200 dark:ring-primary-400/30"
+                class="shrink-0 rounded-full px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider ring-1"
+                :class="
+                  liteMode
+                    ? 'bg-emerald-500/15 text-emerald-700 ring-emerald-500/30 dark:bg-emerald-400/15 dark:text-emerald-200 dark:ring-emerald-400/35'
+                    : 'bg-primary-500/12 text-primary-700 ring-primary-500/25 dark:bg-primary-400/15 dark:text-primary-200 dark:ring-primary-400/30'
+                "
               >
-                {{ refractionSupported ? 'SVG' : 'FRESNEL' }}
+                {{ liteMode ? 'LITE' : refractionSupported ? 'SVG' : 'FRESNEL' }}
               </span>
             </div>
 
+            <!-- 0. Master Lite Performance Mode Switch -->
+            <button
+              type="button"
+              @click="toggleLiteMode"
+              data-testid="studio-lite-mode-switch"
+              :aria-pressed="liteMode"
+              class="mb-3.5 flex w-full items-center justify-between gap-3 rounded-2xl border px-3 py-2.5 text-left transition-colors"
+              :class="
+                liteMode
+                  ? 'border-emerald-500/40 bg-emerald-500/12 dark:border-emerald-400/40 dark:bg-emerald-500/15'
+                  : 'border-black/[0.06] bg-black/[0.03] hover:bg-black/[0.06] dark:border-white/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.08]'
+              "
+            >
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <Icon name="bolt" size="xs" :class="liteMode ? 'text-emerald-600 dark:text-emerald-300' : 'text-amber-500 dark:text-amber-300'" />
+                  <span class="text-xs font-semibold text-slate-900 dark:text-white">
+                    {{ st('glass.liteLabel') }}
+                  </span>
+                </div>
+                <p class="mt-0.5 text-[11px] text-slate-500 dark:text-dark-300">
+                  {{ st('glass.liteDesc') }}
+                </p>
+              </div>
+              <span
+                class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors"
+                :class="liteMode ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-white/20'"
+              >
+                <span
+                  class="inline-block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform"
+                  :class="liteMode ? 'translate-x-[19px]' : 'translate-x-[3px]'"
+                ></span>
+              </span>
+            </button>
+
             <!-- 1. Glass Material Segmented Liquid Pill -->
-            <div class="mb-3.5">
+            <div class="mb-3.5 transition-opacity" :class="liteMode && 'opacity-50'">
               <div class="mb-1.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-dark-300">
                 <span>{{ st('glass.materialLabel') }}</span>
                 <span class="text-primary-600 dark:text-primary-300">
@@ -93,7 +154,7 @@
                   type="button"
                   role="radio"
                   :aria-checked="glassMaterial === opt.id"
-                  @click="setGlassMaterial(opt.id)"
+                  @click="handleSelectMaterial(opt.id)"
                   class="relative z-10 rounded-full px-2 py-1.5 text-center text-xs font-semibold transition-colors"
                   :class="
                     glassMaterial === opt.id
@@ -234,9 +295,9 @@
             <div class="mt-3 flex items-center justify-between border-t border-black/[0.05] pt-2.5 font-mono text-[10px] text-slate-500 dark:border-white/10 dark:text-dark-400">
               <span class="inline-flex items-center gap-1.5">
                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-                <span>{{ refractionSupported ? st('glass.refractionActive') : st('glass.refractionFallback') }}</span>
+                <span>{{ liteMode ? st('glass.liteActiveStatus') : refractionSupported ? st('glass.refractionActive') : st('glass.refractionFallback') }}</span>
               </span>
-              <span>n=1.48</span>
+              <span>{{ liteMode ? '0 GPU' : 'n=1.48' }}</span>
             </div>
           </LiquidGlassSurface>
         </div>
@@ -250,9 +311,10 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import Icon from '@/components/icons/Icon.vue'
 import LiquidGlassSurface from './LiquidGlassSurface.vue'
 import { useColorTheme } from '../composables/useColorTheme'
-import { useGlassMaterial } from '../composables/useGlassMaterial'
+import { useGlassMaterial, type GlassMaterialMode } from '../composables/useGlassMaterial'
 import { useLayoutMode } from '../composables/useLayoutMode'
 import { useLidarBackground } from '../composables/useLidarBackground'
+import { usePerformanceMode } from '../composables/usePerformanceMode'
 import { useSpatialI18n } from '../locales'
 
 withDefaults(
@@ -270,6 +332,12 @@ const { glassMaterial, glassMaterialOptions, refractionSupported, setGlassMateri
   useGlassMaterial()
 const { layoutMode, dockVisible, toggleLayoutMode, toggleDockVisible } = useLayoutMode()
 const { lidarBgEnabled, toggleLidarBg } = useLidarBackground()
+const { liteMode, setLiteMode, toggleLiteMode } = usePerformanceMode()
+
+function handleSelectMaterial(mode: GlassMaterialMode) {
+  if (liteMode.value) setLiteMode(false)
+  setGlassMaterial(mode)
+}
 
 const containerRef = ref<HTMLElement | null>(null)
 const triggerRef = ref<HTMLElement | null>(null)

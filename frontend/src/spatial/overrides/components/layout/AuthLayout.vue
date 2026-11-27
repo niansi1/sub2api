@@ -1,7 +1,7 @@
 <template>
   <div class="lg-canvas-backdrop spatial-cockpit-root relative flex min-h-screen items-center justify-center overflow-hidden p-4 transition-colors duration-300 sm:p-6">
     <!-- L0 Living Spatial Stage: Topographical Grid + Optical Aurora + 3D LiDAR Point Cloud -->
-    <div class="pointer-events-none absolute inset-0 overflow-hidden">
+    <div v-if="!liteMode" class="pointer-events-none absolute inset-0 overflow-hidden">
       <div class="spatial-topo-grid absolute inset-0"></div>
       <div
         class="lg-aurora-orb lg-orb-1 absolute -left-24 -top-24 h-[36rem] w-[36rem] rounded-full blur-[115px] transition-colors duration-500"
@@ -138,11 +138,13 @@ import LiquidGlassSurface from '../../../components/LiquidGlassSurface.vue'
 import LidarBrandMark from '../../../components/LidarBrandMark.vue'
 import LidarPointCloudCanvas from '../../../components/LidarPointCloudCanvas.vue'
 import { useLidarBackground } from '../../../composables/useLidarBackground'
+import { usePerformanceMode } from '../../../composables/usePerformanceMode'
 import { useSpatialI18n } from '../../../locales'
 
 const { st } = useSpatialI18n()
 const appStore = useAppStore()
 const { lidarBgEnabled } = useLidarBackground()
+const { liteMode } = usePerformanceMode()
 
 const siteName = computed(() => appStore.siteName || 'Sub2API')
 const siteLogo = computed(() => sanitizeUrl(appStore.siteLogo || '', { allowRelative: true, allowDataUrl: true }))

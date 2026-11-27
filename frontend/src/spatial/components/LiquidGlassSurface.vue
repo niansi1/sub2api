@@ -6,7 +6,7 @@
     :class="[
       `lg-surface-${variant}`,
       tone !== 'default' && `lg-tone-${tone}`,
-      interactive && 'lg-surface-interactive',
+      interactive && !liteMode && 'lg-surface-interactive',
       elastic && 'lg-surface-elastic',
       hovering && 'lg-is-hovered'
     ]"
@@ -16,9 +16,9 @@
     @pointerleave="handlePointerLeave"
   >
     <!-- Curved optical dome highlight + Fresnel chromatic rim + cursor caustic -->
-    <span class="lg-lens-glint" aria-hidden="true"></span>
-    <span class="lg-specular-rim" aria-hidden="true"></span>
-    <span v-if="interactive" class="lg-caustic-sheen" aria-hidden="true"></span>
+    <span v-if="!liteMode" class="lg-lens-glint" aria-hidden="true"></span>
+    <span v-if="!liteMode" class="lg-specular-rim" aria-hidden="true"></span>
+    <span v-if="interactive && !liteMode" class="lg-caustic-sheen" aria-hidden="true"></span>
     <div class="relative z-10">
       <slot />
     </div>
@@ -27,6 +27,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
+import { usePerformanceMode } from '../composables/usePerformanceMode'
 
 export type LiquidGlassVariant = 'pill' | 'chip' | 'card' | 'sheet'
 export type LiquidGlassTone = 'default' | 'clear' | 'elevated' | 'recessed' | 'popover'
@@ -48,6 +49,7 @@ const props = withDefaults(
   }
 )
 
+const { liteMode } = usePerformanceMode()
 const rootRef = ref<HTMLElement | null>(null)
 const hovering = ref(false)
 const mx = ref(50)
@@ -58,11 +60,15 @@ let rafId = 0
 let pendingClientX = 0
 let pendingClientY = 0
 
-const specularStyle = computed(() => ({
-  '--lg-mx': `${mx.value.toFixed(1)}%`,
-  '--lg-my': `${my.value.toFixed(1)}%`,
-  '--lg-local-angle': `${rimAngle.value.toFixed(1)}deg`
-}))
+const specularStyle = computed(() =>
+  liteMode.value
+    ? undefined
+    : {
+        '--lg-mx': `${mx.value.toFixed(1)}%`,
+        '--lg-my': `${my.value.toFixed(1)}%`,
+        '--lg-local-angle': `${rimAngle.value.toFixed(1)}deg`
+      }
+)
 
 function flushPointerUpdate() {
   rafId = 0
@@ -78,7 +84,7 @@ function flushPointerUpdate() {
 }
 
 function handlePointerMove(e: PointerEvent) {
-  if (!props.interactive || !rootRef.value) return
+  if (liteMode.value || !props.interactive || !rootRef.value) return
   pendingClientX = e.clientX
   pendingClientY = e.clientY
   if (rafId) return

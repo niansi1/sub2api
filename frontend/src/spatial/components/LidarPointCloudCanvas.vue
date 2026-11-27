@@ -287,6 +287,7 @@ let smoothNormY = 0
 
 let startTime = 0
 let lastTime = 0
+let lastRenderAt = 0
 let lastProbeEmitAt = 0
 let lastProbeKey = ''
 
@@ -1204,7 +1205,11 @@ function renderFrame(now: number) {
 
 function loop(now: number) {
   if (!isPageVisible) return
-  renderFrame(now)
+  const minFrameMs = props.variant === 'ambient' ? 42 : 0
+  if (minFrameMs === 0 || now - lastRenderAt >= minFrameMs) {
+    lastRenderAt = now
+    renderFrame(now)
+  }
   if (!reducedMotion && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
     rafId = window.requestAnimationFrame(loop)
   }
