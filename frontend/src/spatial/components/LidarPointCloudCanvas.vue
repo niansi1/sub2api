@@ -8,7 +8,7 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import type { ColorThemeId } from '@/composables/useColorTheme'
+import type { ColorThemeId } from '../composables/useColorTheme'
 
 export type LidarSemanticClass = 'ground' | 'road' | 'building' | 'vegetation' | 'vehicle'
 export type LidarColorMode = 'semantic' | 'elevation' | 'intensity'
@@ -218,6 +218,42 @@ const THEME_PALETTES: Record<ColorThemeId, ThemeLidarPalette> = {
     vehBoxLight: 'rgba(217, 119, 6, 0.4)',
     bldBoxDark: 'rgba(56, 189, 248, 0.42)',
     bldBoxLight: 'rgba(2, 132, 199, 0.34)'
+  },
+
+  // 流光翡翠 · Liquid Emerald (Aurora Mint × Sapphire Cyan × Optical Violet)
+  prism: {
+    darkClasses: {
+      ground: { r: 94, g: 196, b: 184 },
+      road: { r: 56, g: 189, b: 248 },
+      building: { r: 52, g: 211, b: 153 },
+      vegetation: { r: 167, g: 139, b: 250 },
+      vehicle: { r: 251, g: 191, b: 36 }
+    },
+    lightClasses: {
+      ground: { r: 42, g: 112, b: 108 },
+      road: { r: 2, g: 132, b: 199 },
+      building: { r: 5, g: 150, b: 105 },
+      vegetation: { r: 109, g: 40, b: 217 },
+      vehicle: { r: 217, g: 119, b: 6 }
+    },
+    darkElevation: [
+      { r: 16, g: 185, b: 129 },
+      { r: 56, g: 189, b: 248 },
+      { r: 167, g: 139, b: 250 },
+      { r: 251, g: 191, b: 36 }
+    ],
+    lightElevation: [
+      { r: 4, g: 120, b: 87 },
+      { r: 2, g: 132, b: 199 },
+      { r: 109, g: 40, b: 217 },
+      { r: 217, g: 119, b: 6 }
+    ],
+    beamDark: { r: 110, g: 231, b: 183 },
+    beamLight: { r: 5, g: 150, b: 105 },
+    vehBoxDark: 'rgba(251, 191, 36, 0.48)',
+    vehBoxLight: 'rgba(217, 119, 6, 0.4)',
+    bldBoxDark: 'rgba(52, 211, 153, 0.44)',
+    bldBoxLight: 'rgba(5, 150, 105, 0.35)'
   }
 }
 

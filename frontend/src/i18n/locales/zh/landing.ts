@@ -109,68 +109,6 @@ export default {
       description: '注册即可获得免费试用额度，体验一站式 AI 服务',
       button: '免费注册'
     },
-    lidar: {
-      badge: '3D 点云语义分割 · LiDAR',
-      pointsUnit: '点',
-      scanLive: '实时扫描',
-      boxesOn: '3D 检出框 · 开',
-      boxesOff: '3D 检出框 · 关',
-      switchPalette: '切换配色风格',
-      inspectorTitle: '点云语义分层检视器',
-      metricReturns: '点云实时回波',
-      metricSemantics: '语义分割类别',
-      metricProbe: '空间探针 / 网关',
-      probeHint: '移动鼠标探测点云',
-      layoutToSidebar: '切换为经典侧边栏布局',
-      layoutToDock: '切换为底部悬浮坞布局',
-      layoutToIsland: '切换为顶部分组导航岛',
-      nav: {
-        primaryNav: '空间主导航',
-        overview: '总览',
-        compute: '算力通道',
-        commerce: '用户账务',
-        telemetry: '观测风控',
-        systemSpace: '系统与空间',
-        workspace: '工作台',
-        services: '服务与配置',
-        systemCore: '系统核心',
-        nodesUnit: '项入口'
-      },
-      cmd: {
-        title: '空间命令面板',
-        openHint: '打开快捷命令面板 (⌘K)',
-        quickJump: '快速跳转',
-        placeholder: '搜索页面、路径、主题或操作...',
-        empty: '未找到匹配的页面或命令',
-        groupRoutes: '导航入口',
-        groupActions: '空间控制',
-        navigate: '选择',
-        select: '进入'
-      },
-      cockpit: {
-        telemetryStream: 'GATEWAY TELEMETRY // 实时遥测流'
-      },
-      themes: {
-        astral: '星曜靛紫 · 等离子点云',
-        magma: '熔岩琥珀 · 热力点云',
-        glacier: '极光青岚 · 空间蔚蓝'
-      },
-      toggleAmbientOn: '关闭点云背景特效',
-      toggleAmbientOff: '开启点云背景特效',
-      classes: {
-        all: '全部类别',
-        ground: '地面',
-        road: '道路',
-        building: '建筑',
-        vegetation: '植被',
-        vehicle: '车辆'
-      },
-      modes: {
-        semantic: '语义分类',
-        elevation: '高程着色',
-        intensity: '反射强度'
-      }
-    },
     footer: {
       allRightsReserved: '保留所有权利。'
     }

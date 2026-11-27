@@ -2,6 +2,7 @@ import { defineConfig, loadEnv, Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import checker from 'vite-plugin-checker'
 import { resolve } from 'path'
+import { spatialUiPlugin } from './src/spatial/vite-plugin.mjs'
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => ({
@@ -85,6 +86,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [
+      spatialUiPlugin({ enabled: env.VITE_DISABLE_SPATIAL_UI !== '1' }),
       vue(),
       ...(env.VITE_SKIP_CHECKER === '1'
         ? []

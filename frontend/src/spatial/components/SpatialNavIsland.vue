@@ -2,7 +2,7 @@
   <header class="sticky top-3 z-30 mx-auto w-full max-w-[1480px] px-3 sm:px-5 lg:px-8">
     <div class="flex items-center justify-between gap-2.5 lg:gap-4">
       <!-- ISLAND 1 (LEFT): Mobile Menu Trigger + Bespoke Spatial Brand Capsule -->
-      <LiquidGlassSurface variant="pill" :interactive="true" class="shrink-0 overflow-visible px-2 py-1.5 sm:px-3">
+      <LiquidGlassSurface variant="pill" :interactive="true" :elastic="true" class="shrink-0 overflow-visible px-2 py-1.5 sm:px-3">
         <div class="flex items-center gap-2.5">
           <button
             type="button"
@@ -43,16 +43,29 @@
         </div>
       </LiquidGlassSurface>
 
-      <!-- ISLAND 2 (CENTER · DESKTOP): 5-Domain Grouped Liquid Glass Navigation Capsule -->
+      <!-- ISLAND 2 (CENTER · DESKTOP): Grouped Liquid Glass Navigation Capsule with Fluid Sliding Droplet -->
       <div ref="navContainerRef" class="relative hidden shrink-0 lg:block">
         <LiquidGlassSurface variant="pill" :interactive="false" class="overflow-visible px-1.5 py-1">
-          <nav class="flex items-center gap-0.5 xl:gap-1" :aria-label="t('home.lidar.nav.primaryNav')">
-            <template v-for="domain in navDomains" :key="domain.id">
-              <!-- Direct single-target domain (e.g. Overview or User direct tabs) -->
+          <nav
+            ref="navTrackRef"
+            class="relative flex items-center gap-0.5 xl:gap-1"
+            :aria-label="st('nav.primaryNav')"
+          >
+            <!-- Fluid Sliding Liquid Glass Active Indicator -->
+            <span
+              v-show="navSliderVisible"
+              class="lg-sliding-indicator"
+              :style="navSliderStyle"
+              aria-hidden="true"
+            ></span>
+
+            <template v-for="(domain, idx) in navDomains" :key="domain.id">
+              <!-- Direct single-target domain -->
               <router-link
                 v-if="domain.directPath && domain.items.length === 1 && !domain.secondaryItems?.length"
+                :ref="(el) => setDomainRef(el, idx)"
                 :to="domain.directPath"
-                class="spatial-nav-pill"
+                class="spatial-nav-pill relative z-10"
                 :class="{ 'spatial-nav-pill-active': isDomainActive(domain) }"
                 @click="openDomainId = null"
               >
@@ -63,8 +76,9 @@
               <!-- Grouped domain button with floating Liquid Glass Mega-Popover -->
               <button
                 v-else
+                :ref="(el) => setDomainRef(el, idx)"
                 type="button"
-                class="spatial-nav-pill"
+                class="spatial-nav-pill relative z-10"
                 :class="{
                   'spatial-nav-pill-active': isDomainActive(domain) || openDomainId === domain.id
                 }"
@@ -102,18 +116,18 @@
                   </span>
                 </div>
                 <span class="font-mono text-[10px] uppercase tracking-wider text-slate-400 dark:text-dark-400">
-                  {{ activeOpenDomain.items.length + (activeOpenDomain.secondaryItems?.length || 0) }} {{ t('home.lidar.nav.nodesUnit') }}
+                  {{ activeOpenDomain.items.length + (activeOpenDomain.secondaryItems?.length || 0) }} {{ st('nav.nodesUnit') }}
                 </span>
               </div>
 
-              <!-- Two-Section Split (when secondaryItems exists, e.g. System + Personal Space) -->
+              <!-- Two-Section Split -->
               <div
                 v-if="activeOpenDomain.secondaryItems?.length"
                 class="grid gap-4 sm:grid-cols-12"
               >
                 <div class="space-y-1.5 sm:col-span-5">
                   <p class="px-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-dark-400">
-                    {{ t('home.lidar.nav.systemCore') }}
+                    {{ st('nav.systemCore') }}
                   </p>
                   <router-link
                     v-for="item in activeOpenDomain.items"
@@ -189,7 +203,7 @@
         </transition>
       </div>
 
-      <!-- ISLAND 3 (RIGHT): Spatial Utilities + Palette + Balance + Identity Capsule -->
+      <!-- ISLAND 3 (RIGHT): Spatial Utilities + Liquid Glass Control Center + Balance + Identity Capsule -->
       <div class="flex shrink-0 items-center gap-2">
         <LiquidGlassSurface variant="pill" :interactive="false" class="overflow-visible px-2 py-1.5 sm:px-2.5">
           <div class="flex items-center gap-1 sm:gap-1.5">
@@ -198,8 +212,8 @@
               type="button"
               @click="openCommandPalette"
               class="flex h-8 w-8 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-black/5 hover:text-slate-900 dark:text-dark-200 dark:hover:bg-white/10 dark:hover:text-white"
-              :title="t('home.lidar.cmd.openHint')"
-              :aria-label="t('home.lidar.cmd.openHint')"
+              :title="st('cmd.openHint')"
+              :aria-label="st('cmd.openHint')"
             >
               <Icon name="search" size="sm" />
             </button>
@@ -207,20 +221,8 @@
             <!-- Announcement Bell -->
             <AnnouncementBell v-if="user" />
 
-            <!-- Optical Color Palette Switcher (inline on xl+, also available inside user popover) -->
-            <ColorThemePicker class="hidden xl:inline-flex" />
-
-            <!-- Dark / Light Mode Toggle -->
-            <button
-              type="button"
-              @click="toggleDarkMode"
-              class="flex h-8 w-8 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-black/5 hover:text-slate-900 dark:text-dark-200 dark:hover:bg-white/10 dark:hover:text-white"
-              :title="isDark ? t('nav.lightMode') : t('nav.darkMode')"
-              :aria-label="isDark ? t('nav.lightMode') : t('nav.darkMode')"
-            >
-              <Icon v-if="isDark" name="sun" size="sm" class="text-amber-400" />
-              <Icon v-else name="moon" size="sm" />
-            </button>
+            <!-- Apple Control Center Liquid Glass Studio -->
+            <LiquidGlassControlCenter :show-workspace-controls="true" />
 
             <!-- Subscription Progress Mini -->
             <SubscriptionProgressMini v-if="user && !authStore.isSimpleMode && subscriptionFeatureEnabled" />
@@ -228,7 +230,7 @@
             <!-- Balance Telemetry Pill -->
             <div
               v-if="user && !authStore.isSimpleMode"
-              class="hidden items-center gap-1.5 rounded-full bg-primary-500/10 px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-primary-700 ring-1 ring-primary-500/20 dark:bg-primary-400/12 dark:text-primary-200 dark:ring-primary-400/25 sm:flex"
+              class="hidden items-center gap-1.5 rounded-full bg-primary-500/12 px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-primary-700 ring-1 ring-primary-500/20 dark:bg-primary-400/14 dark:text-primary-200 dark:ring-primary-400/25 sm:flex"
               :title="`${balanceAvailableText}: ${formatHeaderMoney(availableBalance)}`"
             >
               <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]"></span>
@@ -238,8 +240,9 @@
             <!-- User Profile Popover -->
             <div v-if="user" ref="userMenuRef" class="relative">
               <button
+                ref="userMenuTriggerRef"
                 type="button"
-                @click="userMenuOpen = !userMenuOpen"
+                @click="toggleUserMenu"
                 class="flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2 transition-colors hover:bg-black/5 dark:hover:bg-white/10"
               >
                 <img
@@ -260,17 +263,20 @@
                 <Icon name="chevronDown" size="xs" class="text-slate-500 dark:text-dark-300" />
               </button>
 
-              <!-- User Utility Popover -->
-              <transition name="island-popover">
-                <div
-                  v-if="userMenuOpen"
-                  class="absolute right-0 top-full z-50 mt-3 w-72"
-                >
-                  <LiquidGlassSurface variant="sheet" :interactive="false" class="lg-popover-glass p-3.5">
+              <!-- User Utility Popover (Teleported to body for real backdrop-filter blur & mobile clamping) -->
+              <Teleport to="body">
+                <transition name="island-popover">
+                  <div
+                    v-if="userMenuOpen"
+                    ref="userMenuPanelRef"
+                    class="fixed z-[60] w-72 max-w-[calc(100vw-24px)]"
+                    :style="userMenuStyle"
+                  >
+                    <LiquidGlassSurface variant="sheet" :interactive="false" class="lg-popover-glass p-3.5">
                     <!-- User Identity Card -->
                     <div class="mb-3 flex items-center gap-3 border-b border-black/5 pb-3 dark:border-white/10">
                       <span
-                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary-400 to-primary-600 text-xs font-bold text-white shadow"
+                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary-400 to-primary-600 text-sm font-bold text-white shadow-md"
                       >
                         {{ userInitials }}
                       </span>
@@ -346,7 +352,7 @@
                       >
                         <span class="flex items-center gap-2.5">
                           <Icon name="sparkles" size="sm" />
-                          <span>{{ lidarBgEnabled ? t('home.lidar.toggleAmbientOn') : t('home.lidar.toggleAmbientOff') }}</span>
+                          <span>{{ lidarBgEnabled ? st('toggleAmbientOn') : st('toggleAmbientOff') }}</span>
                         </span>
                         <span
                           class="h-2 w-2 rounded-full"
@@ -360,7 +366,7 @@
                         class="spatial-dropdown-item hidden w-full lg:flex"
                       >
                         <Icon name="swap" size="sm" />
-                        <span>{{ layoutMode === 'island' ? t('home.lidar.layoutToSidebar') : t('home.lidar.layoutToIsland') }}</span>
+                        <span>{{ layoutMode === 'island' ? st('layoutToSidebar') : st('layoutToIsland') }}</span>
                       </button>
 
                       <button
@@ -386,9 +392,10 @@
                         <span>{{ t('nav.logout') }}</span>
                       </button>
                     </div>
-                  </LiquidGlassSurface>
-                </div>
-              </transition>
+                    </LiquidGlassSurface>
+                  </div>
+                </transition>
+              </Teleport>
             </div>
           </div>
         </LiquidGlassSurface>
@@ -398,23 +405,25 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type ComponentPublicInstance } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAppStore, useAuthStore, useOnboardingStore } from '@/stores'
 import { sanitizeUrl } from '@/utils/url'
 import { sanitizeSvg } from '@/utils/sanitize'
 import { FeatureFlags, isFeatureFlagEnabled } from '@/utils/featureFlags'
-import { useLidarBackground } from '@/composables/useLidarBackground'
-import { useLayoutMode } from '@/composables/useLayoutMode'
+import { useLidarBackground } from '../composables/useLidarBackground'
+import { useLayoutMode } from '../composables/useLayoutMode'
 import {
   useCommandPalette,
   useSpatialNavigation,
   type SpatialNavDomain
-} from '@/composables/useSpatialNavigation'
-import LiquidGlassSurface from '@/components/common/LiquidGlassSurface.vue'
-import LidarBrandMark from '@/components/common/LidarBrandMark.vue'
-import ColorThemePicker from '@/components/common/ColorThemePicker.vue'
+} from '../composables/useSpatialNavigation'
+import { useSpatialI18n } from '../locales'
+import LiquidGlassSurface from './LiquidGlassSurface.vue'
+import LiquidGlassControlCenter from './LiquidGlassControlCenter.vue'
+import LidarBrandMark from './LidarBrandMark.vue'
+import ColorThemePicker from './ColorThemePicker.vue'
 import AnnouncementBell from '@/components/common/AnnouncementBell.vue'
 import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'
 import SubscriptionProgressMini from '@/components/common/SubscriptionProgressMini.vue'
@@ -423,6 +432,7 @@ import Icon from '@/components/icons/Icon.vue'
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
+const { st } = useSpatialI18n()
 const appStore = useAppStore()
 const authStore = useAuthStore()
 const onboardingStore = useOnboardingStore()
@@ -432,12 +442,76 @@ const { openCommandPalette } = useCommandPalette()
 const { navDomains, isPathActive, isDomainActive } = useSpatialNavigation()
 
 const navContainerRef = ref<HTMLElement | null>(null)
+const navTrackRef = ref<HTMLElement | null>(null)
+const domainEls = ref<Array<HTMLElement | null>>([])
 const userMenuRef = ref<HTMLElement | null>(null)
+const userMenuTriggerRef = ref<HTMLElement | null>(null)
+const userMenuPanelRef = ref<HTMLElement | null>(null)
 const openDomainId = ref<string | null>(null)
 const userMenuOpen = ref(false)
-const isDark = ref(
-  typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
-)
+const userMenuTop = ref(64)
+const userMenuLeft = ref(12)
+
+const navSliderLeft = ref(0)
+const navSliderWidth = ref(0)
+const navSliderVisible = ref(false)
+let navResizeObserver: ResizeObserver | null = null
+let unmounted = false
+
+const userMenuStyle = computed(() => ({
+  top: `${userMenuTop.value}px`,
+  left: `${userMenuLeft.value}px`
+}))
+
+function updateUserMenuPosition() {
+  if (typeof window === 'undefined' || !userMenuTriggerRef.value) return
+  const margin = 12
+  const vw = window.innerWidth || 375
+  const vh = window.innerHeight || 800
+  const rect = userMenuTriggerRef.value.getBoundingClientRect()
+  const panelW = Math.min(userMenuPanelRef.value?.offsetWidth || 288, Math.max(220, vw - margin * 2))
+  const panelH = userMenuPanelRef.value?.offsetHeight || 360
+  userMenuLeft.value = Math.round(Math.max(margin, Math.min(rect.right - panelW, vw - panelW - margin)))
+  userMenuTop.value = Math.round(Math.max(margin, Math.min(rect.bottom + 12, Math.max(margin, vh - panelH - margin))))
+}
+
+function toggleUserMenu() {
+  userMenuOpen.value = !userMenuOpen.value
+  if (userMenuOpen.value) {
+    openDomainId.value = null
+    updateUserMenuPosition()
+    void nextTick(updateUserMenuPosition)
+  }
+}
+
+function setDomainRef(el: Element | ComponentPublicInstance | null, idx: number) {
+  if (!el) {
+    domainEls.value[idx] = null
+    return
+  }
+  domainEls.value[idx] = '$el' in el ? (el.$el as HTMLElement) : (el as HTMLElement)
+}
+
+const navSliderStyle = computed(() => ({
+  width: `${navSliderWidth.value}px`,
+  transform: `translateX(${navSliderLeft.value}px)`
+}))
+
+function updateNavSlider() {
+  if (unmounted) return
+  const highlightedIdx = openDomainId.value
+    ? navDomains.value.findIndex((d) => d.id === openDomainId.value)
+    : navDomains.value.findIndex((d) => isDomainActive(d))
+
+  const el = highlightedIdx >= 0 ? domainEls.value[highlightedIdx] : null
+  if (!el || !navTrackRef.value) {
+    navSliderVisible.value = false
+    return
+  }
+  navSliderLeft.value = el.offsetLeft
+  navSliderWidth.value = el.offsetWidth
+  navSliderVisible.value = navSliderWidth.value > 0
+}
 
 const user = computed(() => authStore.user)
 const homePath = computed(() => (authStore.isAdmin ? '/admin/dashboard' : '/dashboard'))
@@ -488,19 +562,6 @@ function toggleMobileSidebar() {
   appStore.toggleMobileSidebar()
 }
 
-function toggleDarkMode() {
-  const root = document.documentElement
-  root.classList.add('theme-switching')
-  isDark.value = !isDark.value
-  root.classList.toggle('dark', isDark.value)
-  localStorage.setItem('theme', isDark.value ? 'dark' : 'light')
-  window.requestAnimationFrame(() => {
-    window.requestAnimationFrame(() => {
-      root.classList.remove('theme-switching')
-    })
-  })
-}
-
 function handleSwitchLayout() {
   userMenuOpen.value = false
   openDomainId.value = null
@@ -532,7 +593,11 @@ function handleOutsideClick(event: MouseEvent) {
   if (navContainerRef.value && !navContainerRef.value.contains(target)) {
     openDomainId.value = null
   }
-  if (userMenuRef.value && !userMenuRef.value.contains(target)) {
+  if (
+    userMenuOpen.value &&
+    !userMenuRef.value?.contains(target) &&
+    !userMenuPanelRef.value?.contains(target)
+  ) {
     userMenuOpen.value = false
   }
 }
@@ -544,31 +609,58 @@ function handleKeydown(event: KeyboardEvent) {
   }
 }
 
+watch(userMenuOpen, (open) => {
+  if (typeof window === 'undefined') return
+  if (open) {
+    updateUserMenuPosition()
+    void nextTick(updateUserMenuPosition)
+    window.addEventListener('resize', updateUserMenuPosition, { passive: true })
+    window.addEventListener('scroll', updateUserMenuPosition, { passive: true, capture: true })
+  } else {
+    window.removeEventListener('resize', updateUserMenuPosition)
+    window.removeEventListener('scroll', updateUserMenuPosition, true)
+  }
+})
+
 watch(
   () => route.path,
   () => {
     openDomainId.value = null
     userMenuOpen.value = false
+    void nextTick(updateNavSlider)
   }
 )
 
-let themeObs: MutationObserver | null = null
+watch(
+  () => [openDomainId.value, navDomains.value.length],
+  () => {
+    void nextTick(updateNavSlider)
+  },
+  { immediate: true }
+)
 
 onMounted(() => {
   document.addEventListener('click', handleOutsideClick)
   window.addEventListener('keydown', handleKeydown)
-  if (typeof MutationObserver !== 'undefined') {
-    themeObs = new MutationObserver(() => {
-      isDark.value = document.documentElement.classList.contains('dark')
-    })
-    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+  window.addEventListener('resize', updateNavSlider, { passive: true })
+  void nextTick(updateNavSlider)
+  if (typeof document !== 'undefined' && document.fonts?.ready) {
+    void document.fonts.ready.then(updateNavSlider)
+  }
+  if (typeof ResizeObserver !== 'undefined' && navTrackRef.value) {
+    navResizeObserver = new ResizeObserver(() => updateNavSlider())
+    navResizeObserver.observe(navTrackRef.value)
   }
 })
 
 onBeforeUnmount(() => {
+  unmounted = true
   document.removeEventListener('click', handleOutsideClick)
   window.removeEventListener('keydown', handleKeydown)
-  themeObs?.disconnect()
+  window.removeEventListener('resize', updateNavSlider)
+  window.removeEventListener('resize', updateUserMenuPosition)
+  window.removeEventListener('scroll', updateUserMenuPosition, true)
+  navResizeObserver?.disconnect()
 })
 </script>
 
@@ -579,23 +671,20 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 0.35rem;
   border-radius: 9999px;
-  padding: 0.38rem 0.68rem;
-  font-size: 0.76rem;
+  padding: 0.4rem 0.72rem;
+  font-size: 0.77rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
   color: rgb(51 65 85);
-  transition:
-    background 0.16s ease,
-    color 0.16s ease,
-    box-shadow 0.16s ease;
+  transition: color 0.18s ease;
 }
 
 @media (min-width: 1280px) {
   .spatial-nav-pill {
     gap: 0.45rem;
-    padding: 0.42rem 0.85rem;
-    font-size: 0.79rem;
+    padding: 0.44rem 0.88rem;
+    font-size: 0.8rem;
   }
 }
 
@@ -604,39 +693,19 @@ onBeforeUnmount(() => {
 }
 
 .spatial-nav-pill:hover {
-  background: rgba(255, 255, 255, 0.7);
   color: rgb(15 23 42);
 }
 
 .dark .spatial-nav-pill:hover {
-  background: rgba(255, 255, 255, 0.1);
   color: #ffffff;
 }
 
 .spatial-nav-pill-active {
-  background: linear-gradient(
-    135deg,
-    rgb(var(--color-primary-500) / 0.18) 0%,
-    rgb(var(--lg-accent-2-rgb) / 0.12) 100%
-  );
   color: rgb(var(--color-primary-700));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 4px 14px -4px rgb(var(--color-primary-500) / 0.28);
-  border: 1px solid rgb(var(--color-primary-500) / 0.28);
 }
 
 .dark .spatial-nav-pill-active {
-  background: linear-gradient(
-    135deg,
-    rgb(var(--lg-accent-rgb) / 0.26) 0%,
-    rgb(var(--lg-accent-2-rgb) / 0.15) 100%
-  );
   color: #ffffff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.36),
-    0 6px 20px -6px rgb(var(--lg-accent-rgb) / 0.42);
-  border: 1px solid rgb(var(--lg-accent-rgb) / 0.42);
 }
 
 .spatial-nav-dot {
@@ -650,7 +719,7 @@ onBeforeUnmount(() => {
 
 .spatial-nav-dot-active {
   opacity: 1;
-  background: rgb(var(--color-primary-400));
+  background: rgb(var(--color-primary-500));
   box-shadow: 0 0 8px rgb(var(--color-primary-400));
 }
 
@@ -751,7 +820,7 @@ onBeforeUnmount(() => {
 .island-popover-leave-active {
   transition:
     opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.22s cubic-bezier(0.22, 1.15, 0.36, 1);
 }
 
 .island-popover-enter-from,
