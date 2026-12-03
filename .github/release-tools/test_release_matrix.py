@@ -127,7 +127,8 @@ class ReleaseMatrixTest(unittest.TestCase):
                          'sub2api_0.2.21.1_linux_amd64.tar.gz')
         with self.assertRaises(ValueError):
             release.archive_name('0.2.21.1.beta', target)
-        args = argparse.Namespace(ref='v0.2.21.1', dry_run=False, simple=False)
+        release.VERSION_FILE.write_text('0.2.21.1\n')
+        args = argparse.Namespace(ref='v0.2.21.1', dry_run=False, simple=False, allow_version_mismatch=False)
         with patch.object(subprocess, 'check_output', return_value='a' * 40 + '\n'), \
                 patch.dict(os.environ, {'GITHUB_OUTPUT': 'outputs-fork',
                                         'GITHUB_REPOSITORY_OWNER': 'ExampleOwner'}):
@@ -137,8 +138,24 @@ class ReleaseMatrixTest(unittest.TestCase):
         self.assertEqual(output['version'], '0.2.21.1')
         self.assertEqual(release.VERSION_FILE.read_text(), '0.2.21.1\n')
 
+    def test_tag_push_requires_committed_version_to_match_tag(self):
+        release.VERSION_FILE.write_text('9.8.6\n')
+        args = argparse.Namespace(ref='v9.8.7', dry_run=False, simple=False, allow_version_mismatch=False)
+        with patch.object(subprocess, 'check_output', return_value='a' * 40 + '\n'):
+            with self.assertRaisesRegex(ValueError, "is '9.8.6', expected '9.8.7'"):
+                release.plan(args)
+
+    def test_manual_release_of_older_tag_warns_and_uses_tag_version(self):
+        release.VERSION_FILE.write_text('9.8.6\n')
+        args = argparse.Namespace(ref='v9.8.7', dry_run=False, simple=False, allow_version_mismatch=True)
+        with patch.dict(os.environ, {'GITHUB_OUTPUT': 'outputs'}), patch.object(subprocess, 'check_output', return_value='a' * 40 + '\n'):
+            release.plan(args)
+        output = dict(line.split('=', 1) for line in Path('outputs').read_text().splitlines())
+        self.assertEqual(output['version'], '9.8.7')
+        self.assertEqual(release.VERSION_FILE.read_text(), '9.8.7\n')
+
     def test_plan_requires_a_tag_for_publication(self):
-        args = argparse.Namespace(ref='main', dry_run=False, simple=False)
+        args = argparse.Namespace(ref='main', dry_run=False, simple=False, allow_version_mismatch=False)
         with patch.object(subprocess, 'check_output', return_value='a' * 40 + '\n'):
             with self.assertRaisesRegex(ValueError, 'version tag'):
                 release.plan(args)
