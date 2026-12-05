@@ -34,7 +34,7 @@ const en = {
       claude: '/v1/messages · Anthropic Native',
       gpt: '/v1/chat/completions · OpenAI',
       gemini: '/v1beta/models · Google AI',
-      antigravity: 'Unified Smart Relay'
+      antigravity: '/antigravity/v1 · Smart Relay'
     },
     moreEcosystem: 'Also compatible with Grok, Kimi & more models',
     authHighlightsTitle: 'Unified Optical Routing Engine',

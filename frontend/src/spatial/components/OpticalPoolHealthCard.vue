@@ -7,11 +7,13 @@
           <span
             class="h-2 w-2 rounded-full"
             :class="
-              healthPercent >= 90
-                ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]'
-                : healthPercent >= 65
-                  ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.6)]'
-                  : 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.6)]'
+              safeTotal === 0
+                ? 'bg-slate-400/70'
+                : healthPercent >= 90
+                  ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]'
+                  : healthPercent >= 65
+                    ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.6)]'
+                    : 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.6)]'
             "
           ></span>
           <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-dark-300">
@@ -61,8 +63,8 @@
         ></div>
       </div>
 
-      <!-- Status Legend Pills -->
-      <div class="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 font-mono text-[11px] sm:grid-cols-4">
+      <!-- Status Legend Pills (2x2 grid prevents narrow-column label truncation in EN/ZH) -->
+      <div class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 font-mono text-[11px]">
         <div class="flex items-center justify-between gap-1 text-slate-700 dark:text-dark-200">
           <span class="inline-flex items-center gap-1.5 truncate">
             <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400"></span>
@@ -150,36 +152,43 @@ const { st } = useSpatialI18n()
 const safeTotal = computed(() => Math.max(0, props.stats.total_accounts || 0))
 
 const healthPercent = computed(() => {
-  if (safeTotal.value <= 0) return 100
+  if (safeTotal.value <= 0) return 0
   return Math.max(0, Math.min(100, Math.round(((props.stats.normal_accounts || 0) / safeTotal.value) * 100)))
 })
 
 const segments = computed(() => {
   const total = safeTotal.value
   if (total <= 0) {
-    return { normal: 100, ratelimit: 0, overload: 0, error: 0 }
+    return { normal: 0, ratelimit: 0, overload: 0, error: 0 }
   }
-  const pct = (n: number) => Math.max(0, Math.min(100, ((n || 0) / total) * 100))
+  const normal = Math.max(0, props.stats.normal_accounts || 0)
+  const ratelimit = Math.max(0, props.stats.ratelimit_accounts || 0)
+  const overload = Math.max(0, props.stats.overload_accounts || 0)
+  const error = Math.max(0, props.stats.error_accounts || 0)
+  const denom = Math.max(total, normal + ratelimit + overload + error)
+  const pct = (n: number) => Math.max(0, Math.min(100, (n / denom) * 100))
   return {
-    normal: pct(props.stats.normal_accounts),
-    ratelimit: pct(props.stats.ratelimit_accounts),
-    overload: pct(props.stats.overload_accounts),
-    error: pct(props.stats.error_accounts)
+    normal: pct(normal),
+    ratelimit: pct(ratelimit),
+    overload: pct(overload),
+    error: pct(error)
   }
 })
 
 const cacheHitPercent = computed(() => {
-  const todayRead = props.stats.today_cache_read_tokens || 0
-  const todayInput = props.stats.today_input_tokens || 0
-  const todayBase = todayRead + todayInput
+  const todayRead = Math.max(0, props.stats.today_cache_read_tokens || 0)
+  const todayCreation = Math.max(0, props.stats.today_cache_creation_tokens || 0)
+  const todayInput = Math.max(0, props.stats.today_input_tokens || 0)
+  const todayBase = todayRead + todayCreation + todayInput
   if (todayBase > 0) {
-    return Math.round((todayRead / todayBase) * 100)
+    return Math.max(0, Math.min(100, Math.round((todayRead / todayBase) * 100)))
   }
-  const totalRead = props.stats.total_cache_read_tokens || 0
-  const totalInput = props.stats.total_input_tokens || 0
-  const totalBase = totalRead + totalInput
+  const totalRead = Math.max(0, props.stats.total_cache_read_tokens || 0)
+  const totalCreation = Math.max(0, props.stats.total_cache_creation_tokens || 0)
+  const totalInput = Math.max(0, props.stats.total_input_tokens || 0)
+  const totalBase = totalRead + totalCreation + totalInput
   if (totalBase > 0) {
-    return Math.round((totalRead / totalBase) * 100)
+    return Math.max(0, Math.min(100, Math.round((totalRead / totalBase) * 100)))
   }
   return 0
 })

@@ -1,5 +1,5 @@
 <template>
-  <div class="lg-canvas-backdrop relative flex min-h-screen flex-col justify-center overflow-hidden p-4 sm:p-6">
+  <div class="lg-canvas-backdrop relative flex min-h-screen flex-col justify-center overflow-x-clip p-4 sm:p-6">
     <!-- L0 Architectural Canvas: Precision Optical Dot-Matrix + Sculpted Caustic Light Wells -->
     <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
       <div class="spatial-dot-grid absolute inset-0"></div>
@@ -36,6 +36,17 @@
         <div class="flex items-center gap-1">
           <LiquidGlassControlCenter :show-workspace-controls="false" />
           <LocaleSwitcher />
+          <button
+            type="button"
+            data-testid="auth-theme-toggle"
+            @click="toggleTheme"
+            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-black/5 hover:text-slate-900 dark:text-dark-200 dark:hover:bg-white/10 dark:hover:text-white"
+            :title="isDark ? t('home.switchToLight') : t('home.switchToDark')"
+            :aria-label="isDark ? t('home.switchToLight') : t('home.switchToDark')"
+          >
+            <Icon v-if="isDark" name="sun" size="sm" />
+            <Icon v-else name="moon" size="sm" />
+          </button>
         </div>
       </LiquidGlassSurface>
     </div>
@@ -52,12 +63,12 @@
           <div>
             <template v-if="settingsLoaded">
               <div class="mb-7 inline-block">
-                <LiquidGlassSurface variant="chip" :interactive="true" class="p-2.5">
-                  <div class="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl p-1">
-                    <img v-if="siteLogo" :src="siteLogo" alt="Logo" class="h-full w-full object-contain" />
-                    <PrismBrandMark v-else />
-                  </div>
-                </LiquidGlassSurface>
+                <div
+                  class="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-white/85 p-2 shadow-sm ring-1 ring-white/90 dark:bg-white/10 dark:ring-white/20"
+                >
+                  <img v-if="siteLogo" :src="siteLogo" alt="Logo" class="h-full w-full object-contain" />
+                  <PrismBrandMark v-else />
+                </div>
               </div>
 
               <div class="space-y-3">
@@ -154,7 +165,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores'
 import { sanitizeUrl } from '@/utils/url'
@@ -183,6 +194,26 @@ const siteSubtitle = computed(
 )
 const settingsLoaded = computed(() => appStore.publicSettingsLoaded)
 const currentYear = computed(() => new Date().getFullYear())
+const isDark = ref(
+  typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+)
+
+let themeObserver: MutationObserver | null = null
+
+function toggleTheme() {
+  const html = document.documentElement
+  html.classList.add('theme-switching')
+  const nextDark = !html.classList.contains('dark')
+  html.classList.toggle('dark', nextDark)
+  isDark.value = nextDark
+  localStorage.setItem('theme', nextDark ? 'dark' : 'light')
+  void html.offsetWidth
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      html.classList.remove('theme-switching')
+    })
+  })
+}
 
 const highlights = computed(() => [
   { icon: 'swap' as const, label: t('home.tags.subscriptionToApi') },
@@ -199,7 +230,9 @@ const providers = [
 
 onMounted(() => {
   const savedTheme = localStorage.getItem('theme')
-  if (
+  if (savedTheme === 'light') {
+    document.documentElement.classList.remove('dark')
+  } else if (
     savedTheme === 'dark' ||
     (!savedTheme &&
       typeof window.matchMedia === 'function' &&
@@ -207,6 +240,22 @@ onMounted(() => {
   ) {
     document.documentElement.classList.add('dark')
   }
+  isDark.value = document.documentElement.classList.contains('dark')
+
+  if (typeof MutationObserver !== 'undefined') {
+    themeObserver = new MutationObserver(() => {
+      isDark.value = document.documentElement.classList.contains('dark')
+    })
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class']
+    })
+  }
+
   appStore.fetchPublicSettings()
+})
+
+onBeforeUnmount(() => {
+  themeObserver?.disconnect()
 })
 </script>

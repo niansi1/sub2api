@@ -1,5 +1,5 @@
 <template>
-  <section id="quickstart" class="space-y-6">
+  <section id="quickstart" class="scroll-mt-24 space-y-6">
     <!-- Section Heading -->
     <div class="mx-auto max-w-2xl text-center">
       <h2 class="text-2xl font-bold tracking-[-0.03em] text-slate-900 dark:text-white sm:text-3xl">
@@ -40,6 +40,9 @@
 
       <!-- Pure-SVG Optical Refraction Fan-Out Beams (Desktop, aligned 1:1 with 4-col grid centers: 12.5% / 37.5% / 62.5% / 87.5%) -->
       <div class="pointer-events-none relative mx-auto hidden h-14 w-full lg:block" aria-hidden="true">
+        <span
+          class="absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-400 shadow-[0_0_10px_rgb(var(--color-primary-400))]"
+        ></span>
         <svg viewBox="0 0 800 56" fill="none" class="h-full w-full overflow-visible" preserveAspectRatio="none">
           <defs>
             <linearGradient :id="`beam-active-${uid}`" x1="400" y1="0" x2="400" y2="56" gradientUnits="userSpaceOnUse">
@@ -60,13 +63,6 @@
                 : 'text-slate-400/35 transition-all duration-300 dark:text-white/15'
             "
             stroke-linecap="round"
-          />
-          <circle
-            cx="400"
-            cy="2"
-            r="3.5"
-            fill="rgb(var(--color-primary-400))"
-            class="opacity-90"
           />
         </svg>
       </div>
@@ -151,7 +147,7 @@
           class="flex flex-wrap items-center justify-between gap-3 px-2.5 pb-2.5 pt-1 sm:px-3"
         >
           <div
-            class="inline-flex items-center gap-1 rounded-full bg-black/[0.045] p-1 ring-1 ring-black/[0.05] dark:bg-white/[0.06] dark:ring-white/10"
+            class="inline-flex max-w-full flex-wrap items-center gap-1 rounded-2xl bg-black/[0.045] p-1 ring-1 ring-black/[0.05] dark:bg-white/[0.06] dark:ring-white/10 sm:rounded-full"
             role="tablist"
             :aria-label="st('prism.quickStartTitle')"
           >
@@ -239,13 +235,19 @@
                 <span>{{ st('prism.sessionAffinity') }}</span>
               </span>
             </div>
-            <span class="text-[10px] text-slate-500">HTTPS · TLS 1.3</span>
+            <span class="text-[10px] text-slate-500">
+              {{ normalizedRoot.toLowerCase().startsWith('http://') ? 'HTTP' : 'HTTPS · TLS 1.3' }}
+            </span>
           </div>
         </div>
       </LiquidGlassSurface>
     </div>
   </section>
 </template>
+
+<script lang="ts">
+let nextShowcaseUid = 0
+</script>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
@@ -254,9 +256,10 @@ import Icon from '@/components/icons/Icon.vue'
 import LiquidGlassSurface from './LiquidGlassSurface.vue'
 import ProviderGlyph from './ProviderGlyph.vue'
 import { useSpatialI18n } from '../locales'
+import { copyTextToClipboard, normalizeGatewayBaseUrl } from '../utils/gateway'
 
 type ProviderCardId = 'claude' | 'gpt' | 'gemini' | 'antigravity'
-type ProtocolTabId = 'claude' | 'gpt' | 'gemini'
+type ProtocolTabId = ProviderCardId
 
 interface ProtocolSample {
   id: ProtocolTabId
@@ -275,7 +278,7 @@ const props = defineProps<{
 const { t } = useI18n()
 const { st } = useSpatialI18n()
 
-const uid = Math.random().toString(36).slice(2, 8)
+const uid = `qs-${++nextShowcaseUid}`
 const activeProvider = ref<ProviderCardId>('claude')
 const activeProtocol = ref<ProtocolTabId>('claude')
 const hoveredProvider = ref<ProviderCardId | null>(null)
@@ -311,7 +314,7 @@ const protocolTabs: ProtocolSample[] = [
       {
         model: 'claude-sonnet-4-6',
         max_tokens: 1024,
-        messages: [{ role: 'user', content: 'Hello from Liquid Glass Gateway' }]
+        messages: [{ role: 'user', content: 'Hello! Summarize this in one sentence.' }]
       },
       null,
       2
@@ -326,7 +329,7 @@ const protocolTabs: ProtocolSample[] = [
     body: JSON.stringify(
       {
         model: 'gpt-5',
-        messages: [{ role: 'user', content: 'Hello from Liquid Glass Gateway' }]
+        messages: [{ role: 'user', content: 'Hello! Summarize this in one sentence.' }]
       },
       null,
       2
@@ -340,7 +343,27 @@ const protocolTabs: ProtocolSample[] = [
     headers: ['x-goog-api-key: YOUR_API_KEY', 'content-type: application/json'],
     body: JSON.stringify(
       {
-        contents: [{ parts: [{ text: 'Hello from Liquid Glass Gateway' }] }]
+        contents: [{ parts: [{ text: 'Hello! Summarize this in one sentence.' }] }]
+      },
+      null,
+      2
+    )
+  },
+  {
+    id: 'antigravity',
+    label: 'Antigravity',
+    filename: 'antigravity-messages.sh',
+    endpoint: '/antigravity/v1/messages',
+    headers: [
+      'x-api-key: YOUR_API_KEY',
+      'anthropic-version: 2023-06-01',
+      'content-type: application/json'
+    ],
+    body: JSON.stringify(
+      {
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1024,
+        messages: [{ role: 'user', content: 'Hello! Summarize this in one sentence.' }]
       },
       null,
       2
@@ -348,14 +371,7 @@ const protocolTabs: ProtocolSample[] = [
   }
 ]
 
-const normalizedRoot = computed(() => {
-  const configured = (props.apiBaseUrl || '').trim()
-  const fallback =
-    typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
-      ? window.location.origin
-      : 'https://api.example.com'
-  return (configured || fallback).replace(/\/v1\/?$/, '').replace(/\/+$/, '')
-})
+const normalizedRoot = computed(() => normalizeGatewayBaseUrl(props.apiBaseUrl))
 
 const activeSample = computed<ProtocolSample>(
   () => protocolTabs.find((tab) => tab.id === activeProtocol.value) ?? protocolTabs[0]
@@ -374,11 +390,7 @@ function isCardHighlighted(id: ProviderCardId): boolean {
 
 function selectProvider(id: ProviderCardId) {
   activeProvider.value = id
-  if (id === 'claude' || id === 'gpt' || id === 'gemini') {
-    activeProtocol.value = id
-  } else {
-    activeProtocol.value = 'claude'
-  }
+  activeProtocol.value = id
 }
 
 function selectProtocol(id: ProtocolTabId) {
@@ -387,18 +399,16 @@ function selectProtocol(id: ProtocolTabId) {
 }
 
 async function copySnippet() {
-  try {
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(rawSnippet.value)
-    }
-    copied.value = true
-    if (copyTimer) clearTimeout(copyTimer)
-    copyTimer = setTimeout(() => {
-      copied.value = false
-    }, 1800)
-  } catch {
+  const ok = await copyTextToClipboard(rawSnippet.value)
+  if (!ok) {
     copied.value = false
+    return
   }
+  copied.value = true
+  if (copyTimer) clearTimeout(copyTimer)
+  copyTimer = setTimeout(() => {
+    copied.value = false
+  }, 1800)
 }
 
 onBeforeUnmount(() => {

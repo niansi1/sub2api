@@ -16,7 +16,7 @@
   <div
     v-else-if="compactHomeEnabled"
     data-testid="compact-home"
-    class="lg-canvas-backdrop relative flex min-h-screen flex-col overflow-x-hidden text-slate-900 transition-colors duration-300 dark:text-white"
+    class="lg-canvas-backdrop relative flex min-h-screen flex-col overflow-x-clip text-slate-900 transition-colors duration-300 dark:text-white"
   >
     <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
       <div class="spatial-dot-grid absolute inset-0"></div>
@@ -118,7 +118,7 @@
   <!-- Default Home Page: Luminal Prism × Apple Liquid Glass Flagship Showcase -->
   <div
     v-else
-    class="lg-canvas-backdrop relative flex min-h-screen flex-col overflow-x-hidden text-slate-900 transition-colors duration-300 dark:text-white"
+    class="lg-canvas-backdrop relative flex min-h-screen flex-col overflow-x-clip text-slate-900 transition-colors duration-300 dark:text-white"
   >
     <!-- L0 Architectural Canvas: Precision Optical Dot-Matrix + Sculpted Caustic Light Wells -->
     <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
@@ -152,13 +152,19 @@
                 <PrismBrandMark v-else />
               </div>
               <div class="flex min-w-0 items-center gap-2">
-                <span class="max-w-[110px] truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white sm:max-w-none sm:text-base">
+                <span class="max-w-[92px] truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white sm:max-w-none sm:text-base">
                   {{ siteName }}
                 </span>
                 <span
-                  class="hidden shrink-0 rounded-full bg-primary-500/12 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary-700 ring-1 ring-primary-500/20 dark:bg-primary-400/15 dark:text-primary-200 dark:ring-primary-400/30 sm:inline-block"
+                  data-testid="home-brand-mode-badge"
+                  class="hidden shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ring-1 sm:inline-block"
+                  :class="
+                    liteMode
+                      ? 'bg-emerald-500/12 text-emerald-700 ring-emerald-500/25 dark:bg-emerald-400/15 dark:text-emerald-200 dark:ring-emerald-400/30'
+                      : 'bg-primary-500/12 text-primary-700 ring-primary-500/20 dark:bg-primary-400/15 dark:text-primary-200 dark:ring-primary-400/30'
+                  "
                 >
-                  {{ st('prism.studioTag') }}
+                  {{ liteMode ? st('glass.liteShort') : st('prism.studioTag') }}
                 </span>
               </div>
             </div>
@@ -191,6 +197,7 @@
 
               <button
                 type="button"
+                data-testid="home-theme-toggle"
                 @click="toggleTheme"
                 class="hidden rounded-full p-2 text-slate-600 transition-colors hover:bg-white/60 hover:text-slate-900 dark:text-dark-200 dark:hover:bg-white/10 dark:hover:text-white sm:inline-flex"
                 :title="isDark ? t('home.switchToLight') : t('home.switchToDark')"
@@ -231,16 +238,16 @@
         <section class="mx-auto max-w-3xl text-center">
           <!-- Eyebrow Glass Pill -->
           <div class="mb-6 flex justify-center">
-            <LiquidGlassSurface variant="chip" :interactive="true" class="px-4 py-1.5">
-              <span class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-dark-100">
-                <span class="relative flex h-2 w-2">
+            <LiquidGlassSurface variant="chip" :interactive="true" class="max-w-full px-4 py-1.5">
+              <span class="inline-flex max-w-full items-center gap-2 text-xs font-medium text-slate-700 dark:text-dark-100">
+                <span class="relative flex h-2 w-2 shrink-0">
                   <span
                     v-if="!liteMode"
                     class="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-400 opacity-75"
                   ></span>
                   <span class="relative inline-flex h-2 w-2 rounded-full bg-primary-500"></span>
                 </span>
-                <span>{{ siteSubtitle }}</span>
+                <span class="truncate">{{ siteSubtitle }}</span>
               </span>
             </LiquidGlassSurface>
           </div>
@@ -284,6 +291,7 @@
             <a
               v-else
               href="#quickstart"
+              @click.prevent="scrollToQuickStart"
               class="lg-pill-btn lg-pill-btn-glass px-6 py-3 text-sm text-slate-800 dark:text-white sm:text-base"
             >
               <Icon name="terminal" size="sm" />
@@ -479,7 +487,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore, useAuthStore } from '@/stores'
 import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'
@@ -601,12 +609,24 @@ const comparisonRows = computed(() =>
   }))
 )
 
+let themeObserver: MutationObserver | null = null
+
+function scrollToQuickStart() {
+  const target = document.getElementById('quickstart')
+  if (!target) return
+  target.scrollIntoView({
+    behavior: liteMode.value ? 'auto' : 'smooth',
+    block: 'start'
+  })
+}
+
 function toggleTheme() {
   const html = document.documentElement
   html.classList.add('theme-switching')
-  isDark.value = !isDark.value
-  html.classList.toggle('dark', isDark.value)
-  localStorage.setItem('theme', isDark.value ? 'dark' : 'light')
+  const nextDark = !html.classList.contains('dark')
+  html.classList.toggle('dark', nextDark)
+  isDark.value = nextDark
+  localStorage.setItem('theme', nextDark ? 'dark' : 'light')
   void html.offsetWidth
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
@@ -617,19 +637,35 @@ function toggleTheme() {
 
 onMounted(() => {
   const savedTheme = localStorage.getItem('theme')
-  if (
+  if (savedTheme === 'light') {
+    document.documentElement.classList.remove('dark')
+  } else if (
     savedTheme === 'dark' ||
     (!savedTheme &&
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-color-scheme: dark)').matches)
   ) {
     document.documentElement.classList.add('dark')
-    isDark.value = true
+  }
+  isDark.value = document.documentElement.classList.contains('dark')
+
+  if (typeof MutationObserver !== 'undefined') {
+    themeObserver = new MutationObserver(() => {
+      isDark.value = document.documentElement.classList.contains('dark')
+    })
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class']
+    })
   }
 
   authStore.checkAuth()
   if (!appStore.publicSettingsLoaded) {
     appStore.fetchPublicSettings()
   }
+})
+
+onBeforeUnmount(() => {
+  themeObserver?.disconnect()
 })
 </script>

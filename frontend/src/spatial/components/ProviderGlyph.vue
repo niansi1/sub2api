@@ -104,6 +104,10 @@
   </svg>
 </template>
 
+<script lang="ts">
+let nextGlyphUid = 0
+</script>
+
 <script setup lang="ts">
 import { computed } from 'vue'
 
@@ -119,16 +123,16 @@ const props = withDefaults(
   }
 )
 
-const uid = Math.random().toString(36).slice(2, 8)
+const uid = `pg-${++nextGlyphUid}`
 
 const sizeClass = computed(() => {
   switch (props.size) {
     case 'sm':
-      return 'h-4 w-4'
+      return 'h-4 w-4 shrink-0'
     case 'lg':
-      return 'h-7 w-7'
+      return 'h-7 w-7 shrink-0'
     default:
-      return 'h-5 w-5'
+      return 'h-5 w-5 shrink-0'
   }
 })
 </script>

@@ -7,8 +7,11 @@
           {{ st('prism.endpointLabel') }}
         </span>
       </div>
-      <span class="rounded-full bg-primary-500/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-primary-700 dark:bg-primary-400/15 dark:text-primary-200">
-        HTTPS
+      <span
+        data-testid="gateway-endpoint-scheme"
+        class="rounded-full bg-primary-500/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-primary-700 dark:bg-primary-400/15 dark:text-primary-200"
+      >
+        {{ schemeLabel }}
       </span>
     </div>
 
@@ -39,7 +42,7 @@
       <span
         v-for="item in protocols"
         :key="item.id"
-        class="inline-flex items-center gap-1.5 rounded-full bg-black/[0.04] px-2.5 py-1 font-mono text-[10px] font-medium text-slate-700 dark:bg-white/[0.06] dark:text-dark-200"
+        class="inline-flex items-center gap-1.5 rounded-full bg-black/[0.04] px-2.5 py-1 font-mono text-[10px] font-medium text-slate-700 ring-1 ring-black/[0.05] dark:bg-white/[0.06] dark:text-dark-200 dark:ring-white/10"
       >
         <ProviderGlyph :provider="item.id" size="sm" />
         <span>{{ item.path }}</span>
@@ -69,6 +72,7 @@ import { useAppStore } from '@/stores'
 import LiquidGlassSurface from './LiquidGlassSurface.vue'
 import ProviderGlyph from './ProviderGlyph.vue'
 import { useSpatialI18n } from '../locales'
+import { copyTextToClipboard, normalizeGatewayBaseUrl } from '../utils/gateway'
 
 const router = useRouter()
 const appStore = useAppStore()
@@ -84,27 +88,25 @@ const protocols = [
 ]
 
 const gatewayBaseUrl = computed(() => {
-  const configured = (appStore.cachedPublicSettings?.api_base_url || appStore.apiBaseUrl || '').trim()
-  const fallback =
-    typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
-      ? window.location.origin
-      : 'https://api.example.com'
-  return (configured || fallback).replace(/\/+$/, '')
+  const configured = appStore.cachedPublicSettings?.api_base_url || appStore.apiBaseUrl || ''
+  return normalizeGatewayBaseUrl(configured)
 })
 
+const schemeLabel = computed(() =>
+  gatewayBaseUrl.value.toLowerCase().startsWith('http://') ? 'HTTP' : 'HTTPS'
+)
+
 async function copyBaseUrl() {
-  try {
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(gatewayBaseUrl.value)
-    }
-    copied.value = true
-    if (copyTimer) clearTimeout(copyTimer)
-    copyTimer = setTimeout(() => {
-      copied.value = false
-    }, 1800)
-  } catch {
+  const ok = await copyTextToClipboard(gatewayBaseUrl.value)
+  if (!ok) {
     copied.value = false
+    return
   }
+  copied.value = true
+  if (copyTimer) clearTimeout(copyTimer)
+  copyTimer = setTimeout(() => {
+    copied.value = false
+  }, 1800)
 }
 
 onBeforeUnmount(() => {

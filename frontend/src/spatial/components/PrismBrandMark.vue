@@ -65,6 +65,10 @@
   </svg>
 </template>
 
+<script lang="ts">
+let nextBrandUid = 0
+</script>
+
 <script setup lang="ts">
-const uid = Math.random().toString(36).slice(2, 8)
+const uid = `pb-${++nextBrandUid}`
 </script>

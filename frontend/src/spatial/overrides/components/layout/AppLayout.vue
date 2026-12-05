@@ -73,9 +73,7 @@
           </button>
         </div>
 
-        <div class="lg-page-stage">
-          <slot />
-        </div>
+        <slot />
       </main>
     </div>
 

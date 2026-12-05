@@ -1,6 +1,6 @@
 <template>
-  <header class="sticky top-3 z-30 mx-auto w-full max-w-[1480px] px-3 sm:px-5 lg:px-8">
-    <div class="flex items-center justify-between gap-2.5 lg:gap-4">
+  <header class="sticky top-3 z-30 mx-auto w-full max-w-[1480px] px-3 sm:px-5 lg:px-4 xl:px-8">
+    <div class="flex items-center justify-between gap-2 xl:gap-4">
       <!-- ISLAND 1 (LEFT): Mobile Menu Trigger + Bespoke Spatial Brand Capsule -->
       <LiquidGlassSurface variant="pill" :interactive="true" :elastic="true" class="shrink-0 overflow-visible px-2 py-1.5 sm:px-3">
         <div class="flex items-center gap-2.5">
@@ -15,7 +15,7 @@
 
           <router-link
             :to="homePath"
-            class="flex items-center gap-2.5 pr-1 transition-opacity hover:opacity-90"
+            class="flex items-center gap-2.5 transition-opacity hover:opacity-90 sm:pr-1 lg:pr-0 xl:pr-1"
           >
             <span
               class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/80 p-1 shadow-sm ring-1 ring-white/80 dark:bg-white/[0.08] dark:ring-white/20"
@@ -28,7 +28,7 @@
               />
               <PrismBrandMark v-else />
             </span>
-            <div class="hidden min-w-0 items-center gap-2 sm:flex">
+            <div class="hidden min-w-0 items-center gap-2 sm:flex lg:hidden xl:flex">
               <span class="max-w-[130px] truncate text-sm font-semibold tracking-tight text-slate-900 dark:text-white">
                 {{ siteName }}
               </span>
@@ -230,7 +230,7 @@
             <!-- Balance Telemetry Pill -->
             <div
               v-if="user && !authStore.isSimpleMode"
-              class="hidden items-center gap-1.5 rounded-full bg-primary-500/12 px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-primary-700 ring-1 ring-primary-500/20 dark:bg-primary-400/14 dark:text-primary-200 dark:ring-primary-400/25 sm:flex"
+              class="hidden items-center gap-1.5 rounded-full bg-primary-500/12 px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-primary-700 ring-1 ring-primary-500/20 dark:bg-primary-400/14 dark:text-primary-200 dark:ring-primary-400/25 sm:flex lg:hidden xl:flex"
               :title="`${balanceAvailableText}: ${formatHeaderMoney(availableBalance)}`"
             >
               <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]"></span>
@@ -669,10 +669,10 @@ onBeforeUnmount(() => {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.28rem;
   border-radius: 9999px;
-  padding: 0.4rem 0.72rem;
-  font-size: 0.77rem;
+  padding: 0.38rem 0.56rem;
+  font-size: 0.74rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;

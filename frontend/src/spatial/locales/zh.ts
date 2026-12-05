@@ -34,7 +34,7 @@ const zh = {
       claude: '/v1/messages · 原生 Anthropic',
       gpt: '/v1/chat/completions · OpenAI',
       gemini: '/v1beta/models · Google AI',
-      antigravity: '多上游智能聚合路由'
+      antigravity: '/antigravity/v1 · 智能聚合路由'
     },
     moreEcosystem: '同时支持 Grok、Kimi 及更多兼容模型',
     authHighlightsTitle: '统一光学路由引擎',
