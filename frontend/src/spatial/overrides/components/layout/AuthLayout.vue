@@ -1,101 +1,126 @@
 <template>
-  <div class="lg-canvas-backdrop spatial-cockpit-root relative flex min-h-screen items-center justify-center overflow-hidden p-4 transition-colors duration-300 sm:p-6">
-    <!-- L0 Living Spatial Stage: Topographical Grid + Optical Aurora + 3D LiDAR Point Cloud -->
-    <div v-if="!liteMode" class="pointer-events-none absolute inset-0 overflow-hidden">
-      <div class="spatial-topo-grid absolute inset-0"></div>
-      <div
-        class="lg-aurora-orb lg-orb-1 absolute -left-24 -top-24 h-[36rem] w-[36rem] rounded-full blur-[115px] transition-colors duration-500"
-      ></div>
-      <div
-        class="lg-aurora-orb lg-orb-2 absolute -bottom-28 -right-24 h-[36rem] w-[36rem] rounded-full blur-[115px] transition-colors duration-500"
-        style="animation-delay: -6s"
-      ></div>
-      <div
-        class="lg-aurora-orb lg-orb-3 absolute left-1/3 top-1/3 h-[28rem] w-[28rem] rounded-full opacity-70 blur-[130px] transition-colors duration-500"
-        style="animation-delay: -11s"
-      ></div>
-
-      <LidarPointCloudCanvas v-if="lidarBgEnabled" variant="auth" :show-boxes="true" />
-
-      <div
-        class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.18)_0%,rgba(255,255,255,0.02)_52%,rgba(15,23,42,0.06)_100%)] dark:bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.16)_0%,rgba(0,0,0,0.06)_55%,rgba(0,0,0,0.54)_100%)]"
-      ></div>
+  <div class="lg-canvas-backdrop relative flex min-h-screen flex-col justify-center overflow-hidden p-4 sm:p-6">
+    <!-- L0 Architectural Canvas: Precision Optical Dot-Matrix + Sculpted Caustic Light Wells -->
+    <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+      <div class="spatial-dot-grid absolute inset-0"></div>
+      <template v-if="!liteMode && lidarBgEnabled">
+        <div
+          class="lg-aurora-orb lg-orb-1 absolute -left-24 -top-24 h-[34rem] w-[34rem] rounded-full blur-[120px] transition-colors duration-500"
+        ></div>
+        <div
+          class="lg-aurora-orb lg-orb-2 absolute -bottom-24 -right-16 h-[36rem] w-[36rem] rounded-full blur-[130px] transition-colors duration-500"
+          style="animation-delay: -5s"
+        ></div>
+        <div
+          class="lg-aurora-orb lg-orb-3 absolute left-1/3 top-1/3 h-[26rem] w-[26rem] rounded-full opacity-65 blur-[135px] transition-colors duration-500"
+          style="animation-delay: -10s"
+        ></div>
+      </template>
     </div>
 
-    <!-- Floating Liquid Glass Optical Control Center -->
-    <div class="fixed right-5 top-5 z-20 flex items-center gap-2">
-      <LiquidGlassSurface variant="pill" :interactive="false" class="overflow-visible px-2 py-1.5">
-        <div class="flex items-center gap-1.5">
+    <!-- Floating Top Liquid Glass Control Bar -->
+    <div class="relative z-20 mx-auto mb-6 flex w-full max-w-5xl items-center justify-between gap-2">
+      <LiquidGlassSurface variant="pill" :interactive="true" class="px-3 py-1.5">
+        <router-link to="/" class="flex items-center gap-2 transition-opacity hover:opacity-85">
+          <span class="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full">
+            <img v-if="siteLogo" :src="siteLogo" alt="Logo" class="h-full w-full object-contain" />
+            <PrismBrandMark v-else />
+          </span>
+          <span class="max-w-[140px] truncate text-xs font-semibold tracking-tight text-slate-900 dark:text-white">
+            {{ siteName }}
+          </span>
+        </router-link>
+      </LiquidGlassSurface>
+
+      <LiquidGlassSurface variant="pill" :interactive="false" class="overflow-visible px-2 py-1">
+        <div class="flex items-center gap-1">
           <LiquidGlassControlCenter :show-workspace-controls="false" />
           <LocaleSwitcher />
         </div>
       </LiquidGlassSurface>
     </div>
 
-    <!-- Wide Asymmetric Split visionOS Spatial Auth Portal -->
-    <div class="relative z-10 w-full max-w-md lg:max-w-4xl">
-      <div class="grid items-stretch gap-6 lg:grid-cols-12">
-        <!-- Left 5 Cols (Desktop): Spatial Identity & ASPRS Telemetry Wing -->
+    <!-- Asymmetric 12-Col Architectural Auth Atelier -->
+    <div class="relative z-10 mx-auto w-full max-w-5xl">
+      <div class="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+        <!-- Left 5 Cols: Sculpted Liquid Glass Gateway Monolith (Desktop) -->
         <LiquidGlassSurface
           variant="sheet"
-          tone="elevated"
           :interactive="true"
-          class="relative hidden flex-col justify-between p-8 lg:col-span-5 lg:flex"
+          class="hidden flex-col justify-between p-8 lg:col-span-5 lg:flex"
         >
-          <!-- Corner Calibration Ticks -->
-          <span class="pointer-events-none absolute left-4 top-4 h-3 w-3 border-l border-t border-primary-400/55"></span>
-          <span class="pointer-events-none absolute bottom-4 right-4 h-3 w-3 border-b border-r border-primary-400/55"></span>
-
-          <div class="space-y-6">
-            <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-primary-600 dark:text-primary-300">
-              <span class="inline-flex items-center gap-2">
-                <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-primary-400"></span>
-                <span>{{ st('liquidGlassTag') }}</span>
-              </span>
-              <span class="opacity-65">ASPRS-3D</span>
-            </div>
-
+          <div>
             <template v-if="settingsLoaded">
-              <div class="inline-flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-white/75 p-2 shadow-md ring-1 ring-white/85 dark:bg-white/[0.08] dark:ring-white/22">
-                <img v-if="siteLogo" :src="siteLogo" alt="Logo" class="h-full w-full object-contain" />
-                <LidarBrandMark v-else />
+              <div class="mb-7 inline-block">
+                <LiquidGlassSurface variant="chip" :interactive="true" class="p-2.5">
+                  <div class="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl p-1">
+                    <img v-if="siteLogo" :src="siteLogo" alt="Logo" class="h-full w-full object-contain" />
+                    <PrismBrandMark v-else />
+                  </div>
+                </LiquidGlassSurface>
               </div>
-              <div>
-                <p class="mb-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-primary-600 dark:text-primary-300">
-                  {{ st('badge') }}
-                </p>
-                <h1 class="lg-hero-title text-4xl font-bold tracking-[-0.04em]">
+
+              <div class="space-y-3">
+                <span
+                  class="inline-flex items-center gap-2 rounded-full bg-primary-500/12 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-primary-700 ring-1 ring-primary-500/25 dark:bg-primary-400/15 dark:text-primary-200 dark:ring-primary-400/30"
+                >
+                  <span class="h-1.5 w-1.5 rounded-full bg-primary-500"></span>
+                  <span>{{ st('prism.authCardEyebrow') }}</span>
+                </span>
+                <h1 class="lg-hero-title text-3xl font-extrabold leading-tight tracking-[-0.035em] xl:text-4xl">
                   {{ siteName }}
                 </h1>
-                <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-dark-200">
+                <p class="text-sm leading-relaxed text-slate-600 dark:text-dark-200">
                   {{ siteSubtitle }}
                 </p>
               </div>
             </template>
+
+            <!-- Product-Authentic Optical Capability Highlights -->
+            <div class="mt-8 space-y-2.5">
+              <div
+                v-for="item in highlights"
+                :key="item.label"
+                class="flex items-center gap-3 rounded-2xl border border-black/[0.05] bg-white/55 px-3.5 py-2.5 dark:border-white/[0.08] dark:bg-white/[0.04]"
+              >
+                <span
+                  class="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary-500/12 text-primary-600 dark:bg-primary-400/15 dark:text-primary-200"
+                >
+                  <Icon :name="item.icon" size="xs" />
+                </span>
+                <span class="text-xs font-medium text-slate-800 dark:text-dark-100">
+                  {{ item.label }}
+                </span>
+              </div>
+            </div>
           </div>
 
-          <div class="mt-10 space-y-3 border-t border-black/5 pt-6 dark:border-white/10">
-            <div class="flex flex-wrap gap-1.5">
-              <span class="rounded-full bg-white/55 px-2.5 py-1 font-mono text-[10px] text-slate-700 ring-1 ring-white/70 dark:bg-white/[0.08] dark:text-dark-200 dark:ring-white/12">C2 {{ st('classes.ground') }}</span>
-              <span class="rounded-full bg-white/55 px-2.5 py-1 font-mono text-[10px] text-slate-700 ring-1 ring-white/70 dark:bg-white/[0.08] dark:text-dark-200 dark:ring-white/12">C11 {{ st('classes.road') }}</span>
-              <span class="rounded-full bg-white/55 px-2.5 py-1 font-mono text-[10px] text-slate-700 ring-1 ring-white/70 dark:bg-white/[0.08] dark:text-dark-200 dark:ring-white/12">C6 {{ st('classes.building') }}</span>
-              <span class="rounded-full bg-white/55 px-2.5 py-1 font-mono text-[10px] text-slate-700 ring-1 ring-white/70 dark:bg-white/[0.08] dark:text-dark-200 dark:ring-white/12">C5 {{ st('classes.vegetation') }}</span>
-              <span class="rounded-full bg-white/55 px-2.5 py-1 font-mono text-[10px] text-slate-700 ring-1 ring-white/70 dark:bg-white/[0.08] dark:text-dark-200 dark:ring-white/12">C7 {{ st('classes.vehicle') }}</span>
+          <!-- Supported Model Ecosystem Footer -->
+          <div class="mt-8 space-y-3 border-t border-black/[0.06] pt-5 dark:border-white/[0.08]">
+            <div class="flex flex-wrap items-center gap-2">
+              <span
+                v-for="provider in providers"
+                :key="provider.id"
+                class="inline-flex items-center gap-1.5 rounded-full bg-white/65 px-2.5 py-1 text-[11px] font-medium text-slate-700 ring-1 ring-black/[0.05] dark:bg-white/[0.07] dark:text-dark-100 dark:ring-white/12"
+              >
+                <ProviderGlyph :provider="provider.id" size="sm" />
+                <span>{{ provider.label }}</span>
+              </span>
             </div>
             <p class="font-mono text-[11px] text-slate-500 dark:text-dark-400">
-              &copy; {{ currentYear }} {{ siteName }} · Optical Glass OS
+              &copy; {{ currentYear }} {{ siteName }}
             </p>
           </div>
         </LiquidGlassSurface>
 
         <!-- Mobile Brand Header -->
-        <div class="mb-2 text-center lg:hidden">
+        <div class="mb-1 text-center lg:hidden">
           <template v-if="settingsLoaded">
             <div class="mb-3 inline-block">
               <LiquidGlassSurface variant="chip" :interactive="true" class="p-2">
                 <div class="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full p-1">
                   <img v-if="siteLogo" :src="siteLogo" alt="Logo" class="h-full w-full object-contain" />
-                  <LidarBrandMark v-else />
+                  <PrismBrandMark v-else />
                 </div>
               </LiquidGlassSurface>
             </div>
@@ -108,9 +133,9 @@
           </template>
         </div>
 
-        <!-- Right 7 Cols: Refractive Liquid Glass Auth Form Sheet -->
+        <!-- Right 7 Cols: Refractive Liquid Glass Auth Sheet -->
         <div class="flex flex-col justify-center lg:col-span-7">
-          <LiquidGlassSurface variant="sheet" tone="elevated" :interactive="true" class="p-8 sm:p-10">
+          <LiquidGlassSurface variant="sheet" tone="elevated" :interactive="true" class="p-7 sm:p-10">
             <slot />
           </LiquidGlassSurface>
 
@@ -130,33 +155,55 @@
 
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores'
 import { sanitizeUrl } from '@/utils/url'
 import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'
+import Icon from '@/components/icons/Icon.vue'
 import LiquidGlassControlCenter from '../../../components/LiquidGlassControlCenter.vue'
 import LiquidGlassSurface from '../../../components/LiquidGlassSurface.vue'
-import LidarBrandMark from '../../../components/LidarBrandMark.vue'
-import LidarPointCloudCanvas from '../../../components/LidarPointCloudCanvas.vue'
+import PrismBrandMark from '../../../components/PrismBrandMark.vue'
+import ProviderGlyph from '../../../components/ProviderGlyph.vue'
 import { useLidarBackground } from '../../../composables/useLidarBackground'
 import { usePerformanceMode } from '../../../composables/usePerformanceMode'
 import { useSpatialI18n } from '../../../locales'
 
+const { t } = useI18n()
 const { st } = useSpatialI18n()
 const appStore = useAppStore()
 const { lidarBgEnabled } = useLidarBackground()
 const { liteMode } = usePerformanceMode()
 
 const siteName = computed(() => appStore.siteName || 'Sub2API')
-const siteLogo = computed(() => sanitizeUrl(appStore.siteLogo || '', { allowRelative: true, allowDataUrl: true }))
-const siteSubtitle = computed(() => appStore.cachedPublicSettings?.site_subtitle || 'Subscription to API Conversion Platform')
+const siteLogo = computed(() =>
+  sanitizeUrl(appStore.siteLogo || '', { allowRelative: true, allowDataUrl: true })
+)
+const siteSubtitle = computed(
+  () => appStore.cachedPublicSettings?.site_subtitle || 'AI API Gateway Platform'
+)
 const settingsLoaded = computed(() => appStore.publicSettingsLoaded)
 const currentYear = computed(() => new Date().getFullYear())
+
+const highlights = computed(() => [
+  { icon: 'swap' as const, label: t('home.tags.subscriptionToApi') },
+  { icon: 'shield' as const, label: t('home.tags.stickySession') },
+  { icon: 'chart' as const, label: t('home.tags.realtimeBilling') }
+])
+
+const providers = [
+  { id: 'claude' as const, label: 'Claude' },
+  { id: 'gpt' as const, label: 'GPT' },
+  { id: 'gemini' as const, label: 'Gemini' },
+  { id: 'antigravity' as const, label: 'Antigravity' }
+]
 
 onMounted(() => {
   const savedTheme = localStorage.getItem('theme')
   if (
     savedTheme === 'dark' ||
-    (!savedTheme && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+    (!savedTheme &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches)
   ) {
     document.documentElement.classList.add('dark')
   }

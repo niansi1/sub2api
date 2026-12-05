@@ -190,39 +190,39 @@ const allEntries = computed<PaletteEntry[]>(() => {
       action: () => setGlassMaterial('prism')
     },
     {
-      id: 'act:theme-astral',
-      group: actionGroup,
-      label: st('themes.astral'),
-      hint: 'PALETTE // ASTRAL IRIS',
-      iconName: 'sparkles',
-      searchText: 'astral iris plasma theme palette 靛紫 配色 主题',
-      action: () => setColorTheme('astral')
-    },
-    {
       id: 'act:theme-glacier',
       group: actionGroup,
       label: st('themes.glacier'),
-      hint: 'PALETTE // ALPINE GLACIER',
+      hint: 'PALETTE // TAHOE GLACIER',
       iconName: 'sparkles',
-      searchText: 'glacier tahoe azure ice theme palette 极光 冰川 青岚 配色 主题',
+      searchText: 'glacier tahoe crystal azure ice theme palette 冰川 棱镜 晶蓝 配色 主题',
       action: () => setColorTheme('glacier')
+    },
+    {
+      id: 'act:theme-astral',
+      group: actionGroup,
+      label: st('themes.astral'),
+      hint: 'PALETTE // OBSIDIAN IRIS',
+      iconName: 'sparkles',
+      searchText: 'astral obsidian iris indigo theme palette 曜石 星芒 靛紫 配色 主题',
+      action: () => setColorTheme('astral')
     },
     {
       id: 'act:theme-magma',
       group: actionGroup,
       label: st('themes.magma'),
-      hint: 'PALETTE // SOLAR MAGMA',
+      hint: 'PALETTE // DESERT TITANIUM',
       iconName: 'sparkles',
-      searchText: 'magma amber thermal theme palette 熔岩 琥珀 配色 主题',
+      searchText: 'magma amber titanium warm theme palette 琥珀 钛金 配色 主题',
       action: () => setColorTheme('magma')
     },
     {
       id: 'act:theme-prism',
       group: actionGroup,
       label: st('themes.prism'),
-      hint: 'PALETTE // LIQUID EMERALD',
+      hint: 'PALETTE // AURORA OPAL',
       iconName: 'sparkles',
-      searchText: 'prism emerald aurora theme palette 翡翠 流光 配色 主题',
+      searchText: 'prism emerald opal aurora theme palette 翡翠 欧泊 极光 配色 主题',
       action: () => setColorTheme('prism')
     },
     {
@@ -247,9 +247,9 @@ const allEntries = computed<PaletteEntry[]>(() => {
       id: 'act:lidar-bg',
       group: actionGroup,
       label: lidarBgEnabled.value ? st('toggleAmbientOn') : st('toggleAmbientOff'),
-      hint: 'ENGINE // AMBIENT 3D LIDAR',
-      iconName: 'globe',
-      searchText: 'lidar point cloud background 点云 背景 特效',
+      hint: 'STAGE // OPTICAL AURA',
+      iconName: 'sparkles',
+      searchText: 'aura glow ambient backdrop background 光晕 氛围 背景 特效',
       action: () => toggleLidarBg()
     },
     {

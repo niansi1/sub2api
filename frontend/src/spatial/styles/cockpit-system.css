@@ -5,7 +5,22 @@
  * while keeping every upstream CRUD `.vue` template 100% unmodified.
  * ============================================================================ */
 
-/* 1. Spatial Topographical Precision Grid (L0 Living Stage) */
+/* 1. Architectural Optical Dot-Matrix Canvas (L0 Living Stage)
+ * High-frequency micro-dot matrix gives Apple Liquid Glass curved bezels crisp
+ * geometry to refract visibly while maintaining museum-grade editorial calm. */
+.spatial-dot-grid {
+  background-image: radial-gradient(circle, var(--lg-dot-light, rgba(15, 42, 76, 0.14)) 1.1px, transparent 1.5px);
+  background-position: center;
+  background-size: 24px 24px;
+}
+
+.dark .spatial-dot-grid {
+  background-image: radial-gradient(circle, var(--lg-dot-dark, rgba(148, 197, 255, 0.15)) 1.1px, transparent 1.5px);
+  background-position: center;
+  background-size: 24px 24px;
+}
+
+/* Legacy Topographical Precision Grid (kept for compatibility) */
 .spatial-topo-grid {
   background-image:
     radial-gradient(circle at 1px 1px, rgb(var(--color-primary-700) / 0.1) 1px, transparent 0),
@@ -592,12 +607,25 @@ html[data-ui-effects='lite'] [class*='backdrop-blur'] {
 
 html[data-ui-effects='lite'] body,
 html[data-ui-effects='lite'] .lg-canvas-backdrop {
-  background-color: #f4f6fa !important;
+  background-color: #f6f8fb !important;
+  background-image: none !important;
 }
 
 html.dark[data-ui-effects='lite'] body,
 html.dark[data-ui-effects='lite'] .lg-canvas-backdrop {
   background-color: #0b0e14 !important;
+  background-image: none !important;
+}
+
+/* Keep crisp architectural dot-matrix in Lite Mode (zero GPU blur cost, sharp flat aesthetic) */
+html[data-ui-effects='lite'] .spatial-dot-grid {
+  background-image: radial-gradient(circle, rgba(15, 23, 42, 0.11) 1px, transparent 1.5px) !important;
+  background-size: 24px 24px !important;
+}
+
+html.dark[data-ui-effects='lite'] .spatial-dot-grid {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.1) 1px, transparent 1.5px) !important;
+  background-size: 24px 24px !important;
 }
 
 html[data-ui-effects='lite'] .lg-surface,
@@ -685,6 +713,7 @@ html[data-ui-effects='lite'] .lg-caustic-sheen {
 }
 
 html[data-ui-effects='lite'] .animate-ping,
-html[data-ui-effects='lite'] .animate-pulse {
+html[data-ui-effects='lite'] .animate-pulse,
+html[data-ui-effects='lite'] .lg-page-stage {
   animation: none !important;
 }

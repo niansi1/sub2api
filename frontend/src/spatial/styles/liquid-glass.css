@@ -27,12 +27,12 @@
   --lg-refract-bright: 1.05;
   --lg-rim-opacity: 0.92;
   --lg-glint-opacity: 0.9;
-  --lg-light-fill-a: rgba(255, 255, 255, 0.54);
-  --lg-light-fill-b: rgba(255, 255, 255, 0.24);
-  --lg-light-fill-c: rgba(255, 255, 255, 0.36);
-  --lg-dark-fill-a: rgba(255, 255, 255, 0.12);
-  --lg-dark-fill-b: rgb(var(--color-dark-800) / 0.28);
-  --lg-dark-fill-c: rgb(var(--color-dark-950) / 0.44);
+  --lg-light-fill-a: rgba(255, 255, 255, 0.58);
+  --lg-light-fill-b: rgba(255, 255, 255, 0.28);
+  --lg-light-fill-c: rgba(255, 255, 255, 0.42);
+  --lg-dark-fill-a: rgba(255, 255, 255, 0.11);
+  --lg-dark-fill-b: rgb(var(--color-dark-800) / 0.32);
+  --lg-dark-fill-c: rgb(var(--color-dark-950) / 0.48);
 }
 
 :root[data-glass-material='regular'] {
@@ -105,6 +105,28 @@ body {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* Subtle Optical Stage Entrance (smooth editorial arrival, zero layout shift) */
+@keyframes lg-stage-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.lg-page-stage {
+  animation: lg-stage-enter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-page-stage {
+    animation: none;
+  }
 }
 
 /* Optical Aurora Orbs (theme-driven) */

@@ -1,23 +1,24 @@
 <template>
   <div class="lg-canvas-backdrop spatial-cockpit-root min-h-screen transition-colors duration-300">
-    <!-- L0 Living Spatial Stage: Topographical Precision Grid + Optical Aurora Wells + Ambient 3D LiDAR -->
-    <div v-if="!liteMode" class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-      <div class="spatial-topo-grid absolute inset-0"></div>
-      <div
-        class="lg-aurora-orb lg-orb-1 absolute -left-28 -top-28 h-[38rem] w-[38rem] rounded-full blur-[120px] transition-colors duration-500"
-      ></div>
-      <div
-        class="lg-aurora-orb lg-orb-2 absolute -bottom-28 -right-12 h-[40rem] w-[40rem] rounded-full blur-[130px] transition-colors duration-500"
-        style="animation-delay: -6s"
-      ></div>
-      <div
-        class="lg-aurora-orb lg-orb-3 absolute right-1/4 top-1/3 h-[30rem] w-[30rem] rounded-full opacity-70 blur-[135px] transition-colors duration-500"
-        style="animation-delay: -11s"
-      ></div>
-      <LidarPointCloudCanvas v-if="lidarBgEnabled" variant="ambient" :interactive="false" :show-boxes="false" />
+    <!-- L0 Architectural Canvas: Precision Optical Dot-Matrix + Subtle Caustic Aura Wells -->
+    <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+      <div class="spatial-dot-grid absolute inset-0"></div>
+      <template v-if="!liteMode && lidarBgEnabled">
+        <div
+          class="lg-aurora-orb lg-orb-1 absolute -left-28 -top-28 h-[36rem] w-[36rem] rounded-full blur-[120px] transition-colors duration-500"
+        ></div>
+        <div
+          class="lg-aurora-orb lg-orb-2 absolute -bottom-28 -right-12 h-[38rem] w-[38rem] rounded-full blur-[130px] transition-colors duration-500"
+          style="animation-delay: -6s"
+        ></div>
+        <div
+          class="lg-aurora-orb lg-orb-3 absolute right-1/4 top-1/3 h-[28rem] w-[28rem] rounded-full opacity-60 blur-[135px] transition-colors duration-500"
+          style="animation-delay: -11s"
+        ></div>
+      </template>
     </div>
 
-    <!-- Mobile Slide-Over Drawer (and optional desktop Sidebar fallback when layoutMode === 'sidebar') -->
+    <!-- Mobile Slide-Over Drawer (and optional detached macOS Tahoe Glass Sidebar when layoutMode === 'sidebar') -->
     <AppSidebar />
 
     <!-- Main Spatial Viewport (no trapping z-index so sticky z-30 header floats above z-20 dock) -->
@@ -31,7 +32,7 @@
             : 'lg:ml-[272px]'
       "
     >
-      <!-- Floating 3-Island Liquid Glass Command Chrome (island mode) OR Classic Sidebar Header -->
+      <!-- Floating 3-Island Liquid Glass Command Chrome (island mode) OR Classic Glass Sidebar Header -->
       <AppHeader />
 
       <!-- Main Spatial Workspace Canvas -->
@@ -42,7 +43,7 @@
           layoutMode === 'island' && dockVisible ? 'pb-24' : 'pb-10'
         ]"
       >
-        <!-- Contextual Spatial Telemetry Ribbon -->
+        <!-- Editorial Contextual Page Stage Header -->
         <div
           v-if="layoutMode === 'island' && pageTitle"
           class="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-black/[0.06] pb-3.5 dark:border-white/[0.08]"
@@ -53,7 +54,7 @@
               <span>{{ currentSectorTag }}</span>
             </div>
             <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h1 class="text-xl font-bold tracking-[-0.025em] text-slate-900 dark:text-white sm:text-2xl">
+              <h1 class="text-xl font-bold tracking-[-0.03em] text-slate-900 dark:text-white sm:text-2xl">
                 {{ pageTitle }}
               </h1>
               <p v-if="pageDescription" class="text-xs text-slate-600 dark:text-dark-300 sm:text-sm">
@@ -65,14 +66,16 @@
           <button
             type="button"
             @click="openCommandPalette"
-            class="hidden items-center gap-2 rounded-full bg-white/45 px-3 py-1.5 font-mono text-[11px] text-slate-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] ring-1 ring-white/75 backdrop-blur-md transition-all hover:bg-white/75 hover:text-slate-950 dark:bg-white/[0.06] dark:text-dark-200 dark:ring-white/14 dark:hover:bg-white/12 dark:hover:text-white sm:inline-flex"
+            class="hidden items-center gap-2 rounded-full bg-white/55 px-3 py-1.5 font-mono text-[11px] text-slate-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] ring-1 ring-white/80 backdrop-blur-md transition-all hover:bg-white/80 hover:text-slate-950 dark:bg-white/[0.06] dark:text-dark-200 dark:ring-white/14 dark:hover:bg-white/12 dark:hover:text-white sm:inline-flex"
           >
             <span>{{ st('cmd.quickJump') }}</span>
             <kbd class="rounded bg-black/8 px-1.5 py-0.5 text-[10px] font-semibold dark:bg-white/12">⌘K</kbd>
           </button>
         </div>
 
-        <slot />
+        <div class="lg-page-stage">
+          <slot />
+        </div>
       </main>
     </div>
 
@@ -97,7 +100,6 @@ import { resolveRouteMetaKeys } from '@/router/title'
 import { resolveSiteBillingMode } from '@/utils/siteBillingMode'
 import AppSidebar from '@/components/layout/AppSidebar.vue'
 import AppHeader from './AppHeader.vue'
-import LidarPointCloudCanvas from '../../../components/LidarPointCloudCanvas.vue'
 import CommandPalette from '../../../components/CommandPalette.vue'
 import LiquidGlassDock from '../../../components/LiquidGlassDock.vue'
 import { useLidarBackground } from '../../../composables/useLidarBackground'
@@ -106,9 +108,9 @@ import { useLayoutMode } from '../../../composables/useLayoutMode'
 import { useCommandPalette, useSpatialNavigation } from '../../../composables/useSpatialNavigation'
 import { useSpatialI18n } from '../../../locales'
 
-const route = useRoute()
 const { t } = useI18n()
 const { st } = useSpatialI18n()
+const route = useRoute()
 const appStore = useAppStore()
 const authStore = useAuthStore()
 const adminSettingsStore = useAdminSettingsStore()

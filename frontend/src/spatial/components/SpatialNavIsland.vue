@@ -26,7 +26,7 @@
                 alt="Logo"
                 class="h-full w-full object-contain"
               />
-              <LidarBrandMark v-else />
+              <PrismBrandMark v-else />
             </span>
             <div class="hidden min-w-0 items-center gap-2 sm:flex">
               <span class="max-w-[130px] truncate text-sm font-semibold tracking-tight text-slate-900 dark:text-white">
@@ -422,7 +422,7 @@ import {
 import { useSpatialI18n } from '../locales'
 import LiquidGlassSurface from './LiquidGlassSurface.vue'
 import LiquidGlassControlCenter from './LiquidGlassControlCenter.vue'
-import LidarBrandMark from './LidarBrandMark.vue'
+import PrismBrandMark from './PrismBrandMark.vue'
 import ColorThemePicker from './ColorThemePicker.vue'
 import AnnouncementBell from '@/components/common/AnnouncementBell.vue'
 import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'

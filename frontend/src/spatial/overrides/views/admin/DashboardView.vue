@@ -161,10 +161,9 @@
             </div>
           </LiquidGlassSurface>
 
-          <!-- Right 5 Cols: Interactive 3D LiDAR Semantic Viewport + 3-Cell Fleet Rack -->
+          <!-- Right 5 Cols: Optical Pool Health Card + 3-Cell Fleet Rack -->
           <div class="flex flex-col gap-4 lg:col-span-5">
-            <!-- Embedded Interactive 3D LiDAR Point Cloud Classification Stage -->
-            <LidarViewportCard class="min-h-[215px] flex-1" />
+            <OpticalPoolHealthCard :stats="stats" class="flex-1" />
 
             <!-- 3-Cell Sculpted Fleet Inventory Strip (Zero Pastel Boxes!) -->
             <div class="grid grid-cols-3 gap-3">
@@ -405,7 +404,7 @@ import type {
 } from '@/types'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import LiquidGlassSurface from '../../../components/LiquidGlassSurface.vue'
-import LidarViewportCard from '../../../components/LidarViewportCard.vue'
+import OpticalPoolHealthCard from '../../../components/OpticalPoolHealthCard.vue'
 import { useSpatialI18n } from '../../../locales'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import Icon from '@/components/icons/Icon.vue'

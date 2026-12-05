@@ -24,13 +24,13 @@
           @refresh="refreshAll"
         />
 
-        <!-- Asymmetric 8 + 4 Bottom Workbench: Recent Usage Stream + Live 3D LiDAR Stage & Quick Launch -->
+        <!-- Asymmetric 8 + 4 Bottom Workbench: Recent Usage Stream + Gateway Quick-Connect & Quick Actions -->
         <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div class="lg:col-span-8">
             <UserDashboardRecentUsage :data="recentUsage" :loading="loadingUsage" />
           </div>
           <div class="flex flex-col gap-5 lg:col-span-4">
-            <LidarViewportCard class="min-h-[205px]" />
+            <GatewayConnectCard />
             <UserDashboardQuickActions />
           </div>
         </div>
@@ -45,7 +45,7 @@ import { useAuthStore } from '@/stores/auth'
 import { usageAPI, type UserDashboardStats as UserStatsType } from '@/api/usage'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
-import LidarViewportCard from '../../../components/LidarViewportCard.vue'
+import GatewayConnectCard from '../../../components/GatewayConnectCard.vue'
 import UserDashboardStats from '@/components/user/dashboard/UserDashboardStats.vue'
 import UserDashboardCharts from '@/components/user/dashboard/UserDashboardCharts.vue'
 import UserDashboardRecentUsage from '@/components/user/dashboard/UserDashboardRecentUsage.vue'
