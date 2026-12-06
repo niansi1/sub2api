@@ -226,3 +226,53 @@ func TestUpdateServiceRollbackToVersionAcceptsVPrefix(t *testing.T) {
 	require.NotErrorIs(t, err, ErrRollbackVersionNotAllowed)
 	require.Contains(t, err.Error(), "no compatible release found")
 }
+
+func TestCompareVersionsSupportsFourPartForkScheme(t *testing.T) {
+	cases := []struct {
+		current string
+		latest  string
+		want    int
+	}{
+		{current: "0.2.27.2", latest: "0.2.27.3", want: -1},
+		{current: "0.2.27.2", latest: "0.2.27.10", want: -1},
+		{current: "0.2.27.2", latest: "0.2.27.1", want: 1},
+		{current: "v0.2.27.2", latest: "0.2.27.2", want: 0},
+		{current: "0.2.27", latest: "0.2.27.1", want: -1},
+		{current: "0.2.27.1", latest: "0.2.27", want: 1},
+		{current: "0.2.27.9", latest: "0.2.28.1", want: -1},
+		{current: "0.2.27.2-rc1", latest: "0.2.27.3", want: -1},
+	}
+	for _, tc := range cases {
+		require.Equal(t, tc.want, compareVersions(tc.current, tc.latest), "compareVersions(%q, %q)", tc.current, tc.latest)
+	}
+}
+
+func TestUpdateServiceCheckUpdateAndRollbackWithFourPartForkVersions(t *testing.T) {
+	svc := NewUpdateService(
+		&updateServiceCacheStub{},
+		&updateServiceGitHubClientStub{
+			release: &GitHubRelease{TagName: "v0.2.27.3", Name: "Sub2API 0.2.27.3"},
+			recentReleases: []*GitHubRelease{
+				{TagName: "v0.2.27.3"},
+				{TagName: "v0.2.27.2"},
+				{TagName: "v0.2.27.1"},
+				{TagName: "v0.2.26.1"},
+				{TagName: "v0.2.25.1"},
+			},
+		},
+		"0.2.27.2",
+		"release",
+	)
+
+	info, err := svc.CheckUpdate(context.Background(), true)
+	require.NoError(t, err)
+	require.True(t, info.HasUpdate)
+	require.Equal(t, "0.2.27.3", info.LatestVersion)
+
+	rollbacks, err := svc.ListRollbackVersions(context.Background())
+	require.NoError(t, err)
+	require.Len(t, rollbacks, 3)
+	require.Equal(t, "0.2.27.1", rollbacks[0].Version)
+	require.Equal(t, "0.2.26.1", rollbacks[1].Version)
+	require.Equal(t, "0.2.25.1", rollbacks[2].Version)
+}

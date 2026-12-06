@@ -1,47 +1,50 @@
 <template>
   <header class="sticky top-3 z-30 mx-auto w-full max-w-[1480px] px-3 sm:px-5 lg:px-4 xl:px-8">
     <div class="flex items-center justify-between gap-2 xl:gap-4">
-      <!-- ISLAND 1 (LEFT): Mobile Menu Trigger + Bespoke Spatial Brand Capsule -->
-      <LiquidGlassSurface variant="pill" :interactive="true" :elastic="true" class="shrink-0 overflow-visible px-2 py-1.5 sm:px-3">
-        <div class="flex items-center gap-2.5">
-          <button
-            type="button"
-            @click="toggleMobileSidebar"
-            class="flex h-8 w-8 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-black/5 dark:text-dark-100 dark:hover:bg-white/10 lg:hidden"
-            :aria-label="t('common.toggleMenu')"
-          >
-            <Icon name="menu" size="md" />
-          </button>
-
-          <router-link
-            :to="homePath"
-            class="flex items-center gap-2.5 transition-opacity hover:opacity-90 sm:pr-1 lg:pr-0 xl:pr-1"
-          >
-            <span
-              class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/80 p-1 shadow-sm ring-1 ring-white/80 dark:bg-white/[0.08] dark:ring-white/20"
+      <!-- ISLAND 1 (LEFT): Mobile Menu Trigger + Bespoke Spatial Brand Capsule + Interactive Version Updater -->
+      <div class="flex shrink-0 items-center gap-1.5 xl:gap-2">
+        <LiquidGlassSurface variant="pill" :interactive="true" :elastic="true" class="shrink-0 px-2 py-1.5 sm:px-3 lg:px-2 xl:px-3">
+          <div class="flex items-center gap-2.5">
+            <button
+              type="button"
+              @click="toggleMobileSidebar"
+              class="flex h-8 w-8 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-black/5 dark:text-dark-100 dark:hover:bg-white/10 lg:hidden"
+              :aria-label="t('common.toggleMenu')"
             >
-              <img
-                v-if="siteLogo"
-                :src="siteLogo"
-                alt="Logo"
-                class="h-full w-full object-contain"
-              />
-              <PrismBrandMark v-else />
-            </span>
-            <div class="hidden min-w-0 items-center gap-2 sm:flex lg:hidden xl:flex">
-              <span class="max-w-[130px] truncate text-sm font-semibold tracking-tight text-slate-900 dark:text-white">
+              <Icon name="menu" size="md" />
+            </button>
+
+            <router-link
+              :to="homePath"
+              class="flex items-center gap-2.5 transition-opacity hover:opacity-90 sm:pr-1 lg:pr-0 xl:pr-1"
+            >
+              <span
+                class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/80 p-1 shadow-sm ring-1 ring-white/80 dark:bg-white/[0.08] dark:ring-white/20"
+              >
+                <img
+                  v-if="siteLogo"
+                  :src="siteLogo"
+                  alt="Logo"
+                  class="h-full w-full object-contain"
+                />
+                <PrismBrandMark v-else />
+              </span>
+              <span class="hidden max-w-[120px] truncate text-sm font-semibold tracking-tight text-slate-900 dark:text-white sm:inline lg:hidden xl:inline">
                 {{ siteName }}
               </span>
-              <span
-                v-if="siteVersion"
-                class="hidden rounded-full bg-primary-500/12 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-primary-700 ring-1 ring-primary-500/25 dark:bg-primary-400/15 dark:text-primary-200 dark:ring-primary-400/30 xl:inline-flex"
-              >
-                v{{ siteVersion }}
-              </span>
-            </div>
-          </router-link>
+            </router-link>
+          </div>
+        </LiquidGlassSurface>
+
+        <!-- Interactive VersionBadge placed outside LiquidGlassSurface so its update/rollback dropdown is never clipped -->
+        <div
+          v-if="siteVersion || authStore.isAdmin"
+          class="spatial-version-host relative z-40 hidden shrink-0 sm:block"
+          data-testid="spatial-version-badge"
+        >
+          <VersionBadge :version="siteVersion" />
         </div>
-      </LiquidGlassSurface>
+      </div>
 
       <!-- ISLAND 2 (CENTER · DESKTOP): Grouped Liquid Glass Navigation Capsule with Fluid Sliding Droplet -->
       <div ref="navContainerRef" class="relative hidden shrink-0 lg:block">
@@ -425,6 +428,7 @@ import LiquidGlassControlCenter from './LiquidGlassControlCenter.vue'
 import PrismBrandMark from './PrismBrandMark.vue'
 import ColorThemePicker from './ColorThemePicker.vue'
 import AnnouncementBell from '@/components/common/AnnouncementBell.vue'
+import VersionBadge from '@/components/common/VersionBadge.vue'
 import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'
 import SubscriptionProgressMini from '@/components/common/SubscriptionProgressMini.vue'
 import Icon from '@/components/icons/Icon.vue'

@@ -390,4 +390,23 @@ describe('Luminal Prism Liquid Glass components & review regression guards', () 
       "html[data-ui-effects='lite'] .spatial-cockpit-root .table-page-layout > .layout-section-scrollable + .layout-section-fixed > div"
     )
   })
+
+  it('mounts interactive VersionBadge in SpatialNavIsland outside LiquidGlassSurface and router-link', () => {
+    const navSrc = readFileSync(
+      resolve(currentDir, '../components/SpatialNavIsland.vue'),
+      'utf-8'
+    )
+    expect(navSrc).toContain("import VersionBadge from '@/components/common/VersionBadge.vue'")
+    expect(navSrc).toContain('data-testid="spatial-version-badge"')
+    expect(navSrc).toContain('<VersionBadge :version="siteVersion" />')
+    // Must appear after </LiquidGlassSurface> of Island 1 so dropdown is never clipped by overflow: hidden
+    const closeGlassIdx = navSrc.indexOf('</LiquidGlassSurface>')
+    const badgeIdx = navSrc.indexOf('<VersionBadge :version="siteVersion" />')
+    expect(closeGlassIdx).toBeGreaterThan(-1)
+    expect(badgeIdx).toBeGreaterThan(closeGlassIdx)
+
+    const cssSrc = readFileSync(resolve(currentDir, '../styles/cockpit-system.css'), 'utf-8')
+    expect(cssSrc).toContain('.spatial-version-host')
+    expect(cssSrc).toContain("html[data-ui-effects='lite'] .spatial-version-host")
+  })
 })
