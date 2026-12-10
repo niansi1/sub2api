@@ -22,7 +22,7 @@ func TestOpenAIQuotaAutoResetReviewSuccessWithCreditSurvivesLowUsageScan(t *test
 	secondExpiry := time.Now().Add(48 * time.Hour).UTC().Format(time.RFC3339)
 	quota.usage.RateLimitResetCredits.Credits = []OpenAIRateLimitResetCreditDetail{{ExpiresAt: firstExpiry}, {ExpiresAt: secondExpiry}}
 	quota.usage.autoResetCandidates = []openAIAutoResetCreditCandidate{{ID: "completed-card", ExpiresAt: firstExpiry}, {ID: "remaining-card", ExpiresAt: secondExpiry}}
-	quota.queryHook = func() {
+	quota.onQueryUsage = func() {
 		if quota.resetCalls.Load() > 0 {
 			quota.usage.RateLimit.SecondaryWindow.UsedPercent = 0
 			quota.usage.RateLimitResetCredits = &OpenAIRateLimitResetCredits{

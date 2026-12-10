@@ -73,6 +73,7 @@ func isOpenAIAutoResetCreditAccount(account *Account) bool {
 
 // normalizeOpenAIAutoResetCreditExtra 校验管理请求中的配置并剥离服务运行态。
 // enabled=true 时补齐两个 100% 默认阈值；关闭时保留已设置阈值，方便再次开启。
+// 到期触发与用量阈值触发相互独立，两者的键在同一处一起校验。
 func normalizeOpenAIAutoResetCreditExtra(platform, accountType string, isShadow bool, extra map[string]any) (map[string]any, error) {
 	if extra == nil {
 		return nil, nil
@@ -94,11 +95,19 @@ func normalizeOpenAIAutoResetCreditExtra(platform, accountType string, isShadow 
 	if !hasEnabled && !has5h && !has7d && !hasPolicy {
 		return normalized, nil
 	}
-	for _, key := range boolKeys {
+	for _, key := range []string{
+		OpenAIAutoResetCredit5hDisabledExtraKey,
+		OpenAIAutoResetCredit7dDisabledExtraKey,
+	} {
 		if value, ok := normalized[key]; ok {
 			if _, valid := value.(bool); !valid {
-				return nil, infraerrors.BadRequest("OPENAI_AUTO_RESET_CREDIT_ENABLED_INVALID", key+" must be a boolean")
+				return nil, infraerrors.Newf(http.StatusBadRequest, "OPENAI_AUTO_RESET_CREDIT_CONDITION_INVALID", "%s must be a boolean", key)
 			}
+		}
+	}
+	if value, ok := normalized[OpenAIAutoResetCreditExpiryEnabledExtraKey]; ok {
+		if _, valid := value.(bool); !valid {
+			return nil, infraerrors.BadRequest("OPENAI_AUTO_RESET_CREDIT_ENABLED_INVALID", OpenAIAutoResetCreditExpiryEnabledExtraKey+" must be a boolean")
 		}
 	}
 	if hasExpiryMinutes {
@@ -122,17 +131,23 @@ func normalizeOpenAIAutoResetCreditExtra(platform, accountType string, isShadow 
 		}
 		enabled = value
 	}
-	for key, present := range map[string]bool{
-		OpenAIAutoResetCredit5hThresholdExtraKey: has5h,
-		OpenAIAutoResetCredit7dThresholdExtraKey: has7d,
+	// 用量阈值总开关打开时至少要保留一个窗口，否则该开关没有任何含义；
+	// 只想要「到期触发」的账号应关闭总开关（到期触发独立于它）。
+	if enabled && normalized[OpenAIAutoResetCredit5hDisabledExtraKey] == true && normalized[OpenAIAutoResetCredit7dDisabledExtraKey] == true {
+		return nil, infraerrors.New(http.StatusBadRequest, "OPENAI_AUTO_RESET_CREDIT_CONDITION_REQUIRED", "at least one automatic reset credit condition must be selected")
+	}
+	for _, key := range []string{
+		OpenAIAutoResetCredit5hThresholdExtraKey,
+		OpenAIAutoResetCredit7dThresholdExtraKey,
 	} {
+		raw, present := normalized[key]
 		if !present {
 			if enabled {
 				normalized[key] = openAIAutoResetCreditDefaultThreshold
 			}
 			continue
 		}
-		value, ok := parseOpenAIAutoResetThreshold(normalized[key])
+		value, ok := parseOpenAIAutoResetThreshold(raw)
 		if !ok || !isValidOpenAIAutoResetThreshold(value) {
 			return nil, infraerrors.Newf(http.StatusBadRequest, "OPENAI_AUTO_RESET_CREDIT_THRESHOLD_INVALID", "%s must be between 0.001 and 1.0", key)
 		}

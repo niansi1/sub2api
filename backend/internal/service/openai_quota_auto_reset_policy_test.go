@@ -12,7 +12,7 @@ import (
 
 func TestNormalizeOpenAIAutoResetIndependentPolicies(t *testing.T) {
 	extra := map[string]any{
-		OpenAIAutoResetCreditEnabledExtraKey:       true,
+		OpenAIAutoResetCreditEnabledExtraKey:       false,
 		OpenAIAutoResetCredit5hDisabledExtraKey:    true,
 		OpenAIAutoResetCredit7dDisabledExtraKey:    true,
 		OpenAIAutoResetCreditExpiryEnabledExtraKey: true,
@@ -43,6 +43,24 @@ func TestNormalizeOpenAIAutoResetIndependentPolicies(t *testing.T) {
 	}
 	stripped := stripOpenAIAutoResetCreditManagedExtra(normalized, true)
 	require.Empty(t, stripped)
+}
+
+// 用量阈值总开关打开时至少要保留一个窗口；只想要到期触发时应关闭总开关。
+func TestNormalizeOpenAIAutoResetRequiresOneUsageWindow(t *testing.T) {
+	extra := map[string]any{
+		OpenAIAutoResetCreditEnabledExtraKey:    true,
+		OpenAIAutoResetCredit5hDisabledExtraKey: true,
+		OpenAIAutoResetCredit7dDisabledExtraKey: true,
+	}
+	_, err := normalizeOpenAIAutoResetCreditExtra(PlatformOpenAI, AccountTypeOAuth, false, extra)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "at least one automatic reset credit condition")
+
+	extra[OpenAIAutoResetCreditEnabledExtraKey] = false
+	normalized, err := normalizeOpenAIAutoResetCreditExtra(PlatformOpenAI, AccountTypeOAuth, false, extra)
+	require.NoError(t, err)
+	require.Equal(t, true, normalized[OpenAIAutoResetCredit5hDisabledExtraKey])
+	require.Equal(t, true, normalized[OpenAIAutoResetCredit7dDisabledExtraKey])
 }
 
 func TestOpenAIQuotaAutoResetDisabledWindowsPreservePause(t *testing.T) {
@@ -124,7 +142,7 @@ func TestOpenAIQuotaAutoResetExpiryRechecksCurrentPolicyAndFreshDetails(t *testi
 	for _, mode := range []string{"disabled", "lead shortened", "expired", "no credit"} {
 		t.Run(mode, func(t *testing.T) {
 			svc, repo, quota := newResetExpiryTestFixture(t)
-			quota.queryHook = func() {
+			quota.onQueryUsage = func() {
 				switch mode {
 				case "disabled":
 					repo.setExtraForTest(OpenAIAutoResetCreditExpiryEnabledExtraKey, false)

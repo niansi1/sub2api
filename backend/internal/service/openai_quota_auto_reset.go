@@ -234,8 +234,8 @@ func (s *OpenAIQuotaAutoResetService) scanEnabledAccounts(ctx context.Context) {
 		}
 		for i := range accounts {
 			account := &accounts[i]
-			// 到期触发独立于用量阈值触发，任一条件开启都需要扫描。
-			if config := ResolveOpenAIAutoResetCreditConfig(account); account.Schedulable && (config.Enabled || config.ExpiryEnabled) {
+			config := ResolveOpenAIAutoResetCreditConfig(account)
+			if account.Schedulable && (config.Enabled || config.ExpiryEnabled) {
 				s.Notify(account.ID)
 			}
 		}
@@ -270,11 +270,11 @@ type openAIAutoResetAssessment struct {
 	triggerWindow string
 	resetReached  bool
 	pauseReached  bool
+	expiryReached bool
 	utilization5h float64
 	utilization7d float64
 	threshold5h   float64
 	threshold7d   float64
-	expiryReached bool
 }
 
 func (s *OpenAIQuotaAutoResetService) evaluateAccount(ctx context.Context, accountID int64) error {
@@ -304,7 +304,8 @@ func (s *OpenAIQuotaAutoResetService) evaluateAccount(ctx context.Context, accou
 	// 快照时才查询。
 	needsQuery := (config.Enabled && openAIAutoResetSnapshotStale(account.Extra, now)) ||
 		(assessment.resetReached && !openAIAutoResetNoCreditConfirmed(state, now)) || assessment.expiryReached
-	if config.ExpiryEnabled && account.Extra[openaiQuotaResetCreditsKey] == nil && !openAIAutoResetNoCreditConfirmed(state, now) {
+	// 到期触发依赖最新的卡列表；账号还没有任何卡快照时先补查一次，否则已到期结论无法修正。
+	if config.ExpiryEnabled && state == nil && account.Extra[openaiQuotaResetCreditsKey] == nil && !openAIAutoResetNoCreditConfirmed(state, now) {
 		needsQuery = true
 	}
 	if assessment.pauseReached && !assessment.resetReached {
@@ -315,18 +316,22 @@ func (s *OpenAIQuotaAutoResetService) evaluateAccount(ctx context.Context, accou
 	}
 	if !needsQuery {
 		if !assessment.pauseReached && state != nil && state.TriggerWindow != "" && !openAIAutoResetAttemptPending(state) {
-			state.TriggerWindow = ""
-			state.ErrorCode = ""
-			state.CheckedAt = now.UTC().Format(time.RFC3339)
-			// Keep completed attempts distinct from redemptions still in flight.
-			if state.Status != OpenAIAutoResetStatusSuccess {
+			switch state.Status {
+			case OpenAIAutoResetStatusAvailable, OpenAIAutoResetStatusNoCredit:
+				state.TriggerWindow = ""
+				state.ErrorCode = ""
 				if state.AvailableCount > 0 {
 					state.Status = OpenAIAutoResetStatusAvailable
 				} else {
 					state.Status = OpenAIAutoResetStatusNoCredit
 				}
+				return s.persistState(ctx, accountID, state)
+			case OpenAIAutoResetStatusSuccess:
+				// 成功记录保留状态：调度与暂停判定都依赖它确认「刚用过的卡仍有余量」。
+				state.TriggerWindow = ""
+				state.ErrorCode = ""
+				return s.persistState(ctx, accountID, state)
 			}
-			return s.persistState(ctx, accountID, state)
 		}
 		return nil
 	}
@@ -337,6 +342,7 @@ func (s *OpenAIQuotaAutoResetService) evaluateAccount(ctx context.Context, accou
 		AvailableCount: stateAvailableCount(state),
 		CheckedAt:      now.UTC().Format(time.RFC3339),
 	}
+	// 只继承真正未决的尝试指纹：已结算的成功/快照记录不能被带进新的查询周期。
 	if openAIAutoResetAttemptPending(state) {
 		copyOpenAIAutoResetAttempt(checking, state)
 	}
@@ -355,99 +361,130 @@ func (s *OpenAIQuotaAutoResetService) evaluateAccount(ctx context.Context, accou
 		return s.failState(ctx, accountID, checking, "RESET_CREDIT_DETAILS_UNAVAILABLE", nil)
 	}
 
-	// 查询期间管理员可能关闭开关；消费前重新读取账号，确保尚未发出的任务可取消。
+	// 查询期间管理员可能关闭开关或调整触发窗口；消费前重新读取账号，确保尚未发出的任务可取消。
 	account, err = s.accountRepo.GetByID(ctx, accountID)
 	if err != nil || account == nil {
 		return err
 	}
-	config = ResolveOpenAIAutoResetCreditConfig(account)
-	if (!config.Enabled && !config.ExpiryEnabled) || !account.IsActive() || !account.Schedulable {
+	if !isOpenAIAutoResetCreditAccount(account) {
 		return nil
 	}
-	now = time.Now()
-	assessment = s.assessUsage(usage, account, config, now)
+	config = ResolveOpenAIAutoResetCreditConfig(account)
+	latestState := openAIAutoResetStateFromExtra(account.Extra)
 	available := usage.RateLimitResetCredits.AvailableCount
-	if !assessment.resetReached && !assessment.expiryReached {
-		if openAIAutoResetAttemptPending(state) {
+	finalizeWithoutRedeem := func(triggerWindow string) error {
+		if latestState != nil && (latestState.Status == OpenAIAutoResetStatusResetting || latestState.Status == OpenAIAutoResetStatusSuccess) {
+			return nil
+		}
+		// 已派发但结果未知的尝试必须保留指纹，否则下一轮会改选另一张卡重复消费。
+		if openAIAutoResetAttemptPending(latestState) {
 			return nil
 		}
 		status := OpenAIAutoResetStatusNoCredit
 		if available > 0 {
 			status = OpenAIAutoResetStatusAvailable
 		}
-		return s.persistState(ctx, accountID, &OpenAIAutoResetCreditState{
+		next := &OpenAIAutoResetCreditState{
 			Status:         status,
-			TriggerWindow:  assessment.triggerWindow,
+			TriggerWindow:  triggerWindow,
 			AvailableCount: available,
 			CheckedAt:      now.UTC().Format(time.RFC3339),
-		})
+		}
+		copyOpenAIAutoResetAttempt(next, latestState)
+		return s.persistState(ctx, accountID, next)
+	}
+	if (!config.Enabled && !config.ExpiryEnabled) || !account.IsActive() || !account.Schedulable {
+		return finalizeWithoutRedeem("")
+	}
+	assessment = s.assessUsage(usage, account, config, now)
+	if !assessment.resetReached && !assessment.expiryReached {
+		return finalizeWithoutRedeem(assessment.triggerWindow)
+	}
+	// 到期触发优先于用量阈值：卡即将过期，先消费掉再谈阈值。
+	if assessment.expiryReached && !assessment.resetReached {
+		assessment.triggerWindow = "expiry"
 	}
 	if available <= 0 {
-		if openAIAutoResetAttemptPending(state) {
+		if latestState != nil && (latestState.Status == OpenAIAutoResetStatusResetting || latestState.Status == OpenAIAutoResetStatusSuccess) {
+			return nil
+		}
+		// 已派发但结果未知的尝试：保留 checking 运行态与指纹，等待下一轮确认。
+		if openAIAutoResetAttemptPending(latestState) {
 			checking.AvailableCount = 0
 			return s.persistState(ctx, accountID, checking)
 		}
-		return s.persistState(ctx, accountID, &OpenAIAutoResetCreditState{
+		noCredit := &OpenAIAutoResetCreditState{
 			Status:         OpenAIAutoResetStatusNoCredit,
 			TriggerWindow:  assessment.triggerWindow,
 			AvailableCount: 0,
 			CheckedAt:      now.UTC().Format(time.RFC3339),
 			LastResultAt:   now.UTC().Format(time.RFC3339),
 			ErrorCode:      "NO_RESET_CREDIT",
-		})
+		}
+		return s.persistState(ctx, accountID, noCredit)
 	}
 
 	cycleSeed := openAIAutoResetCycleSeed(usage)
 	cycleHash := shortOpenAIAutoResetHash(cycleSeed)
-	candidate, selectErr := selectOpenAIAutoResetCandidate(usage.autoResetCandidates, available, state, cycleHash, now)
+	attemptState := latestState
+	if attemptState == nil {
+		attemptState = state
+	}
+	candidate, selectErr := selectOpenAIAutoResetCandidate(usage.autoResetCandidates, available, attemptState, cycleHash, now)
 	if selectErr != nil {
-		failed := checking
-		failed.AvailableCount = available
-		failed.TriggerWindow = assessment.triggerWindow
-		if failed.AttemptCycleHash == "" {
-			failed.AttemptCycleHash = cycleHash
+		if latestState != nil && (latestState.Status == OpenAIAutoResetStatusResetting || latestState.Status == OpenAIAutoResetStatusSuccess) {
+			return nil
+		}
+		failed := &OpenAIAutoResetCreditState{
+			TriggerWindow:  assessment.triggerWindow,
+			AvailableCount: available,
+			CheckedAt:      now.UTC().Format(time.RFC3339),
+		}
+		if openAIAutoResetAttemptPending(attemptState) {
+			copyOpenAIAutoResetAttempt(failed, attemptState)
+		} else if state != nil && state.AttemptCreditHash != "" {
+			// 已结算的历史指纹只做记录：跨周期不会被当成在途尝试，同周期内仍锁卡。
+			copyOpenAIAutoResetAttempt(failed, state)
 		}
 		return s.failState(ctx, accountID, failed, infraerrors.Reason(selectErr), selectErr)
 	}
+	// 派发前做最后一次只读复核：查询到派发之间管理员可能关闭开关、缩短提前量，
+	// 卡也可能刚好过期。这些情况必须取消，而且不能留下任何卡的指纹。
+	dispatchAccount, dispatchErr := s.accountRepo.GetByID(ctx, accountID)
+	if dispatchErr != nil {
+		return dispatchErr
+	}
+	if dispatchAccount == nil || !isOpenAIAutoResetCreditAccount(dispatchAccount) {
+		return nil
+	}
+	dispatchConfig := ResolveOpenAIAutoResetCreditConfig(dispatchAccount)
+	if (!dispatchConfig.Enabled && !dispatchConfig.ExpiryEnabled) || !dispatchAccount.IsActive() || !dispatchAccount.Schedulable {
+		return nil
+	}
+	// 复核要用读到账号之后的当前时间：查询与复核之间卡可能正好过期。
+	dispatchNow := time.Now()
+	dispatchAssessment := s.assessUsage(usage, dispatchAccount, dispatchConfig, dispatchNow)
+	if !dispatchAssessment.resetReached && !dispatchAssessment.expiryReached {
+		return nil
+	}
+	if candidateExpiresAt, parseErr := time.Parse(time.RFC3339, candidate.ExpiresAt); parseErr != nil || !candidateExpiresAt.After(dispatchNow) {
+		return nil
+	}
 	creditHash := shortOpenAIAutoResetHash(candidate.ID)
-	// A reset can move both quota windows; one card must still have one redemption identity.
-	if state != nil && state.AttemptCreditHash == creditHash && state.AttemptCycleHash != "" {
-		cycleHash = state.AttemptCycleHash // Preserve an in-flight redemption from an older version.
+	// 一张卡只有一个兑换身份：同一张卡即使跨周期也只兑换一次；只有历史上已发起的
+	// 旧格式尝试才沿用其周期哈希，保证幂等键稳定。
+	if latestState != nil && latestState.AttemptCreditHash == creditHash && latestState.AttemptCycleHash != "" {
+		cycleHash = latestState.AttemptCycleHash
 	} else {
 		cycleHash = shortOpenAIAutoResetHash("credit:" + candidate.ID)
 	}
 	stableKey := fmt.Sprintf("oarc:%d:%s:%s", accountID, creditHash, cycleHash)
 	redeemRequestID := uuid.NewSHA1(uuid.NameSpaceURL, []byte(stableKey)).String()
-	account, err = s.accountRepo.GetByID(ctx, accountID)
-	if err != nil || account == nil {
-		return err
-	}
-	config = ResolveOpenAIAutoResetCreditConfig(account)
-	assessment = s.assessUsage(usage, account, config, time.Now())
-	if (!config.Enabled && !config.ExpiryEnabled) || !account.IsActive() || !account.Schedulable || (!assessment.resetReached && !assessment.expiryReached) {
-		return nil
-	}
-	if assessment.expiryReached && !assessment.resetReached {
-		assessment.triggerWindow = "expiry"
-	}
-	expiresAt, _ := time.Parse(time.RFC3339, candidate.ExpiresAt)
-	if !expiresAt.After(time.Now()) {
-		return nil
-	}
-	if !assessment.resetReached && time.Until(expiresAt) > time.Duration(config.ExpiryMinutes)*time.Minute {
-		return nil
-	}
-	attemptTTL := time.Until(expiresAt) + 24*time.Hour
-	if attemptTTL < openAIAutoResetAttemptTTL {
-		attemptTTL = openAIAutoResetAttemptTTL
-	}
-	// All cancellable preflight checks must precede a new pending attempt. An
-	// existing uncertain attempt was copied into checking above and stays pinned.
 	resetting := &OpenAIAutoResetCreditState{
 		Status:            OpenAIAutoResetStatusResetting,
 		TriggerWindow:     assessment.triggerWindow,
 		AvailableCount:    available,
-		CheckedAt:         time.Now().UTC().Format(time.RFC3339),
+		CheckedAt:         now.UTC().Format(time.RFC3339),
 		AttemptCycleHash:  cycleHash,
 		AttemptCreditHash: creditHash,
 	}
@@ -465,7 +502,7 @@ func (s *OpenAIQuotaAutoResetService) evaluateAccount(ctx context.Context, accou
 			"credit_hash": creditHash,
 			"cycle_hash":  cycleHash,
 		},
-		TTL:        attemptTTL,
+		TTL:        openAIAutoResetAttemptTTL,
 		RequireKey: true,
 	}, func(execCtx context.Context) (any, error) {
 		resetResult, resetErr := s.quota.ResetCreditTargeted(execCtx, accountID, candidate.ID, redeemRequestID)
@@ -600,8 +637,8 @@ func (s *OpenAIQuotaAutoResetService) buildAssessment(account *Account, config O
 			account,
 		)
 	}
-	pauseReached5h := !resolveAccountExtraBool(account.Extra, "auto_pause_5h_disabled") && pause5h > 0 && utilization5h >= pause5h
-	pauseReached7d := !resolveAccountExtraBool(account.Extra, "auto_pause_7d_disabled") && pause7d > 0 && utilization7d >= pause7d
+	pauseReached5h := !config.Disabled5h && !resolveAccountExtraBool(account.Extra, "auto_pause_5h_disabled") && pause5h > 0 && utilization5h >= pause5h
+	pauseReached7d := !config.Disabled7d && !resolveAccountExtraBool(account.Extra, "auto_pause_7d_disabled") && pause7d > 0 && utilization7d >= pause7d
 	assessment.pauseReached = pauseReached5h || pauseReached7d || assessment.resetReached
 	if assessment.triggerWindow == "" {
 		assessment.triggerWindow = joinOpenAIAutoResetWindows(pauseReached5h, pauseReached7d)
@@ -716,14 +753,17 @@ func selectOpenAIAutoResetCandidate(candidates []openAIAutoResetCreditCandidate,
 		}
 		return left.Before(right)
 	})
-	if openAIAutoResetAttemptPending(previous) {
+	// 未决尝试必须锁卡；同周期的历史指纹也锁卡，避免模糊结果后改选下一张卡。
+	pinned := openAIAutoResetAttemptPending(previous) ||
+		(previous != nil && previous.AttemptCreditHash != "" && previous.AttemptCycleHash == cycleHash)
+	if pinned {
 		for _, candidate := range sorted {
 			if shortOpenAIAutoResetHash(candidate.ID) == previous.AttemptCreditHash {
 				if strings.TrimSpace(candidate.ID) == "" {
 					break
 				}
-				expiresAt, _ := time.Parse(time.RFC3339, candidate.ExpiresAt)
-				if expiresAt.After(now) {
+				expiresAt, err := time.Parse(time.RFC3339, candidate.ExpiresAt)
+				if err == nil && expiresAt.After(now) {
 					return candidate, nil
 				}
 				break
@@ -732,8 +772,8 @@ func selectOpenAIAutoResetCandidate(candidates []openAIAutoResetCreditCandidate,
 		return openAIAutoResetCreditCandidate{}, infraerrors.Conflict("OPENAI_AUTO_RESET_ORIGINAL_CREDIT_UNAVAILABLE", "the original reset credit cannot be confirmed; refusing to switch credits")
 	}
 	for _, candidate := range sorted {
-		expiresAt, _ := time.Parse(time.RFC3339, candidate.ExpiresAt)
-		if !expiresAt.After(now) {
+		expiresAt, err := time.Parse(time.RFC3339, candidate.ExpiresAt)
+		if err != nil || !expiresAt.After(now) {
 			continue
 		}
 		if strings.TrimSpace(candidate.ID) == "" {
@@ -834,8 +874,8 @@ func openAIAutoResetStateStale(state *OpenAIAutoResetCreditState, now time.Time)
 	return err != nil || now.Sub(checkedAt) >= openAIAutoResetSnapshotTTL
 }
 
-// openAIAutoResetCreditReadyForScheduling keeps completed redemption history
-// while allowing fresh remaining credits to bridge the ordinary pause threshold.
+// openAIAutoResetCreditReadyForScheduling 让调度热路径只信任「已确认有卡且未过期」的快照，
+// 避免用卡完成后仍把账号当成有卡可用。
 func openAIAutoResetCreditReadyForScheduling(state *OpenAIAutoResetCreditState, now time.Time) bool {
 	return state != nil && state.AvailableCount > 0 && !openAIAutoResetStateStale(state, now) &&
 		(state.Status == OpenAIAutoResetStatusAvailable || state.Status == OpenAIAutoResetStatusSuccess)
@@ -848,6 +888,8 @@ func stateAvailableCount(state *OpenAIAutoResetCreditState) int {
 	return state.AvailableCount
 }
 
+// openAIAutoResetAttemptPending 表示已有一次未收敛的用卡尝试（卡指纹已绑定），
+// 此时不得改选其它卡，必须等待同一张卡的结果。
 func openAIAutoResetAttemptPending(state *OpenAIAutoResetCreditState) bool {
 	if state == nil || state.AttemptCreditHash == "" {
 		return false
