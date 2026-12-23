@@ -226,40 +226,40 @@
           data-testid="home-notice-strip"
           role="region"
           :aria-label="st('home.notice.badge')"
-          class="sp-home-notice mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2.5 px-3.5 py-2 text-xs sm:flex-nowrap sm:px-4"
+          class="sp-home-notice mx-auto flex max-w-4xl flex-col gap-2 px-3.5 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4 sm:py-2"
         >
-          <div class="flex min-w-0 flex-1 items-center gap-2.5">
+          <div class="flex items-center justify-between gap-2 sm:contents">
             <SpatialStatusPill
               tone="ok"
               size="xs"
               :pulse="true"
               :label="st('home.notice.badge')"
-              class="shrink-0"
+              class="shrink-0 sm:order-1"
             />
-            <p class="min-w-0 text-xs leading-relaxed text-slate-700 dark:text-dark-100">
-              {{ st('home.notice.message') }}
-            </p>
+            <div class="flex shrink-0 items-center gap-1.5 sm:order-3">
+              <a
+                href="#guidelines"
+                @click.prevent="scrollToGuidelines"
+                class="sp-focus-ring inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold text-primary-700 transition-colors hover:bg-primary-500/12 dark:text-primary-200 dark:hover:bg-primary-400/15"
+              >
+                <span>{{ st('home.notice.action') }}</span>
+                <Icon name="arrowRight" size="xs" />
+              </a>
+              <button
+                type="button"
+                data-testid="home-notice-dismiss"
+                :title="st('home.notice.dismiss')"
+                :aria-label="st('home.notice.dismiss')"
+                @click="dismissNotice"
+                class="sp-focus-ring inline-flex h-6 w-6 items-center justify-center rounded-full text-slate-500 transition-all hover:bg-black/5 hover:text-slate-800 active:scale-95 dark:text-dark-300 dark:hover:bg-white/10 dark:hover:text-white"
+              >
+                <Icon name="x" size="xs" />
+              </button>
+            </div>
           </div>
-          <div class="flex shrink-0 items-center gap-1.5">
-            <a
-              href="#guidelines"
-              @click.prevent="scrollToGuidelines"
-              class="sp-focus-ring inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold text-primary-700 transition-colors hover:bg-primary-500/12 dark:text-primary-200 dark:hover:bg-primary-400/15"
-            >
-              <span>{{ st('home.notice.action') }}</span>
-              <Icon name="arrowRight" size="xs" />
-            </a>
-            <button
-              type="button"
-              data-testid="home-notice-dismiss"
-              :title="st('home.notice.dismiss')"
-              :aria-label="st('home.notice.dismiss')"
-              @click="dismissNotice"
-              class="sp-focus-ring inline-flex h-6 w-6 items-center justify-center rounded-full text-slate-500 transition-all hover:bg-black/5 hover:text-slate-800 active:scale-95 dark:text-dark-300 dark:hover:bg-white/10 dark:hover:text-white"
-            >
-              <Icon name="x" size="xs" />
-            </button>
-          </div>
+          <p class="min-w-0 text-xs leading-relaxed text-slate-700 dark:text-dark-100 sm:order-2 sm:flex-1">
+            {{ st('home.notice.message') }}
+          </p>
         </div>
 
         <!-- SECTION 1: HUBU304Lidar Internal Hero -->

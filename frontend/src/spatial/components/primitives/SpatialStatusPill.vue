@@ -48,11 +48,14 @@ const { liteMode } = usePerformanceMode()
 </script>
 
 <style>
+:where(.sp-status-pill) {
+  display: inline-flex;
+}
+
 .sp-status-pill {
   --sp-tone-rgb: var(--tone-neutral-rgb);
   --sp-tone-fg: var(--tone-neutral-fg);
 
-  display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   border-radius: var(--radius-pill);

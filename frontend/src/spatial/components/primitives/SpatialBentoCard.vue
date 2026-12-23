@@ -206,6 +206,11 @@ onBeforeUnmount(() => {
 </script>
 
 <style>
+:where(.sp-bento-card) {
+  display: flex;
+  flex-direction: column;
+}
+
 .sp-bento-card {
   --sp-mx: 50%;
   --sp-my: 20%;
@@ -214,8 +219,6 @@ onBeforeUnmount(() => {
   --sp-spotlight-color: rgb(var(--lg-accent-rgb) / 0.22);
 
   position: relative;
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
   isolation: isolate;
   border-radius: var(--radius-card);

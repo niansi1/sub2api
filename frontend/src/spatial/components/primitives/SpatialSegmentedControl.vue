@@ -237,9 +237,12 @@ onBeforeUnmount(() => {
 </script>
 
 <style>
+:where(.sp-segmented) {
+  display: inline-flex;
+}
+
 .sp-segmented {
   position: relative;
-  display: inline-flex;
   align-items: center;
   gap: 2px;
   padding: 3px;

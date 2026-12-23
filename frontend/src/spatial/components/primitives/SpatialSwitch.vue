@@ -67,13 +67,16 @@ function handleToggle(): void {
 </script>
 
 <style>
+:where(.sp-switch) {
+  display: inline-flex;
+}
+
 .sp-switch {
   --sp-track-w: 38px;
   --sp-track-h: 22px;
   --sp-thumb-size: 16px;
   --sp-thumb-shift: 16px;
 
-  display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   padding: 0;
