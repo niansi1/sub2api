@@ -18,6 +18,7 @@ export const SPATIAL_OVERRIDE_MAP = Object.freeze({
   'components/layout/AppLayout.vue': 'spatial/overrides/components/layout/AppLayout.vue',
   'components/layout/AppHeader.vue': 'spatial/overrides/components/layout/AppHeader.vue',
   'components/layout/AuthLayout.vue': 'spatial/overrides/components/layout/AuthLayout.vue',
+  'components/common/Toast.vue': 'spatial/overrides/components/common/Toast.vue',
   'components/user/dashboard/UserDashboardStats.vue':
     'spatial/overrides/components/user/dashboard/UserDashboardStats.vue',
   'components/user/dashboard/UserDashboardCharts.vue':

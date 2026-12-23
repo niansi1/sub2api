@@ -9,13 +9,13 @@
     <LiquidGlassSurface
       variant="pill"
       tone="elevated"
-      :interactive="true"
+      :interactive="!liteMode"
       class="pointer-events-auto max-w-full px-1.5 py-1.5"
     >
       <div ref="trackRef" class="relative flex items-center gap-0.5 sm:gap-1">
         <!-- Fluid Sliding Active Glass Droplet -->
         <span
-          v-show="indicatorVisible"
+          v-show="indicatorVisible && !liteMode"
           class="lg-sliding-indicator"
           :style="indicatorStyle"
           aria-hidden="true"
@@ -26,19 +26,26 @@
           :key="item.path"
           :ref="(el) => setItemRef(el, idx)"
           :to="item.path"
-          class="group relative z-10 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5"
-          :class="
+          class="sp-focus-ring group relative z-10 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-200"
+          :class="[
+            !liteMode && 'hover:-translate-y-0.5',
             isPathActive(item.path)
-              ? 'text-slate-950 dark:text-white'
+              ? liteMode
+                ? 'bg-primary-500/15 text-primary-700 ring-1 ring-primary-500/30 dark:bg-primary-400/20 dark:text-white dark:ring-primary-400/35'
+                : 'text-slate-950 dark:text-white'
               : 'text-slate-600 hover:text-slate-950 dark:text-dark-200 dark:hover:text-white'
-          "
+          ]"
+          :aria-current="isPathActive(item.path) ? 'page' : undefined"
           :title="item.label"
         >
           <Icon
             :name="(item.iconName as any)"
             size="sm"
-            class="shrink-0 transition-transform duration-200 group-hover:scale-110"
-            :class="isPathActive(item.path) ? 'text-primary-600 dark:text-primary-300' : 'opacity-80'"
+            class="shrink-0 transition-transform duration-200"
+            :class="[
+              !liteMode && 'group-hover:scale-110',
+              isPathActive(item.path) ? 'text-primary-600 dark:text-primary-300' : 'opacity-80'
+            ]"
           />
           <span class="hidden max-w-[92px] truncate md:inline">{{ item.label }}</span>
         </router-link>
@@ -50,12 +57,13 @@
         <button
           type="button"
           @click="openCommandPalette"
-          class="relative z-10 inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 font-mono text-[11px] font-semibold text-slate-600 transition-all hover:-translate-y-0.5 hover:bg-black/5 hover:text-slate-950 dark:text-dark-200 dark:hover:bg-white/10 dark:hover:text-white"
+          class="sp-focus-ring relative z-10 inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 font-mono text-[11px] font-semibold text-slate-600 transition-all hover:bg-black/5 hover:text-slate-950 dark:text-dark-200 dark:hover:bg-white/10 dark:hover:text-white"
+          :class="!liteMode && 'hover:-translate-y-0.5'"
           :title="st('cmd.openHint')"
           :aria-label="st('cmd.openHint')"
         >
           <Icon name="search" size="xs" />
-          <span class="hidden sm:inline">⌘K</span>
+          <kbd class="sp-kbd hidden sm:inline-flex">{{ commandShortcutLabel }}</kbd>
         </button>
       </div>
     </LiquidGlassSurface>
@@ -67,11 +75,13 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type Compon
 import { useRoute } from 'vue-router'
 import Icon from '@/components/icons/Icon.vue'
 import LiquidGlassSurface from './LiquidGlassSurface.vue'
+import { usePerformanceMode } from '../composables/usePerformanceMode'
 import { useCommandPalette, useSpatialNavigation, type SpatialNavLink } from '../composables/useSpatialNavigation'
-import { useSpatialI18n } from '../locales'
+import { useShellLocales } from '../locales/slices/shell'
 
 const route = useRoute()
-const { st } = useSpatialI18n()
+const { st, commandShortcutLabel } = useShellLocales()
+const { liteMode } = usePerformanceMode()
 const { navDomains, isPathActive } = useSpatialNavigation()
 const { openCommandPalette } = useCommandPalette()
 
@@ -111,7 +121,10 @@ const indicatorStyle = computed(() => ({
 }))
 
 function updateIndicator() {
-  if (unmounted) return
+  if (unmounted || liteMode.value) {
+    indicatorVisible.value = false
+    return
+  }
   const activeIdx = dockItems.value.findIndex((item) => isPathActive(item.path))
   const el = activeIdx >= 0 ? itemEls.value[activeIdx] : null
   if (!el || !trackRef.value) {
@@ -124,7 +137,7 @@ function updateIndicator() {
 }
 
 watch(
-  () => [route.path, dockItems.value.length],
+  () => [route.path, dockItems.value.length, liteMode.value],
   () => {
     void nextTick(updateIndicator)
   },

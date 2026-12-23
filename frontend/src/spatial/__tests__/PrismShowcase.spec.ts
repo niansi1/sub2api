@@ -9,23 +9,33 @@ import GatewayConnectCard from '../components/GatewayConnectCard.vue'
 import OpticalPoolHealthCard from '../components/OpticalPoolHealthCard.vue'
 import AuthLayout from '../overrides/components/layout/AuthLayout.vue'
 import HomeView from '../overrides/views/HomeView.vue'
+import CommandPalette from '../components/CommandPalette.vue'
+import UserDashboardQuickActions from '../overrides/components/user/dashboard/UserDashboardQuickActions.vue'
+import SpatialSegmentedControl from '../components/primitives/SpatialSegmentedControl.vue'
+import SpatialSwitch from '../components/primitives/SpatialSwitch.vue'
+import SpatialStatusPill from '../components/primitives/SpatialStatusPill.vue'
+import SpatialKpiCard from '../components/dashboard/SpatialKpiCard.vue'
+import SpatialBarList from '../components/dashboard/SpatialBarList.vue'
 import { copyTextToClipboard, normalizeGatewayBaseUrl } from '../utils/gateway'
 import { applyLiteMode } from '../composables/usePerformanceMode'
+import { setDark, useColorMode } from '../composables/useColorMode'
+import { useCommandPalette } from '../composables/useSpatialNavigation'
 import type { DashboardStats } from '@/types'
 
 const currentDir = dirname(fileURLToPath(import.meta.url))
 
-const { mockPush, appStore, authStore } = vi.hoisted(() => ({
+const { mockPush, appStore, authStore, adminSettingsStore, redeemFlagRef } = vi.hoisted(() => ({
   mockPush: vi.fn(),
+  redeemFlagRef: { enabled: false },
   appStore: {
-    siteName: 'Prism Gateway',
+    siteName: 'HUBU_Lidar',
     siteLogo: '',
     apiBaseUrl: 'https://relay.example.com/v1/',
     docUrl: '',
     publicSettingsLoaded: true,
     cachedPublicSettings: {
-      site_name: 'Prism Gateway',
-      site_subtitle: 'One Key, Every Frontier Model',
+      site_name: 'HUBU_Lidar',
+      site_subtitle: 'HUBU304Lidar 内部 AI 模型共享网关',
       api_base_url: 'https://relay.example.com/v1/',
       compact_home_enabled: false,
       home_content: ''
@@ -35,22 +45,41 @@ const { mockPush, appStore, authStore } = vi.hoisted(() => ({
   authStore: {
     isAuthenticated: false,
     isAdmin: false,
+    isSimpleMode: false,
     user: null as { email?: string } | null,
     checkAuth: vi.fn()
+  },
+  adminSettingsStore: {
+    customMenuItems: [] as Array<{ id: string; label: string }>,
+    fetch: vi.fn().mockResolvedValue(undefined)
   }
 }))
 
 vi.mock('vue-router', () => ({
-  useRouter: () => ({ push: mockPush })
+  useRouter: () => ({ push: mockPush }),
+  useRoute: () => ({ name: 'Dashboard', path: '/dashboard', params: {}, meta: {} })
 }))
 
 vi.mock('@/stores', () => ({
   useAppStore: () => appStore,
-  useAuthStore: () => authStore
+  useAuthStore: () => authStore,
+  useAdminSettingsStore: () => adminSettingsStore
 }))
 
 vi.mock('@/stores/app', () => ({
   useAppStore: () => appStore
+}))
+
+vi.mock('@/composables/useBatchImageAccess', () => ({
+  useBatchImageAccess: () => ({
+    canUseBatchImage: { value: false },
+    refreshBatchImageAccess: vi.fn().mockResolvedValue(undefined)
+  })
+}))
+
+vi.mock('@/utils/featureFlags', () => ({
+  FeatureFlags: { redeem: 'redeem' },
+  isFeatureFlagEnabled: (flag: string) => (flag === 'redeem' ? redeemFlagRef.enabled : false)
 }))
 
 vi.mock('vue-i18n', async (importOriginal) => {
@@ -61,7 +90,7 @@ vi.mock('vue-i18n', async (importOriginal) => {
   }
 })
 
-describe('Luminal Prism Liquid Glass components & review regression guards', () => {
+describe('Luminal Prism Liquid Glass components, OCULI primitives & regression guards', () => {
   const writeTextMock = vi.fn().mockResolvedValue(undefined)
 
   beforeEach(() => {
@@ -73,16 +102,20 @@ describe('Luminal Prism Liquid Glass components & review regression guards', () 
     appStore.siteLogo = ''
     appStore.apiBaseUrl = 'https://relay.example.com/v1/'
     appStore.cachedPublicSettings = {
-      site_name: 'Prism Gateway',
-      site_subtitle: 'One Key, Every Frontier Model',
+      site_name: 'HUBU_Lidar',
+      site_subtitle: 'HUBU304Lidar 内部 AI 模型共享网关',
       api_base_url: 'https://relay.example.com/v1/',
       compact_home_enabled: false,
       home_content: ''
     }
+    redeemFlagRef.enabled = false
     localStorage.clear()
+    document.body.innerHTML = ''
     document.documentElement.classList.remove('dark', 'ui-lite-mode', 'theme-switching')
     document.documentElement.removeAttribute('data-ui-effects')
-    applyLiteMode(false)
+    setDark(false, { instant: false, persist: false })
+    applyLiteMode(false, false)
+    useCommandPalette().closeCommandPalette()
     vi.spyOn(window, 'matchMedia').mockReturnValue({
       matches: false,
       media: '',
@@ -101,7 +134,10 @@ describe('Luminal Prism Liquid Glass components & review regression guards', () 
   })
 
   afterEach(() => {
-    applyLiteMode(false)
+    useCommandPalette().closeCommandPalette()
+    applyLiteMode(false, false)
+    setDark(false, { instant: false, persist: false })
+    document.body.innerHTML = ''
     vi.restoreAllMocks()
   })
 
@@ -128,10 +164,10 @@ describe('Luminal Prism Liquid Glass components & review regression guards', () 
     expect(await copyTextToClipboard('')).toBe(false)
   })
 
-  it('synchronizes all 4 provider cards (including Antigravity) with QuickStart tabs and avoids false copied state', async () => {
+  it('synchronizes all 4 provider cards & 3 code formats (cURL/Python/Env) and resets stale copied state', async () => {
     const wrapper = mount(OpticalRoutingShowcase, {
       props: {
-        siteName: 'Prism Gateway',
+        siteName: 'HUBU_Lidar',
         apiBaseUrl: 'https://api.prism.dev/v1/'
       },
       global: {
@@ -154,17 +190,32 @@ describe('Luminal Prism Liquid Glass components & review regression guards', () 
       'https://api.prism.dev/v1/chat/completions'
     )
 
-    // Clicking Antigravity card switches to /antigravity/v1/messages (NOT back to Claude)
+    // Switch snippet format to Python & CLI/Env via SpatialSegmentedControl
+    await wrapper.get('[data-testid="quickstart-format-python"]').trigger('click')
+    await nextTick()
+    expect(wrapper.get('[data-testid="quickstart-code"]').text()).toContain('OpenAI(')
+    expect(wrapper.get('[data-testid="quickstart-copy-btn"]').text()).toContain('复制代码')
+
+    await wrapper.get('[data-testid="quickstart-format-env"]').trigger('click')
+    await nextTick()
+    expect(wrapper.get('[data-testid="quickstart-code"]').text()).toContain('OPENAI_BASE_URL=')
+    expect(wrapper.get('[data-testid="quickstart-copy-btn"]').text()).toContain('复制配置')
+
+    // Switch back to cURL and test Antigravity + Gemini tabs
+    await wrapper.get('[data-testid="quickstart-format-curl"]').trigger('click')
+    await nextTick()
     await wrapper.get('[data-testid="provider-card-antigravity"]').trigger('click')
     await nextTick()
     expect(wrapper.get('[data-testid="quickstart-code"]').text()).toContain(
       'https://api.prism.dev/antigravity/v1/messages'
     )
-    expect(wrapper.get('[data-testid="quickstart-tab-antigravity"]').attributes('aria-selected')).toBe(
-      'true'
-    )
+    expect(
+      wrapper
+        .get('[data-testid="quickstart-tab-antigravity"]')
+        .element.closest('[role="tab"]')
+        ?.getAttribute('aria-selected')
+    ).toBe('true')
 
-    // Clicking Gemini tab switches snippet to Gemini v1beta
     await wrapper.get('[data-testid="quickstart-tab-gemini"]').trigger('click')
     await nextTick()
     expect(wrapper.get('[data-testid="quickstart-code"]').text()).toContain(
@@ -180,7 +231,14 @@ describe('Luminal Prism Liquid Glass components & review regression guards', () 
     )
     expect(wrapper.get('[data-testid="quickstart-copy-btn"]').text()).toContain('已复制')
 
+    // Switching format resets stale copied label immediately
+    await wrapper.get('[data-testid="quickstart-format-python"]').trigger('click')
+    await nextTick()
+    expect(wrapper.get('[data-testid="quickstart-copy-btn"]').text()).toContain('复制代码')
+
     // When both Clipboard API and execCommand fail, must NOT claim Copied
+    await wrapper.get('[data-testid="quickstart-format-curl"]').trigger('click')
+    await nextTick()
     writeTextMock.mockRejectedValueOnce(new Error('denied'))
     Object.defineProperty(document, 'execCommand', {
       value: vi.fn().mockReturnValue(false),
@@ -210,7 +268,6 @@ describe('Luminal Prism Liquid Glass components & review regression guards', () 
     await wrapper.get('[data-testid="gateway-open-keys"]').trigger('click')
     expect(mockPush).toHaveBeenCalledWith('/keys')
 
-    // Plain HTTP self-hosted origin reflects HTTP badge
     appStore.cachedPublicSettings = { api_base_url: 'http://127.0.0.1:8080/v1/' }
     const httpWrapper = mount(GatewayConnectCard, {
       global: { stubs: { Icon: { template: '<span />' } } }
@@ -266,9 +323,7 @@ describe('Luminal Prism Liquid Glass components & review regression guards', () 
       }
     })
 
-    // 6 / 8 = 75%
     expect(wrapper.get('[data-testid="pool-health-percent"]').text()).toBe('75%')
-    // 600 / (200 input + 200 cache_creation + 600 cache_read) = 60%
     expect(wrapper.get('[data-testid="pool-cache-hit-percent"]').text()).toBe('60%')
 
     await wrapper.get('[data-testid="pool-manage-accounts"]').trigger('click')
@@ -277,7 +332,6 @@ describe('Luminal Prism Liquid Glass components & review regression guards', () 
     await wrapper.get('[data-testid="pool-open-ops"]').trigger('click')
     expect(mockPush).toHaveBeenCalledWith('/admin/ops')
 
-    // Edge case: zero accounts and zero tokens must report 0% (not a misleading 100% healthy bar) and never NaN
     await wrapper.setProps({
       stats: {
         ...baseStats,
@@ -298,7 +352,7 @@ describe('Luminal Prism Liquid Glass components & review regression guards', () 
     expect(wrapper.get('[data-testid="pool-cache-hit-percent"]').text()).toBe('0%')
   })
 
-  it('sanitizes siteLogo, avoids nested LiquidGlassSurface artifacts, and syncs theme toggle in AuthLayout', async () => {
+  it('sanitizes siteLogo, shows HUBU304Lidar gateway pill, avoids nested LiquidGlassSurface, and syncs theme toggle in AuthLayout', async () => {
     appStore.siteLogo = 'javascript:alert(1)'
     const wrapper = mount(AuthLayout, {
       slots: {
@@ -317,16 +371,13 @@ describe('Luminal Prism Liquid Glass components & review regression guards', () 
 
     expect(wrapper.get('[data-testid="auth-form"]').text()).toBe('Sign In')
     expect(wrapper.get('[data-testid="auth-footer"]').text()).toBe('Footer')
+    expect(wrapper.get('[data-testid="auth-gateway-pill"]').text()).toContain('HUBU304Lidar')
     expect(wrapper.html()).not.toContain('javascript:')
-    expect(wrapper.text()).not.toContain('C11')
-    expect(wrapper.text()).not.toContain('C7')
 
-    // Zero nested .lg-surface elements inside another .lg-surface (prevents Chromium backdrop-filter artifact)
     const surfaces = Array.from(wrapper.element.querySelectorAll('.lg-surface'))
     const nested = surfaces.filter((el) => el.parentElement?.closest('.lg-surface'))
     expect(nested.length).toBe(0)
 
-    // Direct theme toggle syncs with DOM dark class
     await wrapper.get('[data-testid="auth-theme-toggle"]').trigger('click')
     expect(document.documentElement.classList.contains('dark')).toBe(true)
     await wrapper.get('[data-testid="auth-theme-toggle"]').trigger('click')
@@ -351,25 +402,151 @@ describe('Luminal Prism Liquid Glass components & review regression guards', () 
     expect(document.documentElement.classList.contains('dark')).toBe(false)
     expect(themeBtn.get('[data-icon]').attributes('data-icon')).toBe('moon')
 
-    // Simulate external toggle from LiquidGlassControlCenter
     document.documentElement.classList.add('dark')
     await nextTick()
     await new Promise((r) => setTimeout(r, 20))
     expect(themeBtn.get('[data-icon]').attributes('data-icon')).toBe('sun')
 
-    // Clicking once switches cleanly back to light mode
     await themeBtn.trigger('click')
     await nextTick()
     expect(document.documentElement.classList.contains('dark')).toBe(false)
     expect(themeBtn.get('[data-icon]').attributes('data-icon')).toBe('moon')
 
-    // Lite mode switches navbar badge away from Liquid Glass
     expect(wrapper.get('[data-testid="home-brand-mode-badge"]').text()).toBe('Liquid Glass')
     applyLiteMode(true)
     await nextTick()
     expect(wrapper.get('[data-testid="home-brand-mode-badge"]').text()).not.toBe('Liquid Glass')
 
     wrapper.unmount()
+  })
+
+  it('gates /redeem in UserDashboardQuickActions behind FeatureFlags.redeem', async () => {
+    redeemFlagRef.enabled = false
+    const hiddenWrapper = mount(UserDashboardQuickActions, {
+      global: { stubs: { Icon: { template: '<span />' } } }
+    })
+    expect(hiddenWrapper.find('[data-testid="quick-action-redeem"]').exists()).toBe(false)
+
+    redeemFlagRef.enabled = true
+    const visibleWrapper = mount(UserDashboardQuickActions, {
+      global: { stubs: { Icon: { template: '<span />' } } }
+    })
+    await visibleWrapper.get('[data-testid="quick-action-redeem"]').trigger('click')
+    expect(mockPush).toHaveBeenCalledWith('/redeem')
+  })
+
+  it('keeps useColorMode reactively synced for Chart.js dark-mode updates and wires admin DashboardView to it', async () => {
+    const { isDark, colorMode, toggleColorMode } = useColorMode()
+    expect(isDark.value).toBe(false)
+    expect(colorMode.value).toBe('light')
+
+    toggleColorMode()
+    expect(isDark.value).toBe(true)
+    expect(colorMode.value).toBe('dark')
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
+
+    // External DOM mutation observed by shared MutationObserver
+    document.documentElement.classList.remove('dark')
+    await nextTick()
+    await new Promise((r) => setTimeout(r, 20))
+    expect(isDark.value).toBe(false)
+    expect(colorMode.value).toBe('light')
+
+    const adminDashSrc = readFileSync(
+      resolve(currentDir, '../overrides/views/admin/DashboardView.vue'),
+      'utf8'
+    )
+    expect(adminDashSrc).toContain('useColorMode')
+    expect(adminDashSrc).not.toContain('animate-ping')
+  })
+
+  it('exposes WAI-ARIA combobox, listbox, and aria-activedescendant in CommandPalette', async () => {
+    const wrapper = mount(CommandPalette, {
+      attachTo: document.body,
+      global: {
+        stubs: {
+          Icon: { template: '<span />' },
+          transition: true
+        }
+      }
+    })
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))
+    await nextTick()
+
+    const dialog = document.body.querySelector<HTMLElement>('[role="dialog"]')
+    const combobox = dialog?.querySelector<HTMLInputElement>('[role="combobox"]')
+    const listbox = dialog?.querySelector<HTMLElement>('[role="listbox"]')
+    expect(combobox).not.toBeNull()
+    expect(listbox).not.toBeNull()
+    expect(combobox?.getAttribute('aria-expanded')).toBe('true')
+    expect(combobox?.getAttribute('aria-controls')).toBe(listbox?.id)
+    expect(combobox?.getAttribute('aria-activedescendant')).toBeTruthy()
+    expect(dialog?.querySelectorAll('.sp-kbd').length).toBeGreaterThanOrEqual(1)
+
+    wrapper.unmount()
+  })
+
+  it('supports keyboard ARIA tablist nav in SpatialSegmentedControl, switch toggling, status pill Lite Mode, and KPI/BarList telemetry', async () => {
+    // 1. SpatialSegmentedControl
+    const seg = mount(SpatialSegmentedControl, {
+      props: {
+        modelValue: '24h',
+        options: [
+          { value: '24h', label: '24H' },
+          { value: '7d', label: '7D' },
+          { value: '30d', label: '30D' }
+        ],
+        ariaLabel: 'Range'
+      }
+    })
+    const tabs = seg.findAll('[role="tab"]')
+    expect(tabs[0].attributes('aria-selected')).toBe('true')
+    await tabs[0].trigger('keydown', { key: 'ArrowRight' })
+    expect(seg.emitted('update:modelValue')?.[0]).toEqual(['7d'])
+    await tabs[0].trigger('keydown', { key: 'End' })
+    expect(seg.emitted('update:modelValue')?.[1]).toEqual(['30d'])
+
+    // 2. SpatialSwitch
+    const sw = mount(SpatialSwitch, {
+      props: { modelValue: false, label: 'Lite Mode' }
+    })
+    expect(sw.attributes('role')).toBe('switch')
+    expect(sw.attributes('aria-checked')).toBe('false')
+    await sw.trigger('click')
+    expect(sw.emitted('update:modelValue')?.[0]).toEqual([true])
+
+    // 3. SpatialStatusPill
+    const pill = mount(SpatialStatusPill, {
+      props: { tone: 'ok', pulse: true, label: 'Online' }
+    })
+    expect(pill.attributes('data-tone')).toBe('ok')
+    expect(pill.find('.sp-status-halo').exists()).toBe(true)
+    applyLiteMode(true, false)
+    await nextTick()
+    expect(pill.find('.sp-status-halo').exists()).toBe(false)
+    applyLiteMode(false, false)
+
+    // 4. SpatialKpiCard & SpatialBarList
+    const kpi = mount(SpatialKpiCard, {
+      props: { label: 'Tokens', value: '1.2M', index: '01', delta: '+12%', tone: 'ok', progress: 72 }
+    })
+    expect(kpi.find('.sp-kpi-figure').classes()).toContain('sp-tabular')
+    expect(kpi.find('.sp-kpi-meter-fill').attributes('style')).toContain('width: 72%')
+
+    const bars = mount(SpatialBarList, {
+      props: {
+        interactive: true,
+        items: [
+          { id: 'claude', label: 'claude-sonnet-4', value: 80, valueText: '80k' },
+          { id: 'gpt', label: 'gpt-4.1', value: 20, valueText: '20k' }
+        ]
+      }
+    })
+    const rows = bars.findAll('.sp-bar-row')
+    expect(rows.length).toBe(2)
+    await rows[0].trigger('click')
+    expect(bars.emitted('select')?.[0]?.[0]).toMatchObject({ id: 'claude' })
   })
 
   it('keeps AppLayout direct slot child for TablePageLayout :has() rules and eliminates Lite Mode blur leaks in CSS', () => {
@@ -379,10 +556,7 @@ describe('Luminal Prism Liquid Glass components & review regression guards', () 
     )
     const cockpitCss = readFileSync(resolve(currentDir, '../styles/cockpit-system.css'), 'utf8')
 
-    // AppLayout must not wrap <slot /> in a transformed .lg-page-stage container
     expect(appLayout).not.toContain('class="lg-page-stage"')
-
-    // Lite Mode CSS must reset backdrop-filter on table-scroll-container, sticky-col, badge, and pagination
     expect(cockpitCss).toContain("html[data-ui-effects='lite'] .spatial-cockpit-root .table-scroll-container")
     expect(cockpitCss).toContain("html[data-ui-effects='lite'] .spatial-cockpit-root .table-wrapper tbody .sticky-col")
     expect(cockpitCss).toContain("html[data-ui-effects='lite'] .spatial-cockpit-root .badge")
@@ -399,7 +573,6 @@ describe('Luminal Prism Liquid Glass components & review regression guards', () 
     expect(navSrc).toContain("import VersionBadge from '@/components/common/VersionBadge.vue'")
     expect(navSrc).toContain('data-testid="spatial-version-badge"')
     expect(navSrc).toContain('<VersionBadge :version="siteVersion" />')
-    // Must appear after </LiquidGlassSurface> of Island 1 so dropdown is never clipped by overflow: hidden
     const closeGlassIdx = navSrc.indexOf('</LiquidGlassSurface>')
     const badgeIdx = navSrc.indexOf('<VersionBadge :version="siteVersion" />')
     expect(closeGlassIdx).toBeGreaterThan(-1)

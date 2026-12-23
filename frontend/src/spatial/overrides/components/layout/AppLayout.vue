@@ -1,22 +1,7 @@
 <template>
   <div class="lg-canvas-backdrop spatial-cockpit-root min-h-screen transition-colors duration-300">
     <!-- L0 Architectural Canvas: Precision Optical Dot-Matrix + Subtle Caustic Aura Wells -->
-    <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-      <div class="spatial-dot-grid absolute inset-0"></div>
-      <template v-if="!liteMode && lidarBgEnabled">
-        <div
-          class="lg-aurora-orb lg-orb-1 absolute -left-28 -top-28 h-[36rem] w-[36rem] rounded-full blur-[120px] transition-colors duration-500"
-        ></div>
-        <div
-          class="lg-aurora-orb lg-orb-2 absolute -bottom-28 -right-12 h-[38rem] w-[38rem] rounded-full blur-[130px] transition-colors duration-500"
-          style="animation-delay: -6s"
-        ></div>
-        <div
-          class="lg-aurora-orb lg-orb-3 absolute right-1/4 top-1/3 h-[28rem] w-[28rem] rounded-full opacity-60 blur-[135px] transition-colors duration-500"
-          style="animation-delay: -11s"
-        ></div>
-      </template>
-    </div>
+    <SpatialStageBackdrop variant="app" />
 
     <!-- Mobile Slide-Over Drawer (and optional detached macOS Tahoe Glass Sidebar when layoutMode === 'sidebar') -->
     <AppSidebar />
@@ -66,10 +51,13 @@
           <button
             type="button"
             @click="openCommandPalette"
-            class="hidden items-center gap-2 rounded-full bg-white/55 px-3 py-1.5 font-mono text-[11px] text-slate-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] ring-1 ring-white/80 backdrop-blur-md transition-all hover:bg-white/80 hover:text-slate-950 dark:bg-white/[0.06] dark:text-dark-200 dark:ring-white/14 dark:hover:bg-white/12 dark:hover:text-white sm:inline-flex"
+            class="sp-focus-ring hidden items-center gap-2 rounded-full bg-white/55 px-3 py-1.5 font-mono text-[11px] text-slate-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] ring-1 ring-white/80 backdrop-blur-md transition-all hover:bg-white/80 hover:text-slate-950 dark:bg-white/[0.06] dark:text-dark-200 dark:ring-white/14 dark:hover:bg-white/12 dark:hover:text-white sm:inline-flex"
           >
             <span>{{ st('cmd.quickJump') }}</span>
-            <kbd class="rounded bg-black/8 px-1.5 py-0.5 text-[10px] font-semibold dark:bg-white/12">⌘K</kbd>
+            <span class="inline-flex items-center gap-0.5">
+              <kbd class="sp-kbd">{{ modKeyLabel }}</kbd>
+              <kbd class="sp-kbd">K</kbd>
+            </span>
           </button>
         </div>
 
@@ -100,20 +88,17 @@ import AppSidebar from '@/components/layout/AppSidebar.vue'
 import AppHeader from './AppHeader.vue'
 import CommandPalette from '../../../components/CommandPalette.vue'
 import LiquidGlassDock from '../../../components/LiquidGlassDock.vue'
-import { useLidarBackground } from '../../../composables/useLidarBackground'
-import { usePerformanceMode } from '../../../composables/usePerformanceMode'
+import SpatialStageBackdrop from '../../../components/SpatialStageBackdrop.vue'
 import { useLayoutMode } from '../../../composables/useLayoutMode'
 import { useCommandPalette, useSpatialNavigation } from '../../../composables/useSpatialNavigation'
-import { useSpatialI18n } from '../../../locales'
+import { useShellLocales } from '../../../locales/slices/shell'
 
 const { t } = useI18n()
-const { st } = useSpatialI18n()
+const { st, modKeyLabel } = useShellLocales()
 const route = useRoute()
 const appStore = useAppStore()
 const authStore = useAuthStore()
 const adminSettingsStore = useAdminSettingsStore()
-const { lidarBgEnabled } = useLidarBackground()
-const { liteMode } = usePerformanceMode()
 const { layoutMode, dockVisible } = useLayoutMode()
 const { openCommandPalette } = useCommandPalette()
 const { currentSectorTag } = useSpatialNavigation()

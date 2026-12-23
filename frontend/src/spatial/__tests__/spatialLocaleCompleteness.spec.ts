@@ -14,9 +14,15 @@ function flattenKeys(value: unknown, prefix = ''): string[] {
   )
 }
 
+function collectLeafValues(value: unknown): string[] {
+  if (typeof value === 'string') return [value]
+  if (value === null || typeof value !== 'object') return []
+  return Object.values(value as LocaleObj).flatMap((v) => collectLeafValues(v))
+}
+
 function collectSpatialCalls(source: string): string[] {
   const keys = new Set<string>()
-  const re = /\bst\s*\(\s*(['"])([^'"\r\n]+)\1/g
+  const re = /\b(?:st|sst)\s*\(\s*(['"])([^'"\r\n]+)\1/g
   for (const m of source.matchAll(re)) {
     const key = m[2]
     if (!key.endsWith('.')) {
@@ -48,7 +54,7 @@ describe('spatial locale completeness', () => {
     }
   })
 
-  it('contains every statically referenced st() key under src/spatial', () => {
+  it('contains every statically referenced st() and sst() key under src/spatial', () => {
     const files = import.meta.glob('../**/*.{ts,vue}', {
       query: '?raw',
       import: 'default',
@@ -66,6 +72,13 @@ describe('spatial locale completeness', () => {
     expect(used.length).toBeGreaterThan(10)
     expect(used.filter((k) => !enKeys.has(k))).toEqual([])
     expect(used.filter((k) => !zhKeys.has(k))).toEqual([])
+  })
+
+  it('keeps HUBU304Lidar homepage and auth locales strictly non-commercial and free of forbidden group labels', () => {
+    const forbidden = /课题组|Research Group|\bLab\b|按量计费|订阅转|畅用|套餐/
+    const homeStrings = [...collectLeafValues(zh.home), ...collectLeafValues(en.home)]
+    const offenders = homeStrings.filter((text) => forbidden.test(text))
+    expect(offenders).toEqual([])
   })
 
   it('resolves locale variants and falls back cleanly for unknown keys', () => {

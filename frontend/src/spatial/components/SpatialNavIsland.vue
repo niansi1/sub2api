@@ -8,7 +8,7 @@
             <button
               type="button"
               @click="toggleMobileSidebar"
-              class="flex h-8 w-8 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-black/5 dark:text-dark-100 dark:hover:bg-white/10 lg:hidden"
+              class="sp-focus-ring flex h-8 w-8 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-black/5 dark:text-dark-100 dark:hover:bg-white/10 lg:hidden"
               :aria-label="t('common.toggleMenu')"
             >
               <Icon name="menu" size="md" />
@@ -16,7 +16,7 @@
 
             <router-link
               :to="homePath"
-              class="flex items-center gap-2.5 transition-opacity hover:opacity-90 sm:pr-1 lg:pr-0 xl:pr-1"
+              class="sp-focus-ring flex items-center gap-2.5 rounded-full transition-opacity hover:opacity-90 sm:pr-1 lg:pr-0 xl:pr-1"
             >
               <span
                 class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/80 p-1 shadow-sm ring-1 ring-white/80 dark:bg-white/[0.08] dark:ring-white/20"
@@ -65,28 +65,33 @@
             <template v-for="(domain, idx) in navDomains" :key="domain.id">
               <!-- Direct single-target domain -->
               <router-link
-                v-if="domain.directPath && domain.items.length === 1 && !domain.secondaryItems?.length"
+                v-if="isDirectDomain(domain)"
                 :ref="(el) => setDomainRef(el, idx)"
-                :to="domain.directPath"
-                class="spatial-nav-pill relative z-10"
+                :to="domain.directPath!"
+                class="spatial-nav-pill sp-focus-ring relative z-10"
                 :class="{ 'spatial-nav-pill-active': isDomainActive(domain) }"
-                @click="openDomainId = null"
+                :aria-current="isDomainActive(domain) ? 'page' : undefined"
+                @click="closeMegaPopover(false)"
+                @keydown="handleDomainKeydown($event, domain, idx)"
               >
                 <span class="spatial-nav-dot" :class="{ 'spatial-nav-dot-active': isDomainActive(domain) }"></span>
                 <span class="whitespace-nowrap">{{ domain.label }}</span>
               </router-link>
 
-              <!-- Grouped domain button with floating Liquid Glass Mega-Popover -->
+              <!-- Grouped domain button with viewport-clamped floating Liquid Glass Mega-Popover -->
               <button
                 v-else
                 :ref="(el) => setDomainRef(el, idx)"
                 type="button"
-                class="spatial-nav-pill relative z-10"
+                class="spatial-nav-pill sp-focus-ring relative z-10"
                 :class="{
                   'spatial-nav-pill-active': isDomainActive(domain) || openDomainId === domain.id
                 }"
+                aria-haspopup="menu"
                 :aria-expanded="openDomainId === domain.id"
-                @click="handleDomainClick(domain)"
+                :aria-controls="openDomainId === domain.id ? megaPanelId : undefined"
+                @click="handleDomainClick(domain, idx)"
+                @keydown="handleDomainKeydown($event, domain, idx)"
               >
                 <span class="spatial-nav-dot" :class="{ 'spatial-nav-dot-active': isDomainActive(domain) }"></span>
                 <span class="whitespace-nowrap">{{ domain.label }}</span>
@@ -101,68 +106,59 @@
           </nav>
         </LiquidGlassSurface>
 
-        <!-- Floating Liquid Glass Mega-Popover -->
-        <transition name="island-popover">
-          <div
-            v-if="activeOpenDomain"
-            class="absolute left-1/2 top-full z-50 mt-3 w-[min(92vw,580px)] -translate-x-1/2"
-          >
-            <LiquidGlassSurface variant="sheet" :interactive="false" class="lg-popover-glass p-4 sm:p-5">
-              <!-- Popover Header -->
-              <div class="mb-3.5 flex items-center justify-between border-b border-black/5 pb-2.5 dark:border-white/10">
-                <div class="flex items-center gap-2.5">
-                  <span class="rounded-md bg-primary-500/15 px-2 py-0.5 font-mono text-[10px] font-bold tracking-widest text-primary-700 dark:bg-primary-400/20 dark:text-primary-200">
-                    {{ activeOpenDomain.code }}
-                  </span>
-                  <span class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-700 dark:text-dark-100">
-                    {{ activeOpenDomain.label }}
-                  </span>
-                </div>
-                <span class="font-mono text-[10px] uppercase tracking-wider text-slate-400 dark:text-dark-400">
-                  {{ activeOpenDomain.items.length + (activeOpenDomain.secondaryItems?.length || 0) }} {{ st('nav.nodesUnit') }}
-                </span>
-              </div>
-
-              <!-- Two-Section Split -->
-              <div
-                v-if="activeOpenDomain.secondaryItems?.length"
-                class="grid gap-4 sm:grid-cols-12"
-              >
-                <div class="space-y-1.5 sm:col-span-5">
-                  <p class="px-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-dark-400">
-                    {{ st('nav.systemCore') }}
-                  </p>
-                  <router-link
-                    v-for="item in activeOpenDomain.items"
-                    :key="item.path"
-                    :to="item.path"
-                    class="spatial-mega-item"
-                    :class="{ 'spatial-mega-item-active': isPathActive(item.path) }"
-                    @click="openDomainId = null"
-                  >
-                    <span class="spatial-mega-icon">
-                      <span v-if="item.iconSvg" class="h-4 w-4" v-html="sanitizeSvg(item.iconSvg)"></span>
-                      <Icon v-else :name="(item.iconName as any)" size="sm" />
+        <!-- Teleported Viewport-Clamped Liquid Glass Mega-Popover -->
+        <Teleport to="body">
+          <transition name="island-popover">
+            <div
+              v-if="megaOpen && activeOpenDomain"
+              :id="megaPanelId"
+              ref="megaPanelRef"
+              role="menu"
+              :aria-label="activeOpenDomain.label"
+              class="z-[60] w-[min(92vw,580px)]"
+              :style="megaStyle"
+              data-testid="spatial-nav-mega-popover"
+              @keydown="handleMegaPanelKeydown"
+            >
+              <LiquidGlassSurface variant="sheet" tone="popover" :interactive="false" class="lg-popover-glass p-4 sm:p-5">
+                <!-- Popover Header -->
+                <div class="mb-3.5 flex items-center justify-between gap-2 border-b border-black/5 pb-2.5 dark:border-white/10">
+                  <div class="flex items-center gap-2.5">
+                    <span class="rounded-md bg-primary-500/15 px-2 py-0.5 font-mono text-[10px] font-bold tracking-widest text-primary-700 dark:bg-primary-400/20 dark:text-primary-200">
+                      {{ activeOpenDomain.code }}
                     </span>
-                    <span class="min-w-0 flex-1">
-                      <span class="block truncate text-xs font-semibold">{{ item.label }}</span>
-                      <span class="block truncate font-mono text-[10px] opacity-55">{{ item.path }}</span>
+                    <span class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-700 dark:text-dark-100">
+                      {{ activeOpenDomain.label }}
                     </span>
-                  </router-link>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <span class="sp-tabular font-mono text-[10px] uppercase tracking-wider text-slate-400 dark:text-dark-400">
+                      {{ activeOpenDomain.items.length + (activeOpenDomain.secondaryItems?.length || 0) }} {{ st('nav.nodesUnit') }}
+                    </span>
+                    <span class="hidden items-center gap-1 font-mono text-[10px] text-slate-400 dark:text-dark-400 sm:inline-flex">
+                      <kbd class="sp-kbd">ESC</kbd>
+                    </span>
+                  </div>
                 </div>
 
-                <div class="space-y-1.5 border-t border-black/5 pt-3 dark:border-white/10 sm:col-span-7 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
-                  <p class="px-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-dark-400">
-                    {{ activeOpenDomain.secondaryTitle }}
-                  </p>
-                  <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                <!-- Two-Section Split -->
+                <div
+                  v-if="activeOpenDomain.secondaryItems?.length"
+                  class="grid gap-4 sm:grid-cols-12"
+                >
+                  <div class="space-y-1.5 sm:col-span-5">
+                    <p class="px-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-dark-400">
+                      {{ st('nav.systemCore') }}
+                    </p>
                     <router-link
-                      v-for="item in activeOpenDomain.secondaryItems"
+                      v-for="item in activeOpenDomain.items"
                       :key="item.path"
                       :to="item.path"
-                      class="spatial-mega-item"
+                      role="menuitem"
+                      data-mega-item="1"
+                      class="spatial-mega-item sp-focus-ring"
                       :class="{ 'spatial-mega-item-active': isPathActive(item.path) }"
-                      @click="openDomainId = null"
+                      @click="closeMegaPopover(false)"
                     >
                       <span class="spatial-mega-icon">
                         <span v-if="item.iconSvg" class="h-4 w-4" v-html="sanitizeSvg(item.iconSvg)"></span>
@@ -174,36 +170,65 @@
                       </span>
                     </router-link>
                   </div>
-                </div>
-              </div>
 
-              <!-- Standard 2-Column Glass Grid -->
-              <div v-else class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                <router-link
-                  v-for="item in activeOpenDomain.items"
-                  :key="item.path"
-                  :to="item.path"
-                  class="spatial-mega-item"
-                  :class="{ 'spatial-mega-item-active': isPathActive(item.path) }"
-                  @click="openDomainId = null"
-                >
-                  <span class="spatial-mega-icon">
-                    <span v-if="item.iconSvg" class="h-4 w-4" v-html="sanitizeSvg(item.iconSvg)"></span>
-                    <Icon v-else :name="(item.iconName as any)" size="sm" />
-                  </span>
-                  <span class="min-w-0 flex-1">
-                    <span class="block truncate text-xs font-semibold">{{ item.label }}</span>
-                    <span class="block truncate font-mono text-[10px] opacity-55">{{ item.path }}</span>
-                  </span>
-                  <span
-                    v-if="isPathActive(item.path)"
-                    class="h-1.5 w-1.5 shrink-0 rounded-full bg-primary-400 shadow-[0_0_8px_rgb(var(--color-primary-400))]"
-                  ></span>
-                </router-link>
-              </div>
-            </LiquidGlassSurface>
-          </div>
-        </transition>
+                  <div class="space-y-1.5 border-t border-black/5 pt-3 dark:border-white/10 sm:col-span-7 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+                    <p class="px-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-dark-400">
+                      {{ activeOpenDomain.secondaryTitle }}
+                    </p>
+                    <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                      <router-link
+                        v-for="item in activeOpenDomain.secondaryItems"
+                        :key="item.path"
+                        :to="item.path"
+                        role="menuitem"
+                        data-mega-item="1"
+                        class="spatial-mega-item sp-focus-ring"
+                        :class="{ 'spatial-mega-item-active': isPathActive(item.path) }"
+                        @click="closeMegaPopover(false)"
+                      >
+                        <span class="spatial-mega-icon">
+                          <span v-if="item.iconSvg" class="h-4 w-4" v-html="sanitizeSvg(item.iconSvg)"></span>
+                          <Icon v-else :name="(item.iconName as any)" size="sm" />
+                        </span>
+                        <span class="min-w-0 flex-1">
+                          <span class="block truncate text-xs font-semibold">{{ item.label }}</span>
+                          <span class="block truncate font-mono text-[10px] opacity-55">{{ item.path }}</span>
+                        </span>
+                      </router-link>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Standard 2-Column Glass Grid -->
+                <div v-else class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                  <router-link
+                    v-for="item in activeOpenDomain.items"
+                    :key="item.path"
+                    :to="item.path"
+                    role="menuitem"
+                    data-mega-item="1"
+                    class="spatial-mega-item sp-focus-ring"
+                    :class="{ 'spatial-mega-item-active': isPathActive(item.path) }"
+                    @click="closeMegaPopover(false)"
+                  >
+                    <span class="spatial-mega-icon">
+                      <span v-if="item.iconSvg" class="h-4 w-4" v-html="sanitizeSvg(item.iconSvg)"></span>
+                      <Icon v-else :name="(item.iconName as any)" size="sm" />
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block truncate text-xs font-semibold">{{ item.label }}</span>
+                      <span class="block truncate font-mono text-[10px] opacity-55">{{ item.path }}</span>
+                    </span>
+                    <span
+                      v-if="isPathActive(item.path)"
+                      class="h-1.5 w-1.5 shrink-0 rounded-full bg-primary-400 shadow-[0_0_8px_rgb(var(--color-primary-400))]"
+                    ></span>
+                  </router-link>
+                </div>
+              </LiquidGlassSurface>
+            </div>
+          </transition>
+        </Teleport>
       </div>
 
       <!-- ISLAND 3 (RIGHT): Spatial Utilities + Liquid Glass Control Center + Balance + Identity Capsule -->
@@ -214,7 +239,7 @@
             <button
               type="button"
               @click="openCommandPalette"
-              class="flex h-8 w-8 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-black/5 hover:text-slate-900 dark:text-dark-200 dark:hover:bg-white/10 dark:hover:text-white"
+              class="sp-focus-ring flex h-8 w-8 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-black/5 hover:text-slate-900 dark:text-dark-200 dark:hover:bg-white/10 dark:hover:text-white"
               :title="st('cmd.openHint')"
               :aria-label="st('cmd.openHint')"
             >
@@ -233,7 +258,7 @@
             <!-- Balance Telemetry Pill -->
             <div
               v-if="user && !authStore.isSimpleMode"
-              class="hidden items-center gap-1.5 rounded-full bg-primary-500/12 px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-primary-700 ring-1 ring-primary-500/20 dark:bg-primary-400/14 dark:text-primary-200 dark:ring-primary-400/25 sm:flex lg:hidden xl:flex"
+              class="sp-tabular hidden items-center gap-1.5 rounded-full bg-primary-500/12 px-2.5 py-1 font-mono text-xs font-semibold text-primary-700 ring-1 ring-primary-500/20 dark:bg-primary-400/14 dark:text-primary-200 dark:ring-primary-400/25 sm:flex lg:hidden xl:flex"
               :title="`${balanceAvailableText}: ${formatHeaderMoney(availableBalance)}`"
             >
               <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]"></span>
@@ -246,7 +271,10 @@
                 ref="userMenuTriggerRef"
                 type="button"
                 @click="toggleUserMenu"
-                class="flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2 transition-colors hover:bg-black/5 dark:hover:bg-white/10"
+                :aria-expanded="userMenuOpen"
+                aria-haspopup="menu"
+                :aria-label="sst('nav.userMenuLabel')"
+                class="sp-focus-ring flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2 transition-colors hover:bg-black/5 dark:hover:bg-white/10"
               >
                 <img
                   v-if="avatarUrl"
@@ -266,135 +294,146 @@
                 <Icon name="chevronDown" size="xs" class="text-slate-500 dark:text-dark-300" />
               </button>
 
-              <!-- User Utility Popover (Teleported to body for real backdrop-filter blur & mobile clamping) -->
+              <!-- User Utility Popover (Teleported via useFloatingPopover for real backdrop-filter blur & viewport clamping) -->
               <Teleport to="body">
                 <transition name="island-popover">
                   <div
                     v-if="userMenuOpen"
                     ref="userMenuPanelRef"
-                    class="fixed z-[60] w-72 max-w-[calc(100vw-24px)]"
+                    role="menu"
+                    :aria-label="sst('nav.userMenuLabel')"
+                    class="z-[60] w-72 max-w-[calc(100vw-24px)]"
                     :style="userMenuStyle"
                   >
-                    <LiquidGlassSurface variant="sheet" :interactive="false" class="lg-popover-glass p-3.5">
-                    <!-- User Identity Card -->
-                    <div class="mb-3 flex items-center gap-3 border-b border-black/5 pb-3 dark:border-white/10">
-                      <span
-                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary-400 to-primary-600 text-sm font-bold text-white shadow-md"
-                      >
-                        {{ userInitials }}
-                      </span>
-                      <div class="min-w-0 flex-1">
-                        <p class="truncate text-sm font-semibold text-slate-900 dark:text-white">{{ displayName }}</p>
-                        <p class="truncate font-mono text-[11px] text-slate-500 dark:text-dark-300">{{ user.email }}</p>
-                      </div>
-                      <span
-                        class="rounded-full bg-primary-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-primary-700 dark:bg-primary-400/20 dark:text-primary-200"
-                      >
-                        {{ t('admin.users.roles.' + user.role) }}
-                      </span>
-                    </div>
-
-                    <!-- Balance Breakdown -->
-                    <div
-                      v-if="!authStore.isSimpleMode"
-                      class="mb-3 grid grid-cols-2 gap-2 rounded-2xl bg-black/[0.03] p-2.5 font-mono text-xs dark:bg-white/[0.04]"
-                    >
-                      <div>
-                        <p class="text-[10px] text-slate-500 dark:text-dark-400">{{ balanceAvailableText }}</p>
-                        <p class="font-semibold text-emerald-600 dark:text-emerald-400">{{ formatHeaderMoney(availableBalance) }}</p>
-                      </div>
-                      <div>
-                        <p class="text-[10px] text-slate-500 dark:text-dark-400">{{ balanceFrozenText }}</p>
-                        <p class="font-semibold text-slate-700 dark:text-dark-100">{{ formatHeaderMoney(frozenBalance) }}</p>
-                      </div>
-                    </div>
-
-                    <!-- Quick Preferences Row (Palette + Locale) -->
-                    <div class="mb-2.5 flex items-center justify-between gap-2 rounded-xl bg-black/[0.03] px-2.5 py-2 dark:bg-white/[0.04]">
-                      <ColorThemePicker />
-                      <LocaleSwitcher />
-                    </div>
-
-                    <!-- Action Links -->
-                    <div class="space-y-1 text-xs">
-                      <router-link
-                        to="/profile"
-                        @click="userMenuOpen = false"
-                        class="spatial-dropdown-item"
-                      >
-                        <Icon name="user" size="sm" />
-                        <span>{{ t('nav.profile') }}</span>
-                      </router-link>
-
-                      <router-link
-                        v-if="modelPlazaEnabled"
-                        :to="{ path: '/model-plaza', query: { embedded: '1' } }"
-                        @click="userMenuOpen = false"
-                        class="spatial-dropdown-item"
-                      >
-                        <Icon name="grid" size="sm" />
-                        <span>{{ t('nav.modelPlaza') }}</span>
-                      </router-link>
-
-                      <a
-                        v-if="docUrl"
-                        :href="docUrl"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        @click="userMenuOpen = false"
-                        class="spatial-dropdown-item"
-                      >
-                        <Icon name="book" size="sm" />
-                        <span>{{ t('nav.docs') }}</span>
-                      </a>
-
-                      <button
-                        type="button"
-                        @click="toggleLidarBg"
-                        class="spatial-dropdown-item w-full justify-between"
-                      >
-                        <span class="flex items-center gap-2.5">
-                          <Icon name="sparkles" size="sm" />
-                          <span>{{ lidarBgEnabled ? st('toggleAmbientOn') : st('toggleAmbientOff') }}</span>
-                        </span>
+                    <LiquidGlassSurface variant="sheet" tone="popover" :interactive="false" class="lg-popover-glass p-3.5">
+                      <!-- User Identity Card -->
+                      <div class="mb-3 flex items-center gap-3 border-b border-black/5 pb-3 dark:border-white/10">
                         <span
-                          class="h-2 w-2 rounded-full"
-                          :class="lidarBgEnabled ? 'bg-primary-400 shadow-[0_0_6px_rgb(var(--color-primary-400))]' : 'bg-slate-400/50'"
-                        ></span>
-                      </button>
+                          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary-400 to-primary-600 text-sm font-bold text-white shadow-md"
+                        >
+                          {{ userInitials }}
+                        </span>
+                        <div class="min-w-0 flex-1">
+                          <p class="truncate text-sm font-semibold text-slate-900 dark:text-white">{{ displayName }}</p>
+                          <p class="truncate font-mono text-[11px] text-slate-500 dark:text-dark-300">{{ user.email }}</p>
+                        </div>
+                        <span
+                          class="rounded-full bg-primary-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-primary-700 dark:bg-primary-400/20 dark:text-primary-200"
+                        >
+                          {{ t('admin.users.roles.' + user.role) }}
+                        </span>
+                      </div>
 
-                      <button
-                        type="button"
-                        @click="handleSwitchLayout"
-                        class="spatial-dropdown-item hidden w-full lg:flex"
+                      <!-- Balance Breakdown -->
+                      <div
+                        v-if="!authStore.isSimpleMode"
+                        class="sp-tabular mb-3 grid grid-cols-2 gap-2 rounded-2xl bg-black/[0.03] p-2.5 font-mono text-xs dark:bg-white/[0.04]"
                       >
-                        <Icon name="swap" size="sm" />
-                        <span>{{ layoutMode === 'island' ? st('layoutToSidebar') : st('layoutToIsland') }}</span>
-                      </button>
+                        <div>
+                          <p class="text-[10px] text-slate-500 dark:text-dark-400">{{ balanceAvailableText }}</p>
+                          <p class="font-semibold text-emerald-600 dark:text-emerald-400">{{ formatHeaderMoney(availableBalance) }}</p>
+                        </div>
+                        <div>
+                          <p class="text-[10px] text-slate-500 dark:text-dark-400">{{ balanceFrozenText }}</p>
+                          <p class="font-semibold text-slate-700 dark:text-dark-100">{{ formatHeaderMoney(frozenBalance) }}</p>
+                        </div>
+                      </div>
 
-                      <button
-                        v-if="showOnboardingButton"
-                        type="button"
-                        @click="handleReplayGuide"
-                        class="spatial-dropdown-item w-full"
-                      >
-                        <Icon name="questionCircle" size="sm" />
-                        <span>{{ t('onboarding.restartTour') }}</span>
-                      </button>
+                      <!-- Language Quick Switcher (Palette lives in Control Center) -->
+                      <div class="mb-2.5 flex items-center justify-between gap-2 rounded-xl bg-black/[0.03] px-3 py-1.5 dark:bg-white/[0.04]">
+                        <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-dark-300">
+                          {{ sst('nav.languageLabel') }}
+                        </span>
+                        <LocaleSwitcher />
+                      </div>
 
-                      <div class="my-1.5 border-t border-black/5 dark:border-white/10"></div>
+                      <!-- Action Links -->
+                      <div class="space-y-1 text-xs">
+                        <router-link
+                          to="/profile"
+                          role="menuitem"
+                          @click="closeUserMenu({ restoreFocus: false })"
+                          class="spatial-dropdown-item sp-focus-ring"
+                        >
+                          <Icon name="user" size="sm" />
+                          <span>{{ t('nav.profile') }}</span>
+                        </router-link>
 
-                      <button
-                        type="button"
-                        @click="handleLogout"
-                        class="spatial-dropdown-item w-full text-rose-600 hover:bg-rose-500/10 dark:text-rose-400"
-                      >
-                        <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
-                        </svg>
-                        <span>{{ t('nav.logout') }}</span>
-                      </button>
-                    </div>
+                        <router-link
+                          v-if="modelPlazaEnabled"
+                          :to="{ path: '/model-plaza', query: { embedded: '1' } }"
+                          role="menuitem"
+                          @click="closeUserMenu({ restoreFocus: false })"
+                          class="spatial-dropdown-item sp-focus-ring"
+                        >
+                          <Icon name="grid" size="sm" />
+                          <span>{{ t('nav.modelPlaza') }}</span>
+                        </router-link>
+
+                        <a
+                          v-if="docUrl"
+                          :href="docUrl"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          role="menuitem"
+                          @click="closeUserMenu({ restoreFocus: false })"
+                          class="spatial-dropdown-item sp-focus-ring"
+                        >
+                          <Icon name="book" size="sm" />
+                          <span>{{ t('nav.docs') }}</span>
+                        </a>
+
+                        <button
+                          type="button"
+                          role="menuitem"
+                          @click="toggleLidarBg"
+                          class="spatial-dropdown-item sp-focus-ring w-full justify-between"
+                        >
+                          <span class="flex items-center gap-2.5">
+                            <Icon name="sparkles" size="sm" />
+                            <span>{{ lidarBgEnabled ? st('toggleAmbientOn') : st('toggleAmbientOff') }}</span>
+                          </span>
+                          <span
+                            class="h-2 w-2 rounded-full"
+                            :class="lidarBgEnabled ? 'bg-primary-400 shadow-[0_0_6px_rgb(var(--color-primary-400))]' : 'bg-slate-400/50'"
+                          ></span>
+                        </button>
+
+                        <button
+                          type="button"
+                          role="menuitem"
+                          @click="handleSwitchLayout"
+                          class="spatial-dropdown-item sp-focus-ring hidden w-full lg:flex"
+                        >
+                          <Icon name="swap" size="sm" />
+                          <span>{{ layoutMode === 'island' ? st('layoutToSidebar') : st('layoutToIsland') }}</span>
+                        </button>
+
+                        <button
+                          v-if="showOnboardingButton"
+                          type="button"
+                          role="menuitem"
+                          @click="handleReplayGuide"
+                          class="spatial-dropdown-item sp-focus-ring w-full"
+                        >
+                          <Icon name="questionCircle" size="sm" />
+                          <span>{{ t('onboarding.restartTour') }}</span>
+                        </button>
+
+                        <div class="my-1.5 border-t border-black/5 dark:border-white/10"></div>
+
+                        <button
+                          type="button"
+                          role="menuitem"
+                          @click="handleLogout"
+                          class="spatial-dropdown-item sp-focus-ring w-full text-rose-600 hover:bg-rose-500/10 dark:text-rose-400"
+                        >
+                          <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                          </svg>
+                          <span>{{ t('nav.logout') }}</span>
+                        </button>
+                      </div>
                     </LiquidGlassSurface>
                   </div>
                 </transition>
@@ -415,6 +454,7 @@ import { useAppStore, useAuthStore, useOnboardingStore } from '@/stores'
 import { sanitizeUrl } from '@/utils/url'
 import { sanitizeSvg } from '@/utils/sanitize'
 import { FeatureFlags, isFeatureFlagEnabled } from '@/utils/featureFlags'
+import { useFloatingPopover } from '../composables/useFloatingPopover'
 import { useLidarBackground } from '../composables/useLidarBackground'
 import { useLayoutMode } from '../composables/useLayoutMode'
 import {
@@ -422,11 +462,10 @@ import {
   useSpatialNavigation,
   type SpatialNavDomain
 } from '../composables/useSpatialNavigation'
-import { useSpatialI18n } from '../locales'
+import { useShellLocales } from '../locales/slices/shell'
 import LiquidGlassSurface from './LiquidGlassSurface.vue'
 import LiquidGlassControlCenter from './LiquidGlassControlCenter.vue'
 import PrismBrandMark from './PrismBrandMark.vue'
-import ColorThemePicker from './ColorThemePicker.vue'
 import AnnouncementBell from '@/components/common/AnnouncementBell.vue'
 import VersionBadge from '@/components/common/VersionBadge.vue'
 import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'
@@ -436,7 +475,7 @@ import Icon from '@/components/icons/Icon.vue'
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
-const { st } = useSpatialI18n()
+const { st, sst } = useShellLocales()
 const appStore = useAppStore()
 const authStore = useAuthStore()
 const onboardingStore = useOnboardingStore()
@@ -445,16 +484,16 @@ const { layoutMode, toggleLayoutMode } = useLayoutMode()
 const { openCommandPalette } = useCommandPalette()
 const { navDomains, isPathActive, isDomainActive } = useSpatialNavigation()
 
+const megaPanelId = 'spatial-nav-mega-menu'
 const navContainerRef = ref<HTMLElement | null>(null)
 const navTrackRef = ref<HTMLElement | null>(null)
+const megaPanelRef = ref<HTMLElement | null>(null)
 const domainEls = ref<Array<HTMLElement | null>>([])
 const userMenuRef = ref<HTMLElement | null>(null)
 const userMenuTriggerRef = ref<HTMLElement | null>(null)
 const userMenuPanelRef = ref<HTMLElement | null>(null)
 const openDomainId = ref<string | null>(null)
-const userMenuOpen = ref(false)
-const userMenuTop = ref(64)
-const userMenuLeft = ref(12)
+let lastOpenedDomainIdx = -1
 
 const navSliderLeft = ref(0)
 const navSliderWidth = ref(0)
@@ -462,30 +501,51 @@ const navSliderVisible = ref(false)
 let navResizeObserver: ResizeObserver | null = null
 let unmounted = false
 
-const userMenuStyle = computed(() => ({
-  top: `${userMenuTop.value}px`,
-  left: `${userMenuLeft.value}px`
-}))
-
-function updateUserMenuPosition() {
-  if (typeof window === 'undefined' || !userMenuTriggerRef.value) return
-  const margin = 12
-  const vw = window.innerWidth || 375
-  const vh = window.innerHeight || 800
-  const rect = userMenuTriggerRef.value.getBoundingClientRect()
-  const panelW = Math.min(userMenuPanelRef.value?.offsetWidth || 288, Math.max(220, vw - margin * 2))
-  const panelH = userMenuPanelRef.value?.offsetHeight || 360
-  userMenuLeft.value = Math.round(Math.max(margin, Math.min(rect.right - panelW, vw - panelW - margin)))
-  userMenuTop.value = Math.round(Math.max(margin, Math.min(rect.bottom + 12, Math.max(margin, vh - panelH - margin))))
-}
-
-function toggleUserMenu() {
-  userMenuOpen.value = !userMenuOpen.value
-  if (userMenuOpen.value) {
+const {
+  isOpen: megaOpen,
+  floatingStyle: megaStyle,
+  open: openMegaOverlay,
+  close: closeMegaOverlay,
+  updatePosition: updateMegaPosition
+} = useFloatingPopover({
+  triggerRef: navContainerRef,
+  panelRef: megaPanelRef,
+  ignoreRefs: [navContainerRef],
+  align: 'center',
+  placement: 'bottom',
+  offset: 12,
+  margin: 12,
+  fallbackWidth: 560,
+  fallbackHeight: 320,
+  closeOnEscape: false,
+  restoreFocus: false,
+  onClose: () => {
     openDomainId.value = null
-    updateUserMenuPosition()
-    void nextTick(updateUserMenuPosition)
   }
+})
+
+const {
+  isOpen: userMenuOpen,
+  floatingStyle: userMenuStyle,
+  toggle: toggleUserMenu,
+  close: closeUserMenu
+} = useFloatingPopover({
+  triggerRef: userMenuTriggerRef,
+  panelRef: userMenuPanelRef,
+  ignoreRefs: [userMenuRef],
+  align: 'end',
+  placement: 'bottom',
+  offset: 12,
+  margin: 12,
+  fallbackWidth: 288,
+  fallbackHeight: 360,
+  onOpen: () => {
+    closeMegaPopover(false)
+  }
+})
+
+function isDirectDomain(domain: SpatialNavDomain): boolean {
+  return Boolean(domain.directPath && domain.items.length === 1 && !domain.secondaryItems?.length)
 }
 
 function setDomainRef(el: Element | ComponentPublicInstance | null, idx: number) {
@@ -553,12 +613,113 @@ const activeOpenDomain = computed(
   () => navDomains.value.find((d) => d.id === openDomainId.value) ?? null
 )
 
-function handleDomainClick(domain: SpatialNavDomain) {
+function getMegaItems(): HTMLElement[] {
+  if (!megaPanelRef.value) return []
+  return Array.from(megaPanelRef.value.querySelectorAll<HTMLElement>('[data-mega-item]'))
+}
+
+function focusMegaItem(index: number): void {
+  const items = getMegaItems()
+  if (items.length === 0) return
+  const safeIdx = ((index % items.length) + items.length) % items.length
+  items[safeIdx]?.focus()
+}
+
+function openDomainMega(domain: SpatialNavDomain, idx: number, focusFirstItem = false): void {
+  lastOpenedDomainIdx = idx
+  openDomainId.value = domain.id
+  closeUserMenu({ restoreFocus: false })
+  openMegaOverlay()
+  void nextTick(() => {
+    updateMegaPosition()
+    if (focusFirstItem) {
+      focusMegaItem(0)
+    }
+  })
+}
+
+function closeMegaPopover(restoreTriggerFocus: boolean): void {
+  const idxToRestore = lastOpenedDomainIdx
+  openDomainId.value = null
+  closeMegaOverlay({ restoreFocus: false })
+  if (restoreTriggerFocus && idxToRestore >= 0) {
+    domainEls.value[idxToRestore]?.focus()
+  }
+}
+
+function handleDomainClick(domain: SpatialNavDomain, idx: number): void {
   if (openDomainId.value === domain.id) {
-    openDomainId.value = null
+    closeMegaPopover(false)
   } else {
-    openDomainId.value = domain.id
-    userMenuOpen.value = false
+    openDomainMega(domain, idx, false)
+  }
+}
+
+function handleDomainKeydown(event: KeyboardEvent, domain: SpatialNavDomain, idx: number): void {
+  const count = navDomains.value.length
+  if (count === 0) return
+
+  if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+    event.preventDefault()
+    const step = event.key === 'ArrowRight' ? 1 : -1
+    const nextIdx = (idx + step + count) % count
+    const nextDomain = navDomains.value[nextIdx]
+    domainEls.value[nextIdx]?.focus()
+    if (openDomainId.value && nextDomain) {
+      if (isDirectDomain(nextDomain)) {
+        closeMegaPopover(false)
+      } else {
+        openDomainMega(nextDomain, nextIdx, false)
+      }
+    }
+  } else if (event.key === 'Home') {
+    event.preventDefault()
+    domainEls.value[0]?.focus()
+  } else if (event.key === 'End') {
+    event.preventDefault()
+    domainEls.value[count - 1]?.focus()
+  } else if (event.key === 'ArrowDown' && !isDirectDomain(domain)) {
+    event.preventDefault()
+    openDomainMega(domain, idx, true)
+  } else if (event.key === 'Escape' && openDomainId.value) {
+    event.preventDefault()
+    closeMegaPopover(true)
+  }
+}
+
+function handleMegaPanelKeydown(event: KeyboardEvent): void {
+  const items = getMegaItems()
+  const activeEl = document.activeElement as HTMLElement | null
+  const currentIdx = activeEl ? items.indexOf(activeEl) : -1
+
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    event.stopPropagation()
+    closeMegaPopover(true)
+    return
+  }
+
+  if (items.length === 0) return
+
+  if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+    event.preventDefault()
+    focusMegaItem(currentIdx < 0 ? 0 : currentIdx + 1)
+  } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+    event.preventDefault()
+    focusMegaItem(currentIdx < 0 ? items.length - 1 : currentIdx - 1)
+  } else if (event.key === 'Home') {
+    event.preventDefault()
+    focusMegaItem(0)
+  } else if (event.key === 'End') {
+    event.preventDefault()
+    focusMegaItem(items.length - 1)
+  }
+}
+
+function handleGlobalKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape' && openDomainId.value) {
+    event.preventDefault()
+    closeMegaPopover(true)
   }
 }
 
@@ -567,18 +728,18 @@ function toggleMobileSidebar() {
 }
 
 function handleSwitchLayout() {
-  userMenuOpen.value = false
-  openDomainId.value = null
+  closeUserMenu({ restoreFocus: false })
+  closeMegaPopover(false)
   toggleLayoutMode()
 }
 
 function handleReplayGuide() {
-  userMenuOpen.value = false
+  closeUserMenu({ restoreFocus: false })
   onboardingStore.replay()
 }
 
 async function handleLogout() {
-  userMenuOpen.value = false
+  closeUserMenu({ restoreFocus: false })
   try {
     await authStore.logout()
   } catch (error) {
@@ -592,45 +753,11 @@ function formatHeaderMoney(value: number) {
   return `$${value.toFixed(2)}`
 }
 
-function handleOutsideClick(event: MouseEvent) {
-  const target = event.target as Node
-  if (navContainerRef.value && !navContainerRef.value.contains(target)) {
-    openDomainId.value = null
-  }
-  if (
-    userMenuOpen.value &&
-    !userMenuRef.value?.contains(target) &&
-    !userMenuPanelRef.value?.contains(target)
-  ) {
-    userMenuOpen.value = false
-  }
-}
-
-function handleKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') {
-    openDomainId.value = null
-    userMenuOpen.value = false
-  }
-}
-
-watch(userMenuOpen, (open) => {
-  if (typeof window === 'undefined') return
-  if (open) {
-    updateUserMenuPosition()
-    void nextTick(updateUserMenuPosition)
-    window.addEventListener('resize', updateUserMenuPosition, { passive: true })
-    window.addEventListener('scroll', updateUserMenuPosition, { passive: true, capture: true })
-  } else {
-    window.removeEventListener('resize', updateUserMenuPosition)
-    window.removeEventListener('scroll', updateUserMenuPosition, true)
-  }
-})
-
 watch(
   () => route.path,
   () => {
-    openDomainId.value = null
-    userMenuOpen.value = false
+    closeMegaPopover(false)
+    closeUserMenu({ restoreFocus: false })
     void nextTick(updateNavSlider)
   }
 )
@@ -638,14 +765,18 @@ watch(
 watch(
   () => [openDomainId.value, navDomains.value.length],
   () => {
-    void nextTick(updateNavSlider)
+    void nextTick(() => {
+      updateNavSlider()
+      if (megaOpen.value) {
+        updateMegaPosition()
+      }
+    })
   },
   { immediate: true }
 )
 
 onMounted(() => {
-  document.addEventListener('click', handleOutsideClick)
-  window.addEventListener('keydown', handleKeydown)
+  window.addEventListener('keydown', handleGlobalKeydown)
   window.addEventListener('resize', updateNavSlider, { passive: true })
   void nextTick(updateNavSlider)
   if (typeof document !== 'undefined' && document.fonts?.ready) {
@@ -659,11 +790,8 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   unmounted = true
-  document.removeEventListener('click', handleOutsideClick)
-  window.removeEventListener('keydown', handleKeydown)
+  window.removeEventListener('keydown', handleGlobalKeydown)
   window.removeEventListener('resize', updateNavSlider)
-  window.removeEventListener('resize', updateUserMenuPosition)
-  window.removeEventListener('scroll', updateUserMenuPosition, true)
   navResizeObserver?.disconnect()
 })
 </script>
@@ -674,14 +802,14 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   gap: 0.28rem;
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   padding: 0.38rem 0.56rem;
   font-size: 0.74rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
   color: rgb(51 65 85);
-  transition: color 0.18s ease;
+  transition: color var(--duration-fast) var(--ease-standard);
 }
 
 @media (min-width: 1280px) {
@@ -715,10 +843,10 @@ onBeforeUnmount(() => {
 .spatial-nav-dot {
   width: 5px;
   height: 5px;
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   background: currentColor;
   opacity: 0.28;
-  transition: all 0.2s ease;
+  transition: all var(--duration-normal) var(--ease-standard);
 }
 
 .spatial-nav-dot-active {
@@ -736,9 +864,9 @@ onBeforeUnmount(() => {
   color: rgb(30 41 59);
   border: 1px solid transparent;
   transition:
-    background 0.18s ease,
-    border-color 0.18s ease,
-    transform 0.18s ease;
+    background var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
 }
 
 .dark .spatial-mega-item {
@@ -799,11 +927,13 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   padding: 0.55rem 0.75rem;
   font-weight: 500;
   color: rgb(51 65 85);
-  transition: background 0.16s ease, color 0.16s ease;
+  transition:
+    background var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
 .dark .spatial-dropdown-item {
@@ -823,8 +953,8 @@ onBeforeUnmount(() => {
 .island-popover-enter-active,
 .island-popover-leave-active {
   transition:
-    opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.22s cubic-bezier(0.22, 1.15, 0.36, 1);
+    opacity var(--duration-normal) var(--ease-enter),
+    transform var(--duration-normal) var(--ease-spring);
 }
 
 .island-popover-enter-from,

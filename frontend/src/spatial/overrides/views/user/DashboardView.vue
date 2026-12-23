@@ -67,7 +67,7 @@ const platformQuotas = ref<PlatformQuotaItem[] | null>(null)
 
 const startDate = ref(formatDateLocalInput(new Date(Date.now() - 6 * 86400000)))
 const endDate = ref(formatDateLocalInput(new Date()))
-const granularity = ref('day')
+const granularity = ref<'day' | 'hour'>('day')
 
 const loadStats = async () => {
   loading.value = true
@@ -88,7 +88,7 @@ const loadCharts = async () => {
       usageAPI.getDashboardTrend({
         start_date: startDate.value,
         end_date: endDate.value,
-        granularity: granularity.value as any
+        granularity: granularity.value
       }),
       usageAPI.getDashboardModels({ start_date: startDate.value, end_date: endDate.value })
     ])
@@ -124,10 +124,10 @@ const loadPlatformQuotas = async () => {
 }
 
 const refreshAll = () => {
-  loadStats()
-  loadCharts()
-  loadRecent()
-  loadPlatformQuotas()
+  void loadStats()
+  void loadCharts()
+  void loadRecent()
+  void loadPlatformQuotas()
 }
 
 onMounted(() => {

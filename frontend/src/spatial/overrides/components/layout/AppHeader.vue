@@ -33,11 +33,12 @@
         <button
           type="button"
           @click="openCommandPalette"
-          class="hidden items-center gap-1.5 rounded-full bg-black/5 px-2.5 py-1 font-mono text-[11px] text-gray-600 transition-colors hover:bg-black/10 dark:bg-white/8 dark:text-dark-200 dark:hover:bg-white/15 sm:inline-flex"
+          class="sp-focus-ring hidden items-center gap-1.5 rounded-full bg-black/5 px-2.5 py-1 font-mono text-[11px] text-gray-600 transition-colors hover:bg-black/10 dark:bg-white/8 dark:text-dark-200 dark:hover:bg-white/15 sm:inline-flex"
           :title="st('cmd.openHint')"
+          :aria-label="st('cmd.openHint')"
         >
           <Icon name="search" size="xs" />
-          <span>⌘K</span>
+          <kbd class="sp-kbd">{{ commandShortcutLabel }}</kbd>
         </button>
 
         <AnnouncementBell v-if="user" />
@@ -80,12 +81,13 @@
         <!-- User Dropdown (Teleported to body to prevent Chromium nested backdrop-filter suppression) -->
         <div v-if="user" ref="dropdownRef" class="relative">
           <button
+            ref="dropdownTriggerRef"
             type="button"
             data-testid="sidebar-header-user-trigger"
             :aria-expanded="dropdownOpen"
             aria-haspopup="menu"
             @click="toggleDropdown"
-            class="flex items-center gap-2 rounded-full p-1 transition-colors hover:bg-black/5 dark:hover:bg-white/10"
+            class="sp-focus-ring flex items-center gap-2 rounded-full p-1 transition-colors hover:bg-black/5 dark:hover:bg-white/10"
           >
             <img
               v-if="avatarUrl"
@@ -119,7 +121,7 @@
                 class="fixed z-[60] w-60 max-w-[calc(100vw-24px)]"
                 :style="dropdownStyle"
               >
-                <LiquidGlassSurface variant="sheet" :interactive="false" class="lg-popover-glass p-2">
+                <LiquidGlassSurface variant="sheet" tone="popover" :interactive="false" class="lg-popover-glass p-2">
                   <div class="border-b border-black/8 px-3 py-2 dark:border-white/10">
                     <p class="truncate text-sm font-semibold text-gray-900 dark:text-white">{{ displayName }}</p>
                     <p class="truncate text-xs text-gray-500 dark:text-dark-300">{{ user.email }}</p>
@@ -172,7 +174,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAdminSettingsStore, useAppStore, useAuthStore, useOnboardingStore } from '@/stores'
@@ -180,9 +182,10 @@ import { sanitizeUrl } from '@/utils/url'
 import { FeatureFlags, isFeatureFlagEnabled } from '@/utils/featureFlags'
 import { resolveRouteMetaKeys } from '@/router/title'
 import { resolveSiteBillingMode } from '@/utils/siteBillingMode'
+import { useFloatingPopover } from '../../../composables/useFloatingPopover'
 import { useLayoutMode } from '../../../composables/useLayoutMode'
 import { useCommandPalette } from '../../../composables/useSpatialNavigation'
-import { useSpatialI18n } from '../../../locales'
+import { useShellLocales } from '../../../locales/slices/shell'
 import SpatialNavIsland from '../../../components/SpatialNavIsland.vue'
 import LiquidGlassControlCenter from '../../../components/LiquidGlassControlCenter.vue'
 import LiquidGlassSurface from '../../../components/LiquidGlassSurface.vue'
@@ -194,7 +197,7 @@ import Icon from '@/components/icons/Icon.vue'
 const router = useRouter()
 const route = useRoute()
 const { t } = useI18n()
-const { st } = useSpatialI18n()
+const { st, commandShortcutLabel } = useShellLocales()
 const appStore = useAppStore()
 const authStore = useAuthStore()
 const adminSettingsStore = useAdminSettingsStore()
@@ -203,16 +206,27 @@ const { layoutMode, toggleLayoutMode } = useLayoutMode()
 const { openCommandPalette } = useCommandPalette()
 
 const user = computed(() => authStore.user)
-const dropdownOpen = ref(false)
 const dropdownRef = ref<HTMLElement | null>(null)
+const dropdownTriggerRef = ref<HTMLElement | null>(null)
 const dropdownPanelRef = ref<HTMLElement | null>(null)
-const dropdownTop = ref(76)
-const dropdownLeft = ref(12)
 
-const dropdownStyle = computed(() => ({
-  top: `${dropdownTop.value}px`,
-  left: `${dropdownLeft.value}px`
-}))
+const {
+  isOpen: dropdownOpen,
+  floatingStyle: dropdownStyle,
+  toggle: toggleDropdown,
+  close: closeDropdown
+} = useFloatingPopover({
+  triggerRef: dropdownTriggerRef,
+  panelRef: dropdownPanelRef,
+  ignoreRefs: [dropdownRef],
+  align: 'end',
+  placement: 'bottom',
+  offset: 10,
+  margin: 12,
+  fallbackWidth: 240,
+  fallbackHeight: 220
+})
+
 const docUrl = computed(() => sanitizeUrl(appStore.docUrl))
 const modelPlazaEnabled = computed(() => isFeatureFlagEnabled(FeatureFlags.modelPlaza))
 const avatarUrl = computed(() => user.value?.avatar_url?.trim() || '')
@@ -262,37 +276,13 @@ function toggleMobileSidebar() {
   appStore.toggleMobileSidebar()
 }
 
-function updateDropdownPosition() {
-  if (typeof window === 'undefined' || !dropdownRef.value) return
-  const margin = 12
-  const vw = window.innerWidth || 375
-  const vh = window.innerHeight || 800
-  const rect = dropdownRef.value.getBoundingClientRect()
-  const panelW = Math.min(dropdownPanelRef.value?.offsetWidth || 240, Math.max(200, vw - margin * 2))
-  const panelH = dropdownPanelRef.value?.offsetHeight || 220
-  dropdownLeft.value = Math.round(Math.max(margin, Math.min(rect.right - panelW, vw - panelW - margin)))
-  dropdownTop.value = Math.round(Math.max(margin, Math.min(rect.bottom + 10, Math.max(margin, vh - panelH - margin))))
-}
-
-function toggleDropdown() {
-  dropdownOpen.value = !dropdownOpen.value
-  if (dropdownOpen.value) {
-    updateDropdownPosition()
-    void nextTick(updateDropdownPosition)
-  }
-}
-
-function closeDropdown() {
-  dropdownOpen.value = false
-}
-
 function handleSwitchToIsland() {
-  closeDropdown()
+  closeDropdown({ restoreFocus: false })
   toggleLayoutMode()
 }
 
 async function handleLogout() {
-  closeDropdown()
+  closeDropdown({ restoreFocus: false })
   try {
     await authStore.logout()
   } catch (error) {
@@ -302,7 +292,7 @@ async function handleLogout() {
 }
 
 function handleReplayGuide() {
-  closeDropdown()
+  closeDropdown({ restoreFocus: false })
   onboardingStore.replay()
 }
 
@@ -311,40 +301,12 @@ function formatHeaderMoney(value: number) {
   return `$${value.toFixed(2)}`
 }
 
-function handleClickOutside(event: MouseEvent) {
-  const target = event.target as Node
-  if (
-    dropdownRef.value &&
-    !dropdownRef.value.contains(target) &&
-    (!dropdownPanelRef.value || !dropdownPanelRef.value.contains(target))
-  ) {
-    closeDropdown()
+watch(
+  () => route.path,
+  () => {
+    closeDropdown({ restoreFocus: false })
   }
-}
-
-function handleKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape' && dropdownOpen.value) {
-    closeDropdown()
-  }
-}
-
-function handleViewportChange() {
-  if (dropdownOpen.value) updateDropdownPosition()
-}
-
-onMounted(() => {
-  document.addEventListener('click', handleClickOutside)
-  window.addEventListener('keydown', handleKeydown)
-  window.addEventListener('resize', handleViewportChange, { passive: true })
-  window.addEventListener('scroll', handleViewportChange, { passive: true })
-})
-
-onBeforeUnmount(() => {
-  document.removeEventListener('click', handleClickOutside)
-  window.removeEventListener('keydown', handleKeydown)
-  window.removeEventListener('resize', handleViewportChange)
-  window.removeEventListener('scroll', handleViewportChange)
-})
+)
 </script>
 
 <style scoped>

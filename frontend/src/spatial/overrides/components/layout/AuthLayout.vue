@@ -1,22 +1,7 @@
 <template>
   <div class="lg-canvas-backdrop relative flex min-h-screen flex-col justify-center overflow-x-clip p-4 sm:p-6">
-    <!-- L0 Architectural Canvas: Precision Optical Dot-Matrix + Sculpted Caustic Light Wells -->
-    <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-      <div class="spatial-dot-grid absolute inset-0"></div>
-      <template v-if="!liteMode && lidarBgEnabled">
-        <div
-          class="lg-aurora-orb lg-orb-1 absolute -left-24 -top-24 h-[34rem] w-[34rem] rounded-full blur-[120px] transition-colors duration-500"
-        ></div>
-        <div
-          class="lg-aurora-orb lg-orb-2 absolute -bottom-24 -right-16 h-[36rem] w-[36rem] rounded-full blur-[130px] transition-colors duration-500"
-          style="animation-delay: -5s"
-        ></div>
-        <div
-          class="lg-aurora-orb lg-orb-3 absolute left-1/3 top-1/3 h-[26rem] w-[26rem] rounded-full opacity-65 blur-[135px] transition-colors duration-500"
-          style="animation-delay: -10s"
-        ></div>
-      </template>
-    </div>
+    <!-- L0 Architectural Canvas -->
+    <SpatialStageBackdrop variant="auth" />
 
     <!-- Floating Top Liquid Glass Control Bar -->
     <div class="relative z-20 mx-auto mb-6 flex w-full max-w-5xl items-center justify-between gap-2">
@@ -39,8 +24,8 @@
           <button
             type="button"
             data-testid="auth-theme-toggle"
-            @click="toggleTheme"
-            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-black/5 hover:text-slate-900 dark:text-dark-200 dark:hover:bg-white/10 dark:hover:text-white"
+            @click="toggleColorMode"
+            class="sp-focus-ring flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-black/5 hover:text-slate-900 dark:text-dark-200 dark:hover:bg-white/10 dark:hover:text-white"
             :title="isDark ? t('home.switchToLight') : t('home.switchToDark')"
             :aria-label="isDark ? t('home.switchToLight') : t('home.switchToDark')"
           >
@@ -54,75 +39,85 @@
     <!-- Asymmetric 12-Col Architectural Auth Atelier -->
     <div class="relative z-10 mx-auto w-full max-w-5xl">
       <div class="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-        <!-- Left 5 Cols: Sculpted Liquid Glass Gateway Monolith (Desktop) -->
-        <LiquidGlassSurface
-          variant="sheet"
-          :interactive="true"
-          class="hidden flex-col justify-between p-8 lg:col-span-5 lg:flex"
-        >
-          <div>
-            <template v-if="settingsLoaded">
-              <div class="mb-7 inline-block">
+        <!-- Left 5 Cols: Sculpted Gateway Monolith + Subtle 1px OCULI Architectural Crosshair Frame (Desktop) -->
+        <div class="sp-auth-draft-frame relative hidden lg:col-span-5 lg:flex">
+          <span class="sp-crosshair sp-crosshair--tl" aria-hidden="true"></span>
+          <span class="sp-crosshair sp-crosshair--tr" aria-hidden="true"></span>
+          <span class="sp-crosshair sp-crosshair--bl" aria-hidden="true"></span>
+          <span class="sp-crosshair sp-crosshair--br" aria-hidden="true"></span>
+
+          <LiquidGlassSurface
+            variant="sheet"
+            :interactive="true"
+            class="sp-auth-monolith flex h-full w-full flex-col p-8"
+          >
+            <div>
+              <template v-if="settingsLoaded">
+                <!-- Single-layer logo medallion (zero nested LiquidGlassSurface) -->
+                <div class="mb-7 inline-block">
+                  <div
+                    class="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-white/85 p-2 shadow-sm ring-1 ring-white/90 dark:bg-white/10 dark:ring-white/20"
+                  >
+                    <img v-if="siteLogo" :src="siteLogo" alt="Logo" class="h-full w-full object-contain" />
+                    <PrismBrandMark v-else />
+                  </div>
+                </div>
+
+                <div class="space-y-3">
+                  <SpatialStatusPill
+                    data-testid="auth-gateway-pill"
+                    tone="info"
+                    size="xs"
+                    :pulse="true"
+                    mono
+                    :label="st('home.auth.eyebrow')"
+                  />
+                  <h1 class="lg-hero-title pb-1.5 text-3xl font-extrabold leading-[1.2] tracking-[-0.035em] xl:text-4xl">
+                    {{ siteName }}
+                  </h1>
+                  <p class="text-sm leading-relaxed text-slate-600 dark:text-dark-200">
+                    {{ siteSubtitle }}
+                  </p>
+                </div>
+              </template>
+
+              <!-- Product-Authentic HUBU304Lidar Capability Highlights -->
+              <div class="mt-8 space-y-2.5">
                 <div
-                  class="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-white/85 p-2 shadow-sm ring-1 ring-white/90 dark:bg-white/10 dark:ring-white/20"
+                  v-for="item in highlights"
+                  :key="item.label"
+                  class="flex items-center gap-3 rounded-2xl border border-black/[0.05] bg-white/55 px-3.5 py-2.5 dark:border-white/[0.08] dark:bg-white/[0.04]"
                 >
-                  <img v-if="siteLogo" :src="siteLogo" alt="Logo" class="h-full w-full object-contain" />
-                  <PrismBrandMark v-else />
+                  <span
+                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary-500/12 text-primary-600 dark:bg-primary-400/15 dark:text-primary-200"
+                  >
+                    <Icon :name="item.icon" size="xs" />
+                  </span>
+                  <span class="text-xs font-medium text-slate-800 dark:text-dark-100">
+                    {{ item.label }}
+                  </span>
                 </div>
               </div>
+            </div>
 
-              <div class="space-y-3">
+            <!-- Supported Model Ecosystem Footer -->
+            <div class="mt-8 space-y-3 border-t border-black/[0.06] pt-5 dark:border-white/[0.08]">
+              <div class="flex flex-wrap items-center gap-2">
                 <span
-                  class="inline-flex items-center gap-2 rounded-full bg-primary-500/12 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-primary-700 ring-1 ring-primary-500/25 dark:bg-primary-400/15 dark:text-primary-200 dark:ring-primary-400/30"
+                  v-for="provider in providers"
+                  :key="provider.id"
+                  class="inline-flex items-center gap-1.5 rounded-full bg-white/65 px-2.5 py-1 text-[11px] font-medium text-slate-700 ring-1 ring-black/[0.05] dark:bg-white/[0.07] dark:text-dark-100 dark:ring-white/12"
                 >
-                  <span class="h-1.5 w-1.5 rounded-full bg-primary-500"></span>
-                  <span>{{ st('prism.authCardEyebrow') }}</span>
-                </span>
-                <h1 class="lg-hero-title text-3xl font-extrabold leading-tight tracking-[-0.035em] xl:text-4xl">
-                  {{ siteName }}
-                </h1>
-                <p class="text-sm leading-relaxed text-slate-600 dark:text-dark-200">
-                  {{ siteSubtitle }}
-                </p>
-              </div>
-            </template>
-
-            <!-- Product-Authentic Optical Capability Highlights -->
-            <div class="mt-8 space-y-2.5">
-              <div
-                v-for="item in highlights"
-                :key="item.label"
-                class="flex items-center gap-3 rounded-2xl border border-black/[0.05] bg-white/55 px-3.5 py-2.5 dark:border-white/[0.08] dark:bg-white/[0.04]"
-              >
-                <span
-                  class="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary-500/12 text-primary-600 dark:bg-primary-400/15 dark:text-primary-200"
-                >
-                  <Icon :name="item.icon" size="xs" />
-                </span>
-                <span class="text-xs font-medium text-slate-800 dark:text-dark-100">
-                  {{ item.label }}
+                  <ProviderGlyph :provider="provider.id" size="sm" />
+                  <span>{{ provider.label }}</span>
                 </span>
               </div>
+              <p class="font-mono text-[11px] text-slate-500 dark:text-dark-400">
+                {{ siteName }} · {{ st('home.footer.internalNotice') }}
+              </p>
             </div>
-          </div>
-
-          <!-- Supported Model Ecosystem Footer -->
-          <div class="mt-8 space-y-3 border-t border-black/[0.06] pt-5 dark:border-white/[0.08]">
-            <div class="flex flex-wrap items-center gap-2">
-              <span
-                v-for="provider in providers"
-                :key="provider.id"
-                class="inline-flex items-center gap-1.5 rounded-full bg-white/65 px-2.5 py-1 text-[11px] font-medium text-slate-700 ring-1 ring-black/[0.05] dark:bg-white/[0.07] dark:text-dark-100 dark:ring-white/12"
-              >
-                <ProviderGlyph :provider="provider.id" size="sm" />
-                <span>{{ provider.label }}</span>
-              </span>
-            </div>
-            <p class="font-mono text-[11px] text-slate-500 dark:text-dark-400">
-              &copy; {{ currentYear }} {{ siteName }}
-            </p>
-          </div>
-        </LiquidGlassSurface>
+          </LiquidGlassSurface>
+        </div>
 
         <!-- Mobile Brand Header -->
         <div class="mb-1 text-center lg:hidden">
@@ -135,7 +130,16 @@
                 </div>
               </LiquidGlassSurface>
             </div>
-            <h1 class="lg-hero-title mb-1 text-3xl font-bold tracking-[-0.03em]">
+            <div class="mb-2 flex justify-center">
+              <SpatialStatusPill
+                tone="info"
+                size="xs"
+                :pulse="true"
+                mono
+                :label="st('home.auth.eyebrow')"
+              />
+            </div>
+            <h1 class="lg-hero-title mb-1 pb-1.5 text-3xl font-bold leading-[1.2] tracking-[-0.03em]">
               {{ siteName }}
             </h1>
             <p class="text-sm text-slate-600 dark:text-dark-200">
@@ -156,16 +160,16 @@
         </div>
       </div>
 
-      <!-- Mobile Copyright -->
+      <!-- Mobile Footer Notice -->
       <div class="mt-6 text-center font-mono text-xs text-slate-500 dark:text-dark-400 lg:hidden">
-        &copy; {{ currentYear }} {{ siteName }}
+        {{ siteName }} · {{ st('home.footer.internalNotice') }}
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores'
 import { sanitizeUrl } from '@/utils/url'
@@ -175,50 +179,34 @@ import LiquidGlassControlCenter from '../../../components/LiquidGlassControlCent
 import LiquidGlassSurface from '../../../components/LiquidGlassSurface.vue'
 import PrismBrandMark from '../../../components/PrismBrandMark.vue'
 import ProviderGlyph from '../../../components/ProviderGlyph.vue'
-import { useLidarBackground } from '../../../composables/useLidarBackground'
-import { usePerformanceMode } from '../../../composables/usePerformanceMode'
+import SpatialStageBackdrop from '../../../components/SpatialStageBackdrop.vue'
+import { SpatialStatusPill } from '../../../components/primitives'
+import { initColorMode, useColorMode } from '../../../composables/useColorMode'
 import { useSpatialI18n } from '../../../locales'
 
 const { t } = useI18n()
 const { st } = useSpatialI18n()
 const appStore = useAppStore()
-const { lidarBgEnabled } = useLidarBackground()
-const { liteMode } = usePerformanceMode()
+const { isDark, toggleColorMode } = useColorMode()
 
-const siteName = computed(() => appStore.siteName || 'Sub2API')
+const siteName = computed(
+  () => appStore.cachedPublicSettings?.site_name || appStore.siteName || 'HUBU304Lidar'
+)
 const siteLogo = computed(() =>
-  sanitizeUrl(appStore.siteLogo || '', { allowRelative: true, allowDataUrl: true })
+  sanitizeUrl(appStore.cachedPublicSettings?.site_logo || appStore.siteLogo || '', {
+    allowRelative: true,
+    allowDataUrl: true
+  })
 )
 const siteSubtitle = computed(
-  () => appStore.cachedPublicSettings?.site_subtitle || 'AI API Gateway Platform'
+  () => appStore.cachedPublicSettings?.site_subtitle || st('home.defaultSubtitle')
 )
 const settingsLoaded = computed(() => appStore.publicSettingsLoaded)
-const currentYear = computed(() => new Date().getFullYear())
-const isDark = ref(
-  typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
-)
-
-let themeObserver: MutationObserver | null = null
-
-function toggleTheme() {
-  const html = document.documentElement
-  html.classList.add('theme-switching')
-  const nextDark = !html.classList.contains('dark')
-  html.classList.toggle('dark', nextDark)
-  isDark.value = nextDark
-  localStorage.setItem('theme', nextDark ? 'dark' : 'light')
-  void html.offsetWidth
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      html.classList.remove('theme-switching')
-    })
-  })
-}
 
 const highlights = computed(() => [
-  { icon: 'swap' as const, label: t('home.tags.subscriptionToApi') },
-  { icon: 'shield' as const, label: t('home.tags.stickySession') },
-  { icon: 'chart' as const, label: t('home.tags.realtimeBilling') }
+  { icon: 'beaker' as const, label: st('home.tags.internalResearch') },
+  { icon: 'swap' as const, label: st('home.tags.unifiedProtocol') },
+  { icon: 'shield' as const, label: st('home.tags.memberQuota') }
 ])
 
 const providers = [
@@ -229,33 +217,103 @@ const providers = [
 ]
 
 onMounted(() => {
-  const savedTheme = localStorage.getItem('theme')
-  if (savedTheme === 'light') {
-    document.documentElement.classList.remove('dark')
-  } else if (
-    savedTheme === 'dark' ||
-    (!savedTheme &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches)
-  ) {
-    document.documentElement.classList.add('dark')
-  }
-  isDark.value = document.documentElement.classList.contains('dark')
-
-  if (typeof MutationObserver !== 'undefined') {
-    themeObserver = new MutationObserver(() => {
-      isDark.value = document.documentElement.classList.contains('dark')
-    })
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class']
-    })
-  }
-
+  initColorMode()
   appStore.fetchPublicSettings()
 })
-
-onBeforeUnmount(() => {
-  themeObserver?.disconnect()
-})
 </script>
+
+<style scoped>
+/* Ensure the left brand monolith distributes top identity and bottom ecosystem footer cleanly */
+.sp-auth-monolith :deep(> .relative) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Subtle 1px OCULI architectural crosshair drafting frame around the left brand stage */
+.sp-auth-draft-frame {
+  padding: 6px;
+}
+
+.sp-auth-draft-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--radius-surface) + 6px);
+  border: 1px solid var(--sp-hairline);
+  pointer-events: none;
+}
+
+.sp-crosshair {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.sp-crosshair::before,
+.sp-crosshair::after {
+  content: '';
+  position: absolute;
+  background: rgb(var(--lg-accent-rgb) / 0.52);
+}
+
+.sp-crosshair::before {
+  left: 0;
+  top: 5px;
+  width: 11px;
+  height: 1px;
+}
+
+.sp-crosshair::after {
+  top: 0;
+  left: 5px;
+  width: 1px;
+  height: 11px;
+}
+
+.sp-crosshair--tl {
+  top: -5px;
+  left: -5px;
+}
+
+.sp-crosshair--tr {
+  top: -5px;
+  right: -5px;
+}
+
+.sp-crosshair--bl {
+  bottom: -5px;
+  left: -5px;
+}
+
+.sp-crosshair--br {
+  bottom: -5px;
+  right: -5px;
+}
+
+:global(html[data-ui-effects='lite']) .sp-auth-draft-frame::before,
+:global(html.ui-lite-mode) .sp-auth-draft-frame::before {
+  border-color: var(--lite-border);
+}
+
+:global(html[data-ui-effects='lite']) .sp-crosshair::before,
+:global(html[data-ui-effects='lite']) .sp-crosshair::after,
+:global(html.ui-lite-mode) .sp-crosshair::before,
+:global(html.ui-lite-mode) .sp-crosshair::after {
+  background: var(--lite-border-strong);
+}
+
+@media (forced-colors: active) {
+  .sp-auth-draft-frame::before {
+    border-color: CanvasText;
+  }
+
+  .sp-crosshair::before,
+  .sp-crosshair::after {
+    background: CanvasText;
+  }
+}
+</style>

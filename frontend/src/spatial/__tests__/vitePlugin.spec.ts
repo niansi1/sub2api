@@ -11,6 +11,9 @@ const FAKE_SRC = resolve('/workspace/frontend/src')
 
 describe('spatialUiPlugin overlay architecture', () => {
   it('maps every registered upstream path to its spatial override', () => {
+    expect(SPATIAL_OVERRIDE_MAP['components/common/Toast.vue']).toBe(
+      'spatial/overrides/components/common/Toast.vue'
+    )
     for (const [upstreamRel, overrideRel] of Object.entries(SPATIAL_OVERRIDE_MAP)) {
       const upstreamAbs = resolve(FAKE_SRC, upstreamRel)
       const expectedAbs = resolve(FAKE_SRC, overrideRel)

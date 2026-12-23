@@ -10,35 +10,31 @@
         <!-- ROW 1: 12-Col Asymmetric Telemetry Command Deck (7 + 5) -->
         <section class="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <!-- Left 7 Cols: Optical Gateway Throughput & Cost Command Stage -->
-          <LiquidGlassSurface
-            variant="sheet"
+          <SpatialBentoCard
+            variant="elevated"
+            padding="lg"
             :interactive="false"
-            class="flex flex-col justify-between p-6 sm:p-7 lg:col-span-7"
+            :spotlight="false"
+            class="flex flex-col justify-between lg:col-span-7"
           >
             <!-- Top Status Strip -->
             <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-2.5">
-                <span class="relative flex h-2.5 w-2.5">
-                  <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-400 opacity-75"></span>
-                  <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary-500"></span>
-                </span>
-                <span class="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-primary-700 dark:text-primary-200">
-                  {{ st('cockpit.telemetryStream') }}
-                </span>
-              </div>
+              <SpatialStatusPill tone="info" size="xs" mono :pulse="!liteMode">
+                {{ st('cockpit.telemetryStream') }}
+              </SpatialStatusPill>
 
               <div class="flex items-center gap-2">
-                <span class="rounded-full bg-emerald-500/12 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 ring-1 ring-emerald-500/25 dark:text-emerald-300">
+                <SpatialStatusPill tone="ok" size="xs" mono>
                   {{ stats.active_users }} {{ t('admin.dashboard.activeUsers') }}
-                </span>
+                </SpatialStatusPill>
                 <button
                   type="button"
                   @click="loadDashboardStats"
                   :disabled="chartsLoading"
-                  class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/70 text-slate-600 ring-1 ring-black/8 transition-all hover:bg-white hover:text-slate-900 dark:bg-white/[0.07] dark:text-dark-200 dark:ring-white/15 dark:hover:bg-white/15 dark:hover:text-white"
+                  class="sp-focus-ring inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/75 text-slate-600 ring-1 ring-black/8 transition-colors hover:bg-white hover:text-slate-900 dark:bg-white/[0.07] dark:text-dark-200 dark:ring-white/15 dark:hover:bg-white/15 dark:hover:text-white"
                   :title="t('common.refresh')"
                 >
-                  <Icon name="refresh" size="xs" :class="{ 'animate-spin': chartsLoading }" />
+                  <Icon name="refresh" size="xs" :class="{ 'animate-spin': chartsLoading && !liteMode }" />
                 </button>
               </div>
             </div>
@@ -50,10 +46,10 @@
                 <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-dark-300">
                   01 // {{ t('admin.dashboard.totalTokens') }}
                 </p>
-                <p class="lg-hero-title mt-2 font-mono text-4xl font-bold tabular-nums tracking-[-0.04em] sm:text-[2.75rem] sm:leading-none">
+                <p class="lg-hero-title sp-tabular mt-2 font-mono text-4xl font-bold tracking-[-0.04em] sm:text-[2.75rem] sm:leading-none">
                   {{ formatTokens(stats.total_tokens) }}
                 </p>
-                <div class="mt-3.5 flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
+                <div class="sp-tabular mt-3.5 flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
                   <span
                     class="rounded-full bg-emerald-500/12 px-2.5 py-0.5 font-semibold text-emerald-700 dark:text-emerald-300"
                     :title="t('admin.dashboard.actual')"
@@ -81,14 +77,14 @@
                   02 // {{ t('admin.dashboard.todayTokens') }} · {{ t('admin.dashboard.todayRequests') }}
                 </p>
                 <div class="mt-2 flex items-baseline gap-3">
-                  <p class="font-mono text-3xl font-bold tabular-nums tracking-[-0.03em] text-slate-900 dark:text-white sm:text-4xl">
+                  <p class="sp-tabular font-mono text-3xl font-bold tracking-[-0.03em] text-slate-900 dark:text-white sm:text-4xl">
                     {{ formatTokens(stats.today_tokens) }}
                   </p>
-                  <span class="rounded-full bg-primary-500/12 px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-primary-700 dark:bg-primary-400/20 dark:text-primary-200">
-                    {{ stats.today_requests }} req
-                  </span>
+                  <SpatialStatusPill tone="info" size="xs" mono :dot="false">
+                    {{ stats.today_requests }} {{ st('dashboard.requestsShort') }}
+                  </SpatialStatusPill>
                 </div>
-                <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                <div class="sp-tabular mt-3.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
                   <div class="flex items-center gap-1.5">
                     <span class="text-emerald-600 dark:text-emerald-400" :title="t('admin.dashboard.actual')">
                       ${{ formatCost(stats.today_actual_cost) }}
@@ -115,7 +111,7 @@
                 <p class="font-mono text-[10px] uppercase tracking-widest text-slate-500 dark:text-dark-400">
                   RPM
                 </p>
-                <p class="mt-1 font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-white">
+                <p class="sp-tabular mt-1 font-mono text-xl font-bold tracking-[-0.03em] text-slate-900 dark:text-white">
                   {{ formatTokens(stats.rpm) }}
                 </p>
                 <p class="mt-0.5 text-[10px] text-primary-600 dark:text-primary-300">
@@ -127,11 +123,11 @@
                 <p class="font-mono text-[10px] uppercase tracking-widest text-slate-500 dark:text-dark-400">
                   TPM
                 </p>
-                <p class="mt-1 font-mono text-xl font-bold tabular-nums text-primary-600 dark:text-primary-300">
+                <p class="sp-tabular mt-1 font-mono text-xl font-bold tracking-[-0.03em] text-primary-600 dark:text-primary-300">
                   {{ formatTokens(stats.tpm) }}
                 </p>
                 <p class="mt-0.5 text-[10px] text-slate-500 dark:text-dark-400">
-                  tokens/min
+                  {{ st('dashboard.tokensPerMin') }}
                 </p>
               </div>
 
@@ -139,11 +135,11 @@
                 <p class="font-mono text-[10px] uppercase tracking-widest text-slate-500 dark:text-dark-400">
                   {{ t('admin.dashboard.avgResponse') }}
                 </p>
-                <p class="mt-1 font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-white">
+                <p class="sp-tabular mt-1 font-mono text-xl font-bold tracking-[-0.03em] text-slate-900 dark:text-white">
                   {{ formatDuration(stats.average_duration_ms) }}
                 </p>
                 <p class="mt-0.5 text-[10px] text-slate-500 dark:text-dark-400">
-                  mean latency
+                  {{ st('dashboard.meanLatency') }}
                 </p>
               </div>
 
@@ -151,101 +147,85 @@
                 <p class="font-mono text-[10px] uppercase tracking-widest text-slate-500 dark:text-dark-400">
                   {{ t('admin.dashboard.activeUsers') }}
                 </p>
-                <p class="mt-1 font-mono text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+                <p class="sp-tabular mt-1 font-mono text-xl font-bold tracking-[-0.03em] text-emerald-600 dark:text-emerald-400">
                   {{ stats.active_users }}
                 </p>
-                <p class="mt-0.5 text-[10px] text-slate-500 dark:text-dark-400">
+                <p class="sp-tabular mt-0.5 text-[10px] text-slate-500 dark:text-dark-400">
                   / {{ formatNumber(stats.total_users) }} {{ t('common.total') }}
                 </p>
               </div>
             </div>
-          </LiquidGlassSurface>
+          </SpatialBentoCard>
 
-          <!-- Right 5 Cols: Optical Pool Health Card + 3-Cell Fleet Rack -->
+          <!-- Right 5 Cols: Optical Pool Health Card + 3-Cell OCULI KPI Fleet Rack -->
           <div class="flex flex-col gap-4 lg:col-span-5">
             <OpticalPoolHealthCard :stats="stats" class="flex-1" />
 
-            <!-- 3-Cell Sculpted Fleet Inventory Strip (Zero Pastel Boxes!) -->
-            <div class="grid grid-cols-3 gap-3">
-              <!-- API Keys Cell -->
-              <LiquidGlassSurface variant="card" :interactive="true" class="p-4">
-                <div class="flex items-center justify-between">
-                  <span class="font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-dark-300">
-                    {{ t('admin.dashboard.apiKeys') }}
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <!-- API Keys KPI -->
+              <SpatialKpiCard
+                :label="t('admin.dashboard.apiKeys')"
+                :value="stats.total_api_keys"
+                :progress="ratioPercent(stats.active_api_keys, stats.total_api_keys)"
+                size="md"
+                tone="accent"
+              >
+                <template #subline>
+                  <span class="sp-tabular truncate text-emerald-600 dark:text-emerald-400">
+                    {{ stats.active_api_keys }} {{ t('common.active') }}
                   </span>
-                  <span class="h-1.5 w-1.5 rounded-full bg-primary-400"></span>
-                </div>
-                <p class="mt-2 font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
-                  {{ stats.total_api_keys }}
-                </p>
-                <div class="mt-2 h-1 w-full overflow-hidden rounded-full bg-black/8 dark:bg-white/10">
-                  <div
-                    class="h-full rounded-full bg-gradient-to-r from-primary-400 to-primary-500 transition-all duration-500"
-                    :style="{ width: ratioPercent(stats.active_api_keys, stats.total_api_keys) + '%' }"
-                  ></div>
-                </div>
-                <p class="mt-1.5 font-mono text-[10px] text-emerald-600 dark:text-emerald-400">
-                  {{ stats.active_api_keys }} {{ t('common.active') }}
-                </p>
-              </LiquidGlassSurface>
+                </template>
+              </SpatialKpiCard>
 
-              <!-- Service Accounts Cell -->
-              <LiquidGlassSurface variant="card" :interactive="true" class="p-4">
-                <div class="flex items-center justify-between">
-                  <span class="font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-dark-300">
-                    {{ t('admin.dashboard.accounts') }}
+              <!-- Service Accounts KPI -->
+              <SpatialKpiCard
+                :label="t('admin.dashboard.accounts')"
+                :value="stats.total_accounts"
+                :progress="ratioPercent(stats.normal_accounts, stats.total_accounts)"
+                size="md"
+                :tone="stats.error_accounts > 0 ? 'err' : 'ok'"
+              >
+                <template #subline>
+                  <span class="sp-tabular truncate">
+                    <span class="text-emerald-600 dark:text-emerald-400">
+                      {{ stats.normal_accounts }} {{ t('common.active') }}
+                    </span>
+                    <span v-if="stats.error_accounts > 0" class="ml-1 text-rose-500">
+                      {{ stats.error_accounts }} {{ t('common.error') }}
+                    </span>
                   </span>
-                  <span
-                    class="h-1.5 w-1.5 rounded-full"
-                    :class="stats.error_accounts > 0 ? 'bg-rose-400' : 'bg-emerald-400'"
-                  ></span>
-                </div>
-                <p class="mt-2 font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
-                  {{ stats.total_accounts }}
-                </p>
-                <div class="mt-2 h-1 w-full overflow-hidden rounded-full bg-black/8 dark:bg-white/10">
-                  <div
-                    class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-primary-400 transition-all duration-500"
-                    :style="{ width: ratioPercent(stats.normal_accounts, stats.total_accounts) + '%' }"
-                  ></div>
-                </div>
-                <p class="mt-1.5 truncate font-mono text-[10px]">
-                  <span class="text-emerald-600 dark:text-emerald-400">{{ stats.normal_accounts }} {{ t('common.active') }}</span>
-                  <span v-if="stats.error_accounts > 0" class="ml-1 text-rose-500">{{ stats.error_accounts }} {{ t('common.error') }}</span>
-                </p>
-              </LiquidGlassSurface>
+                </template>
+              </SpatialKpiCard>
 
-              <!-- Users Cell -->
-              <LiquidGlassSurface variant="card" :interactive="true" class="p-4">
-                <div class="flex items-center justify-between">
-                  <span class="font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-dark-300">
-                    {{ t('admin.dashboard.users') }}
+              <!-- Users KPI -->
+              <SpatialKpiCard
+                :label="t('admin.dashboard.users')"
+                :value="formatNumber(stats.total_users)"
+                :delta="`+${stats.today_new_users}`"
+                :progress="ratioPercent(stats.active_users, stats.total_users)"
+                size="md"
+                tone="info"
+              >
+                <template #subline>
+                  <span class="sp-tabular truncate">
+                    {{ stats.active_users }} {{ t('admin.dashboard.activeUsers') }}
                   </span>
-                  <span class="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-emerald-600 dark:text-emerald-300">
-                    +{{ stats.today_new_users }}
-                  </span>
-                </div>
-                <p class="mt-2 font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
-                  {{ formatNumber(stats.total_users) }}
-                </p>
-                <div class="mt-2 h-1 w-full overflow-hidden rounded-full bg-black/8 dark:bg-white/10">
-                  <div
-                    class="h-full rounded-full bg-gradient-to-r from-amber-400 to-primary-400 transition-all duration-500"
-                    :style="{ width: ratioPercent(stats.active_users, stats.total_users) + '%' }"
-                  ></div>
-                </div>
-                <p class="mt-1.5 truncate font-mono text-[10px] text-slate-500 dark:text-dark-300">
-                  {{ stats.active_users }} {{ t('admin.dashboard.activeUsers') }}
-                </p>
-              </LiquidGlassSurface>
+                </template>
+              </SpatialKpiCard>
             </div>
           </div>
         </section>
 
         <!-- ROW 2: Unified Floating Analytical Control Dock + Inline Quick Launch Capsules -->
-        <LiquidGlassSurface variant="card" :interactive="false" class="overflow-visible px-4 py-3 sm:px-5">
+        <SpatialBentoCard
+          variant="glass"
+          padding="none"
+          :interactive="false"
+          :spotlight="false"
+          class="sp-dock-overflow relative z-20 px-4 py-3 sm:px-5"
+        >
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <!-- Left: Time Range + Granularity + Refresh -->
+            <!-- Left: Time Range + Quick Segmented Range + Granularity + Refresh -->
             <div class="flex flex-wrap items-center gap-3">
               <div class="flex items-center gap-2">
                 <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-dark-300">
@@ -258,25 +238,34 @@
                 />
               </div>
 
+              <SpatialSegmentedControl
+                :model-value="activeRangePreset"
+                :options="quickRangeOptions"
+                size="sm"
+                :aria-label="st('dashboard.quickRangeAria')"
+                @update:model-value="applyQuickRange"
+              />
+
               <div class="flex items-center gap-2">
                 <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-dark-300">
                   {{ t('admin.dashboard.granularity') }}
                 </span>
-                <div class="w-28">
-                  <Select
-                    v-model="granularity"
-                    :options="granularityOptions"
-                    @change="loadChartData"
-                  />
-                </div>
+                <SpatialSegmentedControl
+                  :model-value="granularity"
+                  :options="granularityOptions"
+                  size="sm"
+                  :aria-label="st('dashboard.granularityAria')"
+                  @update:model-value="handleGranularityChange"
+                />
               </div>
 
               <button
+                type="button"
                 @click="loadDashboardStats"
                 :disabled="chartsLoading"
-                class="btn btn-secondary text-xs"
+                class="btn btn-secondary sp-focus-ring text-xs"
               >
-                <Icon name="refresh" size="xs" :class="{ 'animate-spin': chartsLoading }" />
+                <Icon name="refresh" size="xs" :class="{ 'animate-spin': chartsLoading && !liteMode }" />
                 <span>{{ t('common.refresh') }}</span>
               </button>
             </div>
@@ -287,7 +276,8 @@
                 v-if="canUseBatchImage"
                 type="button"
                 @click="router.push('/batch-image')"
-                class="group inline-flex items-center gap-2 rounded-full bg-white/65 px-3.5 py-1.5 text-xs font-semibold text-slate-800 ring-1 ring-black/8 transition-all hover:-translate-y-0.5 hover:bg-white dark:bg-white/[0.07] dark:text-white dark:ring-white/15 dark:hover:bg-white/14"
+                class="sp-focus-ring group inline-flex items-center gap-2 rounded-full bg-white/75 px-3.5 py-1.5 text-xs font-semibold text-slate-800 ring-1 ring-black/8 transition-all hover:bg-white dark:bg-white/[0.07] dark:text-white dark:ring-white/15 dark:hover:bg-white/14"
+                :class="!liteMode && 'hover:-translate-y-0.5'"
               >
                 <Icon name="sparkles" size="xs" class="text-primary-500 dark:text-primary-300" />
                 <span>{{ t('admin.dashboard.batchImage') }}</span>
@@ -297,7 +287,8 @@
               <button
                 type="button"
                 @click="router.push('/admin/groups')"
-                class="group inline-flex items-center gap-2 rounded-full bg-white/65 px-3.5 py-1.5 text-xs font-semibold text-slate-800 ring-1 ring-black/8 transition-all hover:-translate-y-0.5 hover:bg-white dark:bg-white/[0.07] dark:text-white dark:ring-white/15 dark:hover:bg-white/14"
+                class="sp-focus-ring group inline-flex items-center gap-2 rounded-full bg-white/75 px-3.5 py-1.5 text-xs font-semibold text-slate-800 ring-1 ring-black/8 transition-all hover:bg-white dark:bg-white/[0.07] dark:text-white dark:ring-white/15 dark:hover:bg-white/14"
+                :class="!liteMode && 'hover:-translate-y-0.5'"
               >
                 <Icon name="grid" size="xs" class="text-emerald-500 dark:text-emerald-300" />
                 <span>{{ t('admin.dashboard.groupPricing') }}</span>
@@ -305,7 +296,7 @@
               </button>
             </div>
           </div>
-        </LiquidGlassSurface>
+        </SpatialBentoCard>
 
         <!-- ROW 3: Asymmetric 5 + 7 Analytical Bento Workbench -->
         <section class="grid grid-cols-1 gap-5 lg:grid-cols-12">
@@ -326,61 +317,139 @@
             />
           </div>
           <div class="lg:col-span-7">
-            <TokenUsageTrend :trend-data="trendData" :loading="chartsLoading" />
+            <TokenUsageTrend
+              :key="`admin-trend-${colorMode}`"
+              :trend-data="trendData"
+              :loading="chartsLoading"
+            />
           </div>
         </section>
 
-        <!-- ROW 4: Top-12 Usage Stream Workbench -->
-        <LiquidGlassSurface variant="sheet" :interactive="false" class="p-5 sm:p-6">
+        <!-- ROW 4: Scannable OCULI Proportional Breakdown Lists (6 + 6) -->
+        <section class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <!-- Model Share Horizontal Bars -->
+          <SpatialBentoCard
+            variant="glass"
+            padding="md"
+            :interactive="false"
+            :spotlight="false"
+            class="lg:col-span-6"
+          >
+            <div class="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-semibold tracking-tight text-slate-900 dark:text-white">
+                  {{ st('dashboard.topModelsShare') }}
+                </h3>
+                <p class="mt-0.5 font-mono text-[10px] text-slate-500 dark:text-dark-400">
+                  {{ st('dashboard.modelMixHint') }}
+                </p>
+              </div>
+              <SpatialSegmentedControl
+                :model-value="modelBarMetric"
+                :options="metricSegmentedOptions"
+                size="sm"
+                :aria-label="st('dashboard.distributionViewAria')"
+                @update:model-value="handleModelBarMetricChange"
+              />
+            </div>
+
+            <SpatialBarList
+              :items="modelShareBars"
+              scale-mode="sum"
+              :max-items="6"
+              :loading="chartsLoading"
+              :empty-text="st('dashboard.noModelShare')"
+            />
+          </SpatialBentoCard>
+
+          <!-- Top Spenders Horizontal Bars (click-through to /admin/usage) -->
+          <SpatialBentoCard
+            variant="glass"
+            padding="md"
+            :interactive="false"
+            :spotlight="false"
+            class="lg:col-span-6"
+          >
+            <div class="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-semibold tracking-tight text-slate-900 dark:text-white">
+                  {{ st('dashboard.topUsersShare') }}
+                </h3>
+                <p class="mt-0.5 font-mono text-[10px] text-slate-500 dark:text-dark-400">
+                  {{ st('dashboard.userMixHint') }}
+                </p>
+              </div>
+              <SpatialStatusPill
+                v-if="rankingTotalActualCost > 0"
+                tone="ok"
+                size="xs"
+                mono
+                :dot="false"
+              >
+                ${{ formatCost(rankingTotalActualCost) }}
+              </SpatialStatusPill>
+            </div>
+
+            <SpatialBarList
+              :items="spenderShareBars"
+              :max-value="rankingTotalActualCost > 0 ? rankingTotalActualCost : undefined"
+              scale-mode="sum"
+              tone="ok"
+              :max-items="6"
+              :interactive="true"
+              :loading="rankingLoading"
+              :empty-text="st('dashboard.noUserRanking')"
+              @select="handleSpenderBarSelect"
+            />
+          </SpatialBentoCard>
+        </section>
+
+        <!-- ROW 5: Top-12 Usage Stream Workbench -->
+        <SpatialBentoCard
+          variant="elevated"
+          padding="md"
+          :interactive="false"
+          :spotlight="false"
+        >
           <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-              <span class="h-2 w-2 rounded-full bg-primary-400 shadow-[0_0_8px_rgb(var(--color-primary-400))]"></span>
+              <span class="h-2 w-2 rounded-full bg-primary-500"></span>
               <h3 class="text-sm font-semibold tracking-tight text-slate-900 dark:text-white">
                 {{ t('admin.dashboard.recentUsage') }} (Top 12)
               </h3>
             </div>
 
-            <div
-              class="inline-flex rounded-full bg-black/[0.05] p-0.5 ring-1 ring-black/[0.06] dark:bg-white/[0.06] dark:ring-white/12"
-              role="group"
-              :aria-label="t('admin.dashboard.recentUsage')"
-            >
-              <button
-                v-for="metric in (['tokens', 'actual_cost'] as const)"
-                :key="metric"
-                type="button"
-                class="rounded-full px-3 py-1 text-xs font-medium transition-all"
-                :class="
-                  userTrendMetric === metric
-                    ? 'bg-primary-600 text-white shadow-sm dark:bg-primary-500/80 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-dark-300 dark:hover:text-white'
-                "
-                :aria-pressed="userTrendMetric === metric"
-                @click="setUserTrendMetric(metric)"
-              >
-                {{ t(metric === 'tokens' ? 'admin.dashboard.tokens' : 'admin.dashboard.actualSpending') }}
-              </button>
-            </div>
+            <SpatialSegmentedControl
+              :model-value="userTrendMetric"
+              :options="metricSegmentedOptions"
+              size="sm"
+              :aria-label="st('dashboard.metricAria')"
+              @update:model-value="handleUserTrendMetricChange"
+            />
           </div>
 
           <div class="h-64">
             <div v-if="userTrendLoading" class="flex h-full items-center justify-center">
               <LoadingSpinner size="md" />
             </div>
-            <Line v-else-if="userTrendChartData" :data="userTrendChartData" :options="lineOptions" />
+            <Line
+              v-else-if="userTrendChartData"
+              :data="userTrendChartData"
+              :options="lineOptions"
+            />
             <div
               v-else
               class="flex h-full flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-black/10 text-center dark:border-white/12"
             >
               <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400 dark:text-dark-400">
-                NO TELEMETRY SIGNAL
+                {{ st('dashboard.noTelemetrySignal') }}
               </span>
               <span class="text-sm text-slate-500 dark:text-dark-300">
                 {{ t('admin.dashboard.noDataAvailable') }}
               </span>
             </div>
           </div>
-        </LiquidGlassSurface>
+        </SpatialBentoCard>
       </template>
     </div>
   </AppLayout>
@@ -391,9 +460,6 @@ import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useAppStore } from '@/stores/app'
-
-const { t } = useI18n()
-const { st } = useSpatialI18n()
 import { adminAPI } from '@/api/admin'
 import type {
   DashboardStats,
@@ -403,16 +469,25 @@ import type {
   UserSpendingRankingItem
 } from '@/types'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import LiquidGlassSurface from '../../../components/LiquidGlassSurface.vue'
-import OpticalPoolHealthCard from '../../../components/OpticalPoolHealthCard.vue'
-import { useSpatialI18n } from '../../../locales'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import Icon from '@/components/icons/Icon.vue'
 import DateRangePicker from '@/components/common/DateRangePicker.vue'
-import Select from '@/components/common/Select.vue'
 import ModelDistributionChart from '@/components/charts/ModelDistributionChart.vue'
 import TokenUsageTrend from '@/components/charts/TokenUsageTrend.vue'
 import { useBatchImageAccess } from '@/composables/useBatchImageAccess'
+import OpticalPoolHealthCard from '../../../components/OpticalPoolHealthCard.vue'
+import {
+  SpatialBentoCard,
+  SpatialSegmentedControl,
+  SpatialStatusPill,
+  type SpatialSegmentedOption,
+  type SpatialSegmentedValue
+} from '../../../components/primitives'
+import SpatialKpiCard from '../../../components/dashboard/SpatialKpiCard.vue'
+import SpatialBarList, { type SpatialBarListItem } from '../../../components/dashboard/SpatialBarList.vue'
+import { useColorMode } from '../../../composables/useColorMode'
+import { usePerformanceMode } from '../../../composables/usePerformanceMode'
+import { useSpatialI18n } from '../../../locales'
 
 import {
   Chart as ChartJS,
@@ -436,9 +511,15 @@ ChartJS.register(
   Filler
 )
 
+const { t } = useI18n()
+const { st } = useSpatialI18n()
+const { isDark, colorMode } = useColorMode()
+const { liteMode } = usePerformanceMode()
+
 const appStore = useAppStore()
 const router = useRouter()
 const { canUseBatchImage, refreshBatchImageAccess } = useBatchImageAccess()
+
 const stats = ref<DashboardStats | null>(null)
 const loading = ref(false)
 const chartsLoading = ref(false)
@@ -450,14 +531,31 @@ const trendData = ref<TrendDataPoint[]>([])
 const modelStats = ref<ModelStat[]>([])
 const userTrend = ref<UserUsageTrendPoint[]>([])
 const userTrendMetric = ref<'tokens' | 'actual_cost'>('tokens')
+const modelBarMetric = ref<'tokens' | 'actual_cost'>('tokens')
 const rankingItems = ref<UserSpendingRankingItem[]>([])
 const rankingTotalActualCost = ref(0)
 const rankingTotalRequests = ref(0)
 const rankingTotalTokens = ref(0)
+
 let chartLoadSeq = 0
 let usersTrendLoadSeq = 0
 let rankingLoadSeq = 0
 const rankingLimit = 12
+
+const SERIES_PALETTE = [
+  '#818cf8',
+  '#c084fc',
+  '#fb923c',
+  '#38bdf8',
+  '#34d399',
+  '#f472b6',
+  '#fbbf24',
+  '#60a5fa',
+  '#a78bfa',
+  '#fb7185',
+  '#2dd4bf',
+  '#facc15'
+]
 
 const formatLocalDate = (date: Date): string => {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
@@ -477,18 +575,42 @@ const defaultRange = getLast24HoursRangeDates()
 const startDate = ref(defaultRange.start)
 const endDate = ref(defaultRange.end)
 
-const granularityOptions = computed(() => [
+const quickRangeOptions = computed<SpatialSegmentedOption[]>(() => [
+  { value: '24h', label: st('dashboard.range24h') },
+  { value: '7d', label: st('dashboard.range7d') },
+  { value: '30d', label: st('dashboard.range30d') }
+])
+
+const granularityOptions = computed<SpatialSegmentedOption[]>(() => [
   { value: 'day', label: t('admin.dashboard.day') },
   { value: 'hour', label: t('admin.dashboard.hour') }
 ])
 
-const isDarkMode = computed(() => {
-  return document.documentElement.classList.contains('dark')
+const metricSegmentedOptions = computed<SpatialSegmentedOption[]>(() => [
+  { value: 'tokens', label: t('admin.dashboard.tokens') },
+  { value: 'actual_cost', label: t('admin.dashboard.actualSpending') }
+])
+
+const activeRangePreset = computed<string>(() => {
+  const today = formatLocalDate(new Date())
+  if (endDate.value !== today) return ''
+  const last24 = getLast24HoursRangeDates().start
+  if (startDate.value === last24 || startDate.value === today) return '24h'
+  const last7 = formatLocalDate(new Date(Date.now() - 6 * 86400000))
+  if (startDate.value === last7) return '7d'
+  const last30 = formatLocalDate(new Date(Date.now() - 29 * 86400000))
+  if (startDate.value === last30) return '30d'
+  return ''
 })
 
+// Reactive Chart.js colors backed by Stage-1 useColorMode()
 const chartColors = computed(() => ({
-  text: isDarkMode.value ? '#e5e7eb' : '#374151',
-  grid: isDarkMode.value ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)'
+  text: isDark.value ? '#e5e7eb' : '#334155',
+  grid: isDark.value ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.08)',
+  tooltipBg: isDark.value ? 'rgba(15, 23, 42, 0.94)' : 'rgba(255, 255, 255, 0.96)',
+  tooltipTitle: isDark.value ? '#f8fafc' : '#0f172a',
+  tooltipBody: isDark.value ? '#cbd5e1' : '#334155',
+  tooltipBorder: isDark.value ? 'rgba(255, 255, 255, 0.14)' : 'rgba(15, 23, 42, 0.1)'
 }))
 
 const lineOptions = computed(() => ({
@@ -512,6 +634,11 @@ const lineOptions = computed(() => ({
       }
     },
     tooltip: {
+      backgroundColor: chartColors.value.tooltipBg,
+      titleColor: chartColors.value.tooltipTitle,
+      bodyColor: chartColors.value.tooltipBody,
+      borderColor: chartColors.value.tooltipBorder,
+      borderWidth: 1,
       itemSort: (a: any, b: any) => {
         const aValue = typeof a?.raw === 'number' ? a.raw : Number(a?.parsed?.y ?? 0)
         const bValue = typeof b?.raw === 'number' ? b.raw : Number(b?.parsed?.y ?? 0)
@@ -576,23 +703,8 @@ const userTrendChartData = computed(() => {
   })
 
   const sortedDates = Array.from(allDates).sort()
-  const palette = [
-    '#818cf8',
-    '#c084fc',
-    '#fb923c',
-    '#38bdf8',
-    '#34d399',
-    '#f472b6',
-    '#fbbf24',
-    '#60a5fa',
-    '#a78bfa',
-    '#fb7185',
-    '#2dd4bf',
-    '#facc15'
-  ]
-
   const datasets = Array.from(userGroups.values()).map((group, idx) => {
-    const color = palette[idx % palette.length]
+    const color = SERIES_PALETTE[idx % SERIES_PALETTE.length]
     return {
       label: group.name,
       data: sortedDates.map((date) => group.data.get(date) ?? 0),
@@ -610,6 +722,47 @@ const userTrendChartData = computed(() => {
     labels: sortedDates,
     datasets
   }
+})
+
+const modelShareBars = computed<SpatialBarListItem[]>(() => {
+  if (!modelStats.value?.length) return []
+  const byCost = modelBarMetric.value === 'actual_cost'
+  return [...modelStats.value]
+    .sort((a, b) =>
+      byCost
+        ? toFiniteNumber(b.actual_cost) - toFiniteNumber(a.actual_cost)
+        : toFiniteNumber(b.total_tokens) - toFiniteNumber(a.total_tokens)
+    )
+    .map((m, idx) => {
+      const value = byCost ? toFiniteNumber(m.actual_cost) : toFiniteNumber(m.total_tokens)
+      return {
+        id: m.model,
+        label: m.model,
+        value,
+        valueText: byCost ? `$${formatCost(value)}` : formatTokens(value),
+        meta: `${formatNumber(m.requests)} ${st('dashboard.requestsShort')}`,
+        color: SERIES_PALETTE[idx % SERIES_PALETTE.length]
+      }
+    })
+})
+
+const spenderShareBars = computed<SpatialBarListItem[]>(() => {
+  if (!rankingItems.value?.length) return []
+  return rankingItems.value.map((item, idx) => {
+    const name =
+      item.username?.trim() ||
+      item.email?.trim() ||
+      t('admin.redeem.userPrefix', { id: item.user_id })
+    return {
+      id: item.user_id,
+      rank: `#${idx + 1}`,
+      label: name,
+      value: toFiniteNumber(item.actual_cost),
+      valueText: `$${formatCost(item.actual_cost)}`,
+      meta: `${formatTokens(item.tokens)} · ${formatNumber(item.requests)} ${st('dashboard.requestsShort')}`,
+      tone: 'ok' as const
+    }
+  })
 })
 
 const ratioPercent = (part: number | null | undefined, total: number | null | undefined): number => {
@@ -666,12 +819,60 @@ const goToUserUsage = (item: UserSpendingRankingItem) => {
   })
 }
 
+const handleSpenderBarSelect = (barItem: SpatialBarListItem) => {
+  const target = rankingItems.value.find((item) => item.user_id === Number(barItem.id))
+  if (target) {
+    goToUserUsage(target)
+  }
+}
+
+const applyQuickRange = (value: SpatialSegmentedValue) => {
+  const now = new Date()
+  const end = formatLocalDate(now)
+  if (value === '24h') {
+    const range = getLast24HoursRangeDates()
+    startDate.value = range.start
+    endDate.value = range.end
+    granularity.value = 'hour'
+  } else if (value === '7d') {
+    startDate.value = formatLocalDate(new Date(now.getTime() - 6 * 86400000))
+    endDate.value = end
+    granularity.value = 'day'
+  } else if (value === '30d') {
+    startDate.value = formatLocalDate(new Date(now.getTime() - 29 * 86400000))
+    endDate.value = end
+    granularity.value = 'day'
+  } else {
+    return
+  }
+  void loadChartData()
+}
+
+const handleGranularityChange = (value: SpatialSegmentedValue) => {
+  if (value !== 'day' && value !== 'hour') return
+  if (granularity.value === value) return
+  granularity.value = value
+  void loadChartData()
+}
+
+const handleModelBarMetricChange = (value: SpatialSegmentedValue) => {
+  if (value === 'tokens' || value === 'actual_cost') {
+    modelBarMetric.value = value
+  }
+}
+
+const handleUserTrendMetricChange = (value: SpatialSegmentedValue) => {
+  if (value === 'tokens' || value === 'actual_cost') {
+    setUserTrendMetric(value)
+  }
+}
+
 const onDateRangeChange = (range: { startDate: string; endDate: string; preset: string | null }) => {
   const start = new Date(range.startDate)
   const end = new Date(range.endDate)
   const daysDiff = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24))
   granularity.value = daysDiff <= 1 ? 'hour' : 'day'
-  loadChartData()
+  void loadChartData()
 }
 
 const loadDashboardSnapshot = async (includeStats: boolean) => {
@@ -709,7 +910,7 @@ const setUserTrendMetric = (metric: 'tokens' | 'actual_cost') => {
   if (userTrendMetric.value === metric) return
   userTrendMetric.value = metric
   userTrend.value = []
-  loadUsersTrend()
+  void loadUsersTrend()
 }
 
 const loadUsersTrend = async () => {
@@ -772,6 +973,12 @@ const loadChartData = async () => {
 
 onMounted(() => {
   void refreshBatchImageAccess()
-  loadDashboardStats()
+  void loadDashboardStats()
 })
 </script>
+
+<style scoped>
+.sp-dock-overflow {
+  overflow: visible !important;
+}
+</style>
