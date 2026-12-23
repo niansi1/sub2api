@@ -850,7 +850,7 @@ onBeforeUnmount(() => {
 })
 </script>
 
-<style scoped>
+<style>
 .sp-home-notice {
   border-radius: var(--radius-panel);
   background: var(--sp-chrome-fill);
@@ -867,12 +867,12 @@ onBeforeUnmount(() => {
   box-shadow: var(--shadow-resting);
 }
 
-:global(.dark) .sp-guidelines-deck {
+.dark .sp-guidelines-deck {
   background: rgba(15, 23, 42, 0.3);
 }
 
-:global(html[data-ui-effects='lite']) .sp-home-notice,
-:global(html.ui-lite-mode) .sp-home-notice {
+html[data-ui-effects='lite'] .sp-home-notice,
+html.ui-lite-mode .sp-home-notice {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   background: var(--lite-surface);
@@ -880,8 +880,8 @@ onBeforeUnmount(() => {
   box-shadow: var(--shadow-resting);
 }
 
-:global(html[data-ui-effects='lite']) .sp-guidelines-deck,
-:global(html.ui-lite-mode) .sp-guidelines-deck {
+html[data-ui-effects='lite'] .sp-guidelines-deck,
+html.ui-lite-mode .sp-guidelines-deck {
   background: var(--lite-surface-sunken);
   border-color: var(--lite-border);
   box-shadow: none;

@@ -39,9 +39,9 @@ const { st } = useSpatialI18n()
 const { colorTheme, colorThemeOptions, setColorTheme } = useColorTheme()
 </script>
 
-<style scoped>
-:global(html[data-ui-effects='lite']) .sp-theme-picker,
-:global(html.ui-lite-mode) .sp-theme-picker {
+<style>
+html[data-ui-effects='lite'] .sp-theme-picker,
+html.ui-lite-mode .sp-theme-picker {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   background: var(--lite-surface-sunken);

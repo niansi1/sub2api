@@ -105,4 +105,41 @@ describe('spatialUiPlugin overlay architecture', () => {
       external: false
     })
   })
+
+  it('intercepts Windows drive-letter absolute paths after Vite alias resolution inside resolveId', async () => {
+    const winSrcRoot = resolve('C:\\workspace\\frontend\\src')
+    const plugin = spatialUiPlugin({ enabled: true, srcRoot: winSrcRoot }) as {
+      resolveId: (
+        this: { resolve: ReturnType<typeof vi.fn> },
+        source: string,
+        importer?: string,
+        opts?: Record<string, unknown>
+      ) => Promise<unknown>
+    }
+
+    const cases = [
+      {
+        source: 'C:\\workspace\\frontend\\src\\views\\HomeView.vue',
+        resolvedId: resolve(winSrcRoot, 'views/HomeView.vue'),
+        expectedId: resolve(winSrcRoot, 'spatial/overrides/views/HomeView.vue')
+      },
+      {
+        source: 'C:/workspace/frontend/src/components/common/Toast.vue',
+        resolvedId: resolve(winSrcRoot, 'components/common/Toast.vue'),
+        expectedId: resolve(winSrcRoot, 'spatial/overrides/components/common/Toast.vue')
+      }
+    ]
+
+    for (const tc of cases) {
+      const mockResolve = vi.fn().mockResolvedValue({ id: tc.resolvedId, external: false })
+      const result = await plugin.resolveId.call(
+        { resolve: mockResolve },
+        tc.source,
+        resolve(winSrcRoot, 'App.vue'),
+        {}
+      )
+      expect(mockResolve).toHaveBeenCalledTimes(1)
+      expect(result).toEqual({ id: tc.expectedId, external: false })
+    }
+  })
 })

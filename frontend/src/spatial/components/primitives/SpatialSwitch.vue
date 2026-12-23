@@ -66,7 +66,7 @@ function handleToggle(): void {
 }
 </script>
 
-<style scoped>
+<style>
 .sp-switch {
   --sp-track-w: 38px;
   --sp-track-h: 22px;
@@ -123,7 +123,7 @@ function handleToggle(): void {
     box-shadow var(--duration-fast) var(--ease-standard);
 }
 
-:global(.dark) .sp-switch-track {
+.dark .sp-switch-track {
   background: rgba(255, 255, 255, 0.14);
   border-color: rgba(255, 255, 255, 0.16);
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
@@ -135,7 +135,7 @@ function handleToggle(): void {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
 
-:global(.dark) .sp-switch--checked .sp-switch-track {
+.dark .sp-switch--checked .sp-switch-track {
   background: rgb(var(--lg-accent-rgb));
   border-color: rgb(var(--color-primary-200) / 0.5);
 }
@@ -176,15 +176,15 @@ function handleToggle(): void {
 
 /* Lite Performance Mode */
 .sp-switch--lite .sp-switch-track,
-:global(html[data-ui-effects='lite']) .sp-switch-track,
-:global(html.ui-lite-mode) .sp-switch-track {
+html[data-ui-effects='lite'] .sp-switch-track,
+html.ui-lite-mode .sp-switch-track {
   box-shadow: none;
   transition: background-color var(--duration-instant) var(--ease-standard);
 }
 
 .sp-switch--lite .sp-switch-thumb,
-:global(html[data-ui-effects='lite']) .sp-switch-thumb,
-:global(html.ui-lite-mode) .sp-switch-thumb {
+html[data-ui-effects='lite'] .sp-switch-thumb,
+html.ui-lite-mode .sp-switch-thumb {
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.22);
   transition: transform var(--duration-fast) var(--ease-standard);
 }

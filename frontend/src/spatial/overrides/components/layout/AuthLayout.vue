@@ -222,9 +222,9 @@ onMounted(() => {
 })
 </script>
 
-<style scoped>
+<style>
 /* Ensure the left brand monolith distributes top identity and bottom ecosystem footer cleanly */
-.sp-auth-monolith :deep(> .relative) {
+.sp-auth-monolith > .relative {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -245,7 +245,7 @@ onMounted(() => {
   pointer-events: none;
 }
 
-.sp-crosshair {
+.sp-auth-draft-frame .sp-crosshair {
   position: absolute;
   width: 11px;
   height: 11px;
@@ -253,56 +253,56 @@ onMounted(() => {
   z-index: 2;
 }
 
-.sp-crosshair::before,
-.sp-crosshair::after {
+.sp-auth-draft-frame .sp-crosshair::before,
+.sp-auth-draft-frame .sp-crosshair::after {
   content: '';
   position: absolute;
   background: rgb(var(--lg-accent-rgb) / 0.52);
 }
 
-.sp-crosshair::before {
+.sp-auth-draft-frame .sp-crosshair::before {
   left: 0;
   top: 5px;
   width: 11px;
   height: 1px;
 }
 
-.sp-crosshair::after {
+.sp-auth-draft-frame .sp-crosshair::after {
   top: 0;
   left: 5px;
   width: 1px;
   height: 11px;
 }
 
-.sp-crosshair--tl {
+.sp-auth-draft-frame .sp-crosshair--tl {
   top: -5px;
   left: -5px;
 }
 
-.sp-crosshair--tr {
+.sp-auth-draft-frame .sp-crosshair--tr {
   top: -5px;
   right: -5px;
 }
 
-.sp-crosshair--bl {
+.sp-auth-draft-frame .sp-crosshair--bl {
   bottom: -5px;
   left: -5px;
 }
 
-.sp-crosshair--br {
+.sp-auth-draft-frame .sp-crosshair--br {
   bottom: -5px;
   right: -5px;
 }
 
-:global(html[data-ui-effects='lite']) .sp-auth-draft-frame::before,
-:global(html.ui-lite-mode) .sp-auth-draft-frame::before {
+html[data-ui-effects='lite'] .sp-auth-draft-frame::before,
+html.ui-lite-mode .sp-auth-draft-frame::before {
   border-color: var(--lite-border);
 }
 
-:global(html[data-ui-effects='lite']) .sp-crosshair::before,
-:global(html[data-ui-effects='lite']) .sp-crosshair::after,
-:global(html.ui-lite-mode) .sp-crosshair::before,
-:global(html.ui-lite-mode) .sp-crosshair::after {
+html[data-ui-effects='lite'] .sp-auth-draft-frame .sp-crosshair::before,
+html[data-ui-effects='lite'] .sp-auth-draft-frame .sp-crosshair::after,
+html.ui-lite-mode .sp-auth-draft-frame .sp-crosshair::before,
+html.ui-lite-mode .sp-auth-draft-frame .sp-crosshair::after {
   background: var(--lite-border-strong);
 }
 
@@ -311,8 +311,8 @@ onMounted(() => {
     border-color: CanvasText;
   }
 
-  .sp-crosshair::before,
-  .sp-crosshair::after {
+  .sp-auth-draft-frame .sp-crosshair::before,
+  .sp-auth-draft-frame .sp-crosshair::after {
     background: CanvasText;
   }
 }

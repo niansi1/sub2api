@@ -116,4 +116,24 @@ describe('OCULI G2 CSS token integrity & Lite Mode optical contract', () => {
       expect(liteBlock).toContain(token)
     }
   })
+
+  it('bans truncated `:global(ancestor) .child` selectors inside Vue SFCs', () => {
+    const vueFiles = import.meta.glob('../**/*.vue', {
+      query: '?raw',
+      import: 'default',
+      eager: true
+    }) as Record<string, string>
+
+    const offenders: Array<{ file: string; match: string }> = []
+    const badGlobalRe = /:global\([^)]+\)\s+[^\s{,]+/g
+
+    for (const [filePath, source] of Object.entries(vueFiles)) {
+      if (filePath.includes('/__tests__/')) continue
+      for (const match of source.matchAll(badGlobalRe)) {
+        offenders.push({ file: filePath, match: match[0] })
+      }
+    }
+
+    expect(offenders).toEqual([])
+  })
 })

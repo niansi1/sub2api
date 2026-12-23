@@ -205,7 +205,7 @@ onBeforeUnmount(() => {
 })
 </script>
 
-<style scoped>
+<style>
 .sp-bento-card {
   --sp-mx: 50%;
   --sp-my: 20%;
@@ -313,7 +313,7 @@ onBeforeUnmount(() => {
   transition: opacity var(--duration-normal) var(--ease-standard);
 }
 
-:global(.dark) .sp-bento-sheen {
+.dark .sp-bento-sheen {
   background: radial-gradient(
     240px circle at var(--sp-mx) var(--sp-my),
     rgba(255, 255, 255, 0.16) 0%,
@@ -349,8 +349,8 @@ onBeforeUnmount(() => {
 
 /* Lite Performance Mode: crisp Porcelain / Obsidian matte, zero blur, zero tilt/spotlight */
 .sp-bento-card--lite,
-:global(html[data-ui-effects='lite']) .sp-bento-card,
-:global(html.ui-lite-mode) .sp-bento-card {
+html[data-ui-effects='lite'] .sp-bento-card,
+html.ui-lite-mode .sp-bento-card {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   background: var(--lite-surface);
@@ -360,18 +360,18 @@ onBeforeUnmount(() => {
 }
 
 .sp-bento-card--lite:hover,
-:global(html[data-ui-effects='lite']) .sp-bento-card:hover,
-:global(html.ui-lite-mode) .sp-bento-card:hover {
+html[data-ui-effects='lite'] .sp-bento-card:hover,
+html.ui-lite-mode .sp-bento-card:hover {
   transform: none;
   box-shadow: var(--shadow-raised);
 }
 
 .sp-bento-card--lite .sp-bento-spotlight,
 .sp-bento-card--lite .sp-bento-sheen,
-:global(html[data-ui-effects='lite']) .sp-bento-spotlight,
-:global(html[data-ui-effects='lite']) .sp-bento-sheen,
-:global(html.ui-lite-mode) .sp-bento-spotlight,
-:global(html.ui-lite-mode) .sp-bento-sheen {
+html[data-ui-effects='lite'] .sp-bento-spotlight,
+html[data-ui-effects='lite'] .sp-bento-sheen,
+html.ui-lite-mode .sp-bento-spotlight,
+html.ui-lite-mode .sp-bento-sheen {
   display: none;
 }
 

@@ -270,15 +270,6 @@ function removeToast(id: string): void {
   color: rgb(15 23 42);
 }
 
-:global(.dark) .sp-toast-close {
-  color: rgb(var(--color-dark-300));
-}
-
-:global(.dark) .sp-toast-close:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-}
-
 .sp-toast-progress-track {
   height: 2px;
   width: 100%;
@@ -326,10 +317,6 @@ function removeToast(id: string): void {
   backdrop-filter: var(--lg-filter-chrome);
 }
 
-:global(.dark) .sp-toast-queue-pill {
-  color: rgb(var(--color-dark-100));
-}
-
 .sp-toast-queue-dot {
   width: 0.38rem;
   height: 0.38rem;
@@ -365,9 +352,7 @@ function removeToast(id: string): void {
 }
 
 /* Lite mode: crisp matte fade, zero blur */
-.sp-toast-viewport--lite .sp-toast-queue-pill,
-:global(html[data-ui-effects='lite']) .sp-toast-queue-pill,
-:global(html.ui-lite-mode) .sp-toast-queue-pill {
+.sp-toast-viewport--lite .sp-toast-queue-pill {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   background: var(--lite-surface-raised);
@@ -414,5 +399,29 @@ function removeToast(id: string): void {
     background: Highlight;
     forced-color-adjust: none;
   }
+}
+</style>
+
+<style>
+html.dark .sp-toast-close {
+  color: rgb(var(--color-dark-300));
+}
+
+html.dark .sp-toast-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+html.dark .sp-toast-queue-pill {
+  color: rgb(var(--color-dark-100));
+}
+
+html[data-ui-effects='lite'] .sp-toast-queue-pill,
+html.ui-lite-mode .sp-toast-queue-pill {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--lite-surface-raised);
+  border-color: var(--lite-border-strong);
+  box-shadow: var(--shadow-resting);
 }
 </style>

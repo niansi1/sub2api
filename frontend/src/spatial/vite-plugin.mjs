@@ -1,4 +1,4 @@
-import { dirname, relative, resolve } from 'node:path'
+import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -124,9 +124,14 @@ export function spatialUiPlugin(options = {}) {
         return this.resolve(stripped, importer, { ...resolveOptions, skipSelf: true })
       }
 
-      // Fast path: only inspect relative, absolute, or `@/` alias imports
+      // Fast path: inspect relative, alias (`@/`), POSIX absolute, and Windows drive-letter absolute paths
+      // (Vite's built-in alias plugin resolves `@/...` to `C:\...` on Windows before `resolveId` runs)
       const isLocalCandidate =
-        source.startsWith('.') || source.startsWith('/') || source.startsWith('@/')
+        source.startsWith('.') ||
+        source.startsWith('/') ||
+        source.startsWith('@/') ||
+        isAbsolute(source) ||
+        /^[A-Za-z]:[\\/]/.test(source)
       if (!isLocalCandidate) {
         return null
       }

@@ -236,7 +236,7 @@ onBeforeUnmount(() => {
 })
 </script>
 
-<style scoped>
+<style>
 .sp-segmented {
   position: relative;
   display: inline-flex;
@@ -290,7 +290,7 @@ onBeforeUnmount(() => {
   opacity: 1;
 }
 
-:global(.dark) .arc-segmented-glider {
+.dark .arc-segmented-glider {
   background: linear-gradient(
     145deg,
     rgb(var(--lg-accent-rgb) / 0.3) 0%,
@@ -333,7 +333,7 @@ onBeforeUnmount(() => {
   font-size: 12.5px;
 }
 
-:global(.dark) .sp-segmented-btn {
+.dark .sp-segmented-btn {
   color: rgb(var(--color-dark-300));
 }
 
@@ -341,7 +341,7 @@ onBeforeUnmount(() => {
   color: rgb(15 23 42);
 }
 
-:global(.dark) .sp-segmented-btn:hover:not(:disabled):not([aria-selected='true']) {
+.dark .sp-segmented-btn:hover:not(:disabled):not([aria-selected='true']) {
   color: #ffffff;
 }
 
@@ -349,7 +349,7 @@ onBeforeUnmount(() => {
   color: rgb(15 23 42);
 }
 
-:global(.dark) .sp-segmented-btn[aria-selected='true'] {
+.dark .sp-segmented-btn[aria-selected='true'] {
   color: #ffffff;
 }
 
@@ -360,7 +360,7 @@ onBeforeUnmount(() => {
   box-shadow: var(--shadow-resting);
 }
 
-:global(.dark) .sp-segmented:not([data-positioned='1']) .sp-segmented-btn[aria-selected='true'] {
+.dark .sp-segmented:not([data-positioned='1']) .sp-segmented-btn[aria-selected='true'] {
   background: rgb(var(--lg-accent-rgb) / 0.28);
   border-color: rgba(255, 255, 255, 0.24);
 }
@@ -388,15 +388,15 @@ onBeforeUnmount(() => {
   color: rgb(var(--color-primary-700));
 }
 
-:global(.dark) .sp-segmented-badge {
+.dark .sp-segmented-badge {
   background: rgb(var(--lg-accent-rgb) / 0.22);
   color: rgb(var(--color-primary-200));
 }
 
 /* Lite Performance Mode: instant flat matte pill, zero blur, zero sliding animation */
 .sp-segmented--lite,
-:global(html[data-ui-effects='lite']) .sp-segmented,
-:global(html.ui-lite-mode) .sp-segmented {
+html[data-ui-effects='lite'] .sp-segmented,
+html.ui-lite-mode .sp-segmented {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   background: var(--lite-surface-sunken);
@@ -405,14 +405,14 @@ onBeforeUnmount(() => {
 }
 
 .sp-segmented--lite .sp-segmented-btn,
-:global(html[data-ui-effects='lite']) .sp-segmented-btn,
-:global(html.ui-lite-mode) .sp-segmented-btn {
+html[data-ui-effects='lite'] .sp-segmented-btn,
+html.ui-lite-mode .sp-segmented-btn {
   transition: none;
 }
 
 .sp-segmented--lite .sp-segmented-btn[aria-selected='true'],
-:global(html[data-ui-effects='lite']) .sp-segmented-btn[aria-selected='true'],
-:global(html.ui-lite-mode) .sp-segmented-btn[aria-selected='true'] {
+html[data-ui-effects='lite'] .sp-segmented-btn[aria-selected='true'],
+html.ui-lite-mode .sp-segmented-btn[aria-selected='true'] {
   background: var(--lite-surface);
   border-color: var(--lite-border-strong);
   box-shadow: var(--shadow-resting);

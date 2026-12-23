@@ -112,13 +112,13 @@ const clampedProgress = computed<number | null>(() => {
 })
 </script>
 
-<style scoped>
+<style>
 .sp-kpi-card {
   --sp-kpi-tone-rgb: var(--lg-accent-rgb);
   --sp-kpi-tone-fg: rgb(var(--color-primary-700));
 }
 
-:global(.dark) .sp-kpi-card {
+.dark .sp-kpi-card {
   --sp-kpi-tone-fg: rgb(var(--color-primary-200));
 }
 
@@ -167,7 +167,7 @@ const clampedProgress = computed<number | null>(() => {
   color: rgb(100 116 139);
 }
 
-:global(.dark) .sp-kpi-kicker {
+.dark .sp-kpi-kicker {
   color: rgb(var(--color-dark-300));
 }
 
@@ -219,7 +219,7 @@ const clampedProgress = computed<number | null>(() => {
   color: rgb(15 23 42);
 }
 
-:global(.dark) .sp-kpi-figure {
+.dark .sp-kpi-figure {
   color: #ffffff;
 }
 
@@ -251,7 +251,7 @@ const clampedProgress = computed<number | null>(() => {
   background: rgb(15 23 42 / 0.08);
 }
 
-:global(.dark) .sp-kpi-meter {
+.dark .sp-kpi-meter {
   background: rgb(255 255 255 / 0.1);
 }
 
@@ -279,13 +279,13 @@ const clampedProgress = computed<number | null>(() => {
   color: rgb(100 116 139);
 }
 
-:global(.dark) .sp-kpi-subline {
+.dark .sp-kpi-subline {
   color: rgb(var(--color-dark-300));
 }
 
 .sp-kpi-card--lite .sp-kpi-meter-fill,
-:global(html[data-ui-effects='lite']) .sp-kpi-meter-fill,
-:global(html.ui-lite-mode) .sp-kpi-meter-fill {
+html[data-ui-effects='lite'] .sp-kpi-meter-fill,
+html.ui-lite-mode .sp-kpi-meter-fill {
   background: rgb(var(--sp-kpi-tone-rgb));
   transition: none;
 }

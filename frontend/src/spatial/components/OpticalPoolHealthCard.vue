@@ -221,13 +221,13 @@ const cacheHitPercent = computed(() => {
 })
 </script>
 
-<style scoped>
+<style>
 .sp-pool-seg {
   transition: width var(--duration-considered) var(--ease-enter);
 }
 
-:global(html[data-ui-effects='lite']) .sp-pool-seg,
-:global(html.ui-lite-mode) .sp-pool-seg {
+html[data-ui-effects='lite'] .sp-pool-seg,
+html.ui-lite-mode .sp-pool-seg {
   transition: none;
 }
 

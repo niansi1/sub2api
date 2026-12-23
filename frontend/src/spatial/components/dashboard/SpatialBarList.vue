@@ -205,7 +205,7 @@ function handleSelect(item: SpatialBarListItem, index: number): void {
 }
 </script>
 
-<style scoped>
+<style>
 .sp-bar-list {
   --sp-bar-rgb: var(--lg-accent-rgb);
   width: 100%;
@@ -279,7 +279,7 @@ function handleSelect(item: SpatialBarListItem, index: number): void {
   border-color: var(--sp-hairline);
 }
 
-:global(.dark) .sp-bar-row--interactive:hover {
+.dark .sp-bar-row--interactive:hover {
   background: rgb(255 255 255 / 0.05);
   border-color: rgb(255 255 255 / 0.1);
 }
@@ -318,7 +318,7 @@ function handleSelect(item: SpatialBarListItem, index: number): void {
   background: rgb(15 23 42 / 0.05);
 }
 
-:global(.dark) .sp-bar-rank {
+.dark .sp-bar-rank {
   color: rgb(var(--color-dark-300));
   background: rgb(255 255 255 / 0.07);
 }
@@ -340,7 +340,7 @@ function handleSelect(item: SpatialBarListItem, index: number): void {
   color: rgb(15 23 42);
 }
 
-:global(.dark) .sp-bar-label {
+.dark .sp-bar-label {
   color: #ffffff;
 }
 
@@ -358,7 +358,7 @@ function handleSelect(item: SpatialBarListItem, index: number): void {
   font-size: 10.5px;
 }
 
-:global(.dark) .sp-bar-meta {
+.dark .sp-bar-meta {
   color: rgb(var(--color-dark-400));
 }
 
@@ -367,7 +367,7 @@ function handleSelect(item: SpatialBarListItem, index: number): void {
   color: rgb(15 23 42);
 }
 
-:global(.dark) .sp-bar-value {
+.dark .sp-bar-value {
   color: rgb(var(--color-dark-50));
 }
 
@@ -379,7 +379,7 @@ function handleSelect(item: SpatialBarListItem, index: number): void {
   color: rgb(100 116 139);
 }
 
-:global(.dark) .sp-bar-pct {
+.dark .sp-bar-pct {
   color: rgb(var(--color-dark-300));
 }
 
@@ -391,7 +391,7 @@ function handleSelect(item: SpatialBarListItem, index: number): void {
   background: rgb(15 23 42 / 0.07);
 }
 
-:global(.dark) .sp-bar-track {
+.dark .sp-bar-track {
   background: rgb(255 255 255 / 0.09);
 }
 
@@ -423,7 +423,7 @@ function handleSelect(item: SpatialBarListItem, index: number): void {
   color: rgb(100 116 139);
 }
 
-:global(.dark) .sp-bar-empty-text {
+.dark .sp-bar-empty-text {
   color: rgb(var(--color-dark-400));
 }
 
@@ -455,9 +455,9 @@ function handleSelect(item: SpatialBarListItem, index: number): void {
   background: rgb(15 23 42 / 0.09);
 }
 
-:global(.dark) .sp-bar-skeleton-label,
-:global(.dark) .sp-bar-skeleton-val,
-:global(.dark) .sp-bar-skeleton-fill {
+.dark .sp-bar-skeleton-label,
+.dark .sp-bar-skeleton-val,
+.dark .sp-bar-skeleton-fill {
   background: rgb(255 255 255 / 0.1);
 }
 
@@ -477,22 +477,22 @@ function handleSelect(item: SpatialBarListItem, index: number): void {
 /* Lite Performance Mode: zero blur, instant crisp flat fill */
 .sp-bar-list--lite .sp-bar-row,
 .sp-bar-list--lite .sp-bar-fill,
-:global(html[data-ui-effects='lite']) .sp-bar-row,
-:global(html[data-ui-effects='lite']) .sp-bar-fill,
-:global(html.ui-lite-mode) .sp-bar-row,
-:global(html.ui-lite-mode) .sp-bar-fill {
+html[data-ui-effects='lite'] .sp-bar-row,
+html[data-ui-effects='lite'] .sp-bar-fill,
+html.ui-lite-mode .sp-bar-row,
+html.ui-lite-mode .sp-bar-fill {
   transition: none;
 }
 
 .sp-bar-list--lite .sp-bar-fill,
-:global(html[data-ui-effects='lite']) .sp-bar-fill,
-:global(html.ui-lite-mode) .sp-bar-fill {
+html[data-ui-effects='lite'] .sp-bar-fill,
+html.ui-lite-mode .sp-bar-fill {
   background: rgb(var(--sp-bar-rgb));
 }
 
 .sp-bar-list--lite .sp-bar-row--interactive:hover,
-:global(html[data-ui-effects='lite']) .sp-bar-row--interactive:hover,
-:global(html.ui-lite-mode) .sp-bar-row--interactive:hover {
+html[data-ui-effects='lite'] .sp-bar-row--interactive:hover,
+html.ui-lite-mode .sp-bar-row--interactive:hover {
   background: var(--lite-surface-sunken);
   border-color: var(--lite-border);
 }

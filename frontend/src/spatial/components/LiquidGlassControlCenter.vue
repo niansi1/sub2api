@@ -405,12 +405,6 @@ function handleSelectLayout(value: SpatialSegmentedValue): void {
   box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
 }
 
-:global(.dark) .sp-swatch-chip {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
-}
-
 .sp-swatch-bar {
   width: 7px;
   border-radius: var(--radius-pill);
@@ -428,5 +422,13 @@ function handleSelectLayout(value: SpatialSegmentedValue): void {
 .lg-studio-pop-leave-to {
   opacity: 0;
   transform: translateY(-6px) scale(0.96);
+}
+</style>
+
+<style>
+html.dark .sp-swatch-chip {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 </style>

@@ -804,6 +804,17 @@ html.liquid-glass-refract .lg-surface.lg-tone-popover {
     inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
+/* Lift leading/trailing icon overlays & buttons above `.input`'s `backdrop-filter` stacking context
+ * so upstream `LoginView` / `UsersView` icons stay razor-sharp in both Light and Dark modes. */
+:where(.relative:has(> .input)) > .absolute:not([class*='z-']) {
+  z-index: 2;
+}
+
+.dark :where(.relative:has(> .input)) > .pointer-events-none svg,
+.dark :where(.relative:has(> .input)) > svg.absolute {
+  color: rgb(var(--color-dark-300));
+}
+
 /* Floating macOS Tahoe Liquid Glass Sidebar */
 .sidebar {
   background: linear-gradient(165deg, var(--lg-light-fill-a) 0%, var(--lg-light-fill-c) 100%);

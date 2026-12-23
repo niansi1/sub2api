@@ -47,7 +47,7 @@ withDefaults(defineProps<SpatialStatusPillProps>(), {
 const { liteMode } = usePerformanceMode()
 </script>
 
-<style scoped>
+<style>
 .sp-status-pill {
   --sp-tone-rgb: var(--tone-neutral-rgb);
   --sp-tone-fg: var(--tone-neutral-fg);
@@ -155,15 +155,15 @@ const { liteMode } = usePerformanceMode()
 
 /* Lite Performance Mode */
 .sp-status-pill--lite,
-:global(html[data-ui-effects='lite']) .sp-status-pill,
-:global(html.ui-lite-mode) .sp-status-pill {
+html[data-ui-effects='lite'] .sp-status-pill,
+html.ui-lite-mode .sp-status-pill {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
 .sp-status-pill--lite .sp-status-halo,
-:global(html[data-ui-effects='lite']) .sp-status-halo,
-:global(html.ui-lite-mode) .sp-status-halo {
+html[data-ui-effects='lite'] .sp-status-halo,
+html.ui-lite-mode .sp-status-halo {
   display: none;
   animation: none;
 }
