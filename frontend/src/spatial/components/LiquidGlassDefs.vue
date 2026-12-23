@@ -122,6 +122,7 @@ const { glassMaterial } = useGlassMaterial()
 const { liteMode } = usePerformanceMode()
 
 const enabled = ref(false)
+let initialized = false
 const maps = reactive<Record<LiquidGlassShape, string>>({
   pill: '',
   chip: '',
@@ -168,19 +169,30 @@ const MODE_PRESETS: Record<GlassMaterialMode, Record<LiquidGlassShape, ShapeOpti
 
 const filterParams = computed(() => MODE_PRESETS[glassMaterial.value] ?? MODE_PRESETS.clear)
 
-onMounted(() => {
-  if (!supportsBackdropSvgFilter()) return
+function ensureOpticalMaps(): void {
+  if (initialized || !supportsBackdropSvgFilter()) return
+  initialized = true
   for (const shape of shapes) {
     maps[shape] = generateLiquidGlassMap(shape)
     specMaps[shape] = generateLiquidGlassSpecularMap(shape)
   }
   if (maps.pill || maps.card || maps.sheet || maps.chip) {
     enabled.value = true
-    document.documentElement.classList.toggle('liquid-glass-refract', !liteMode.value)
+  }
+}
+
+onMounted(() => {
+  if (liteMode.value) return
+  ensureOpticalMaps()
+  if (typeof document !== 'undefined') {
+    document.documentElement.classList.toggle('liquid-glass-refract', enabled.value && !liteMode.value)
   }
 })
 
 watch(liteMode, (isLite) => {
+  if (!isLite) {
+    ensureOpticalMaps()
+  }
   if (typeof document === 'undefined') return
   document.documentElement.classList.toggle('liquid-glass-refract', enabled.value && !isLite)
 })

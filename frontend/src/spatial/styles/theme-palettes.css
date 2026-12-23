@@ -1,11 +1,120 @@
 /* ============================================================================
- * Luminal Prism Optical Color System — 4 Bespoke Apple Liquid Glass Palettes
+ * Luminal Prism Optical Color System
+ *
+ * Layer 1 — Shared design tokens (OCULI-inspired, MIT `lozehq/uiux-agent`):
+ *   motion (`--ease-*`, `--duration-*`), radii (`--radius-*`), 3-tier elevation
+ *   (`--shadow-resting/raised/floating`), semantic status tones (`--tone-*`),
+ *   focus ring, and Lite Mode Porcelain / Obsidian matte surfaces (`--lite-*`).
+ *
+ * Layer 2 — 4 bespoke Liquid Glass palettes on `html[data-color-theme]`:
  *   1. glacier (冰川棱镜 · Tahoe Crystal — signature default)
  *   2. astral  (曜石星芒 · Obsidian Iris)
  *   3. magma   (琥珀晨光 · Desert Titanium)
  *   4. prism   (极光翡翠 · Aurora Opal)
+ *
+ * Every palette exposes `--lg-surface-{light,dark}-{a,b,c}-rgb` tint channels.
+ * `liquid-glass.css` combines them with the active glass material's alpha ramp
+ * (`--lg-alpha-*`) so palette tinting reaches every glass surface.
  * ============================================================================ */
 
+/* ---------------------------------------------------------------------------
+ * Layer 1 — Shared tokens
+ * ------------------------------------------------------------------------- */
+:root {
+  /* Motion */
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-spring: cubic-bezier(0.22, 1.18, 0.36, 1);
+  --duration-instant: 90ms;
+  --duration-fast: 150ms;
+  --duration-normal: 220ms;
+  --duration-considered: 320ms;
+  --duration-spring: 420ms;
+
+  /* Radii */
+  --radius-control: 12px;
+  --radius-panel: 20px;
+  --radius-card: 24px;
+  --radius-surface: 28px;
+  --radius-pill: 9999px;
+
+  /* 3-tier elevation (Porcelain) */
+  --shadow-resting: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.05);
+  --shadow-raised: 0 10px 24px -10px rgb(15 23 42 / 0.18), 0 2px 6px rgb(15 23 42 / 0.06);
+  --shadow-floating: 0 28px 64px -18px rgb(15 23 42 / 0.28), 0 6px 18px -6px rgb(15 23 42 / 0.12);
+
+  /* Semantic status tones (RGB channels + readable foreground) */
+  --tone-ok-rgb: 16 185 129;
+  --tone-warn-rgb: 245 158 11;
+  --tone-err-rgb: 239 68 68;
+  --tone-info-rgb: 14 165 233;
+  --tone-neutral-rgb: 100 116 139;
+  --tone-ok-fg: #047857;
+  --tone-warn-fg: #b45309;
+  --tone-err-fg: #b91c1c;
+  --tone-info-fg: #0369a1;
+  --tone-neutral-fg: #475569;
+
+  /* Focus */
+  --focus-ring: 0 0 0 3px rgb(var(--lg-accent-rgb) / 0.38);
+
+  /* Lite Mode Porcelain matte surfaces */
+  --lite-canvas: #f6f8fb;
+  --lite-surface: #ffffff;
+  --lite-surface-raised: #ffffff;
+  --lite-surface-sunken: #f8fafc;
+  --lite-border: rgb(15 23 42 / 0.1);
+  --lite-border-strong: rgb(15 23 42 / 0.16);
+  --lite-dot: rgb(15 23 42 / 0.11);
+  --lite-scrim: rgb(15 23 42 / 0.46);
+}
+
+:root.dark {
+  /* 3-tier elevation (Obsidian) */
+  --shadow-resting: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 4px rgb(0 0 0 / 0.3);
+  --shadow-raised: 0 12px 28px -10px rgb(0 0 0 / 0.6), 0 2px 8px rgb(0 0 0 / 0.36);
+  --shadow-floating: 0 32px 72px -16px rgb(0 0 0 / 0.78), 0 8px 22px -6px rgb(0 0 0 / 0.42);
+
+  --tone-ok-fg: #6ee7b7;
+  --tone-warn-fg: #fcd34d;
+  --tone-err-fg: #fca5a5;
+  --tone-info-fg: #7dd3fc;
+  --tone-neutral-fg: #cbd5e1;
+
+  /* Lite Mode Obsidian matte surfaces */
+  --lite-canvas: #0b0e14;
+  --lite-surface: #131722;
+  --lite-surface-raised: #171c28;
+  --lite-surface-sunken: #181d2a;
+  --lite-border: rgb(255 255 255 / 0.1);
+  --lite-border-strong: rgb(255 255 255 / 0.16);
+  --lite-dot: rgb(255 255 255 / 0.1);
+  --lite-scrim: rgb(2 4 10 / 0.7);
+}
+
+/* Lite Performance Mode: collapse spring/considered motion to crisp short fades */
+:root[data-ui-effects='lite'],
+:root.ui-lite-mode {
+  --ease-spring: var(--ease-standard);
+  --duration-considered: var(--duration-fast);
+  --duration-spring: var(--duration-fast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ease-spring: var(--ease-standard);
+    --duration-instant: 1ms;
+    --duration-fast: 1ms;
+    --duration-normal: 1ms;
+    --duration-considered: 1ms;
+    --duration-spring: 1ms;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Layer 2 — Palettes
+ * ------------------------------------------------------------------------- */
 :root,
 :root[data-color-theme='glacier'] {
   --color-primary-50: 240 249 255;
@@ -51,12 +160,13 @@
     radial-gradient(ellipse 56% 48% at 86% 20%, rgba(37, 99, 235, 0.2), transparent 58%),
     radial-gradient(ellipse 50% 44% at 50% 92%, rgba(20, 184, 166, 0.15), transparent 62%);
 
-  --lg-surface-dark-a: rgba(240, 249, 255, 0.11);
-  --lg-surface-dark-b: rgba(15, 36, 66, 0.3);
-  --lg-surface-dark-c: rgba(7, 15, 30, 0.44);
-  --lg-surface-light-a: rgba(255, 255, 255, 0.62);
-  --lg-surface-light-b: rgba(242, 248, 255, 0.32);
-  --lg-surface-light-c: rgba(230, 242, 255, 0.44);
+  /* Palette glass tint channels (alpha supplied by the active glass material) */
+  --lg-surface-light-a-rgb: 255 255 255;
+  --lg-surface-light-b-rgb: 242 248 255;
+  --lg-surface-light-c-rgb: 230 242 255;
+  --lg-surface-dark-a-rgb: 240 249 255;
+  --lg-surface-dark-b-rgb: 15 36 66;
+  --lg-surface-dark-c-rgb: 7 15 30;
 
   --lg-btn-grad-top: rgba(56, 189, 248, 0.96);
   --lg-btn-grad-mid: rgba(2, 132, 199, 0.98);
@@ -119,12 +229,12 @@
     radial-gradient(ellipse 56% 48% at 88% 22%, rgba(168, 85, 247, 0.2), transparent 58%),
     radial-gradient(ellipse 50% 44% at 48% 92%, rgba(236, 72, 153, 0.13), transparent 62%);
 
-  --lg-surface-dark-a: rgba(255, 255, 255, 0.11);
-  --lg-surface-dark-b: rgba(30, 28, 70, 0.3);
-  --lg-surface-dark-c: rgba(11, 11, 30, 0.44);
-  --lg-surface-light-a: rgba(255, 255, 255, 0.6);
-  --lg-surface-light-b: rgba(244, 245, 255, 0.3);
-  --lg-surface-light-c: rgba(232, 236, 255, 0.42);
+  --lg-surface-light-a-rgb: 255 255 255;
+  --lg-surface-light-b-rgb: 244 245 255;
+  --lg-surface-light-c-rgb: 232 236 255;
+  --lg-surface-dark-a-rgb: 255 255 255;
+  --lg-surface-dark-b-rgb: 30 28 70;
+  --lg-surface-dark-c-rgb: 11 11 30;
 
   --lg-btn-grad-top: rgba(129, 140, 248, 0.96);
   --lg-btn-grad-mid: rgba(79, 70, 229, 0.98);
@@ -187,12 +297,12 @@
     radial-gradient(ellipse 56% 48% at 88% 22%, rgba(219, 39, 119, 0.16), transparent 58%),
     radial-gradient(ellipse 50% 44% at 50% 92%, rgba(217, 119, 6, 0.18), transparent 62%);
 
-  --lg-surface-dark-a: rgba(255, 245, 236, 0.1);
-  --lg-surface-dark-b: rgba(54, 28, 20, 0.3);
-  --lg-surface-dark-c: rgba(22, 12, 10, 0.44);
-  --lg-surface-light-a: rgba(255, 253, 250, 0.64);
-  --lg-surface-light-b: rgba(255, 246, 238, 0.34);
-  --lg-surface-light-c: rgba(252, 236, 224, 0.44);
+  --lg-surface-light-a-rgb: 255 253 250;
+  --lg-surface-light-b-rgb: 255 246 238;
+  --lg-surface-light-c-rgb: 252 236 224;
+  --lg-surface-dark-a-rgb: 255 245 236;
+  --lg-surface-dark-b-rgb: 54 28 20;
+  --lg-surface-dark-c-rgb: 22 12 10;
 
   --lg-btn-grad-top: rgba(251, 146, 60, 0.96);
   --lg-btn-grad-mid: rgba(234, 88, 12, 0.98);
@@ -255,12 +365,12 @@
     radial-gradient(ellipse 56% 48% at 88% 22%, rgba(14, 165, 233, 0.2), transparent 58%),
     radial-gradient(ellipse 50% 44% at 50% 92%, rgba(139, 92, 246, 0.15), transparent 62%);
 
-  --lg-surface-dark-a: rgba(236, 253, 245, 0.11);
-  --lg-surface-dark-b: rgba(14, 48, 44, 0.3);
-  --lg-surface-dark-c: rgba(6, 20, 20, 0.44);
-  --lg-surface-light-a: rgba(255, 255, 255, 0.62);
-  --lg-surface-light-b: rgba(236, 252, 248, 0.32);
-  --lg-surface-light-c: rgba(220, 246, 240, 0.44);
+  --lg-surface-light-a-rgb: 255 255 255;
+  --lg-surface-light-b-rgb: 236 252 248;
+  --lg-surface-light-c-rgb: 220 246 240;
+  --lg-surface-dark-a-rgb: 236 253 245;
+  --lg-surface-dark-b-rgb: 14 48 44;
+  --lg-surface-dark-c-rgb: 6 20 20;
 
   --lg-btn-grad-top: rgba(52, 211, 153, 0.96);
   --lg-btn-grad-mid: rgba(5, 150, 105, 0.98);

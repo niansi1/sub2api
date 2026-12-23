@@ -3,12 +3,14 @@ import './styles/theme-palettes.css'
 import './styles/liquid-glass.css'
 import './styles/cockpit-system.css'
 import LiquidGlassDefs from './components/LiquidGlassDefs.vue'
+import { initColorMode } from './composables/useColorMode'
 import { initColorTheme } from './composables/useColorTheme'
 import { initGlassMaterial } from './composables/useGlassMaterial'
 import { initLayoutMode } from './composables/useLayoutMode'
 import { initPerformanceMode } from './composables/usePerformanceMode'
 
-// Apply optical tokens synchronously before first paint (zero FOUC)
+// Apply optical tokens & color mode synchronously before first paint (zero FOUC)
+initColorMode()
 initColorTheme()
 initGlassMaterial()
 initLayoutMode()

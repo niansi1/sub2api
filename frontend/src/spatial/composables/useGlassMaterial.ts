@@ -22,25 +22,33 @@ function readSavedMaterial(): GlassMaterialMode {
   if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
     return 'clear'
   }
-  const saved = localStorage.getItem(STORAGE_KEY) as GlassMaterialMode | null
-  return saved && VALID_MODES.has(saved) ? saved : 'clear'
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY) as GlassMaterialMode | null
+    return saved && VALID_MODES.has(saved) ? saved : 'clear'
+  } catch {
+    return 'clear'
+  }
 }
 
 const currentMaterial = ref<GlassMaterialMode>(readSavedMaterial())
 const refractionSupported = ref<boolean>(false)
 
-export function applyGlassMaterial(mode: GlassMaterialMode) {
+export function applyGlassMaterial(mode: GlassMaterialMode): void {
   const safeMode = VALID_MODES.has(mode) ? mode : 'clear'
   currentMaterial.value = safeMode
   if (typeof document !== 'undefined') {
     document.documentElement.dataset.glassMaterial = safeMode
   }
   if (typeof localStorage !== 'undefined') {
-    localStorage.setItem(STORAGE_KEY, safeMode)
+    try {
+      localStorage.setItem(STORAGE_KEY, safeMode)
+    } catch {
+      // Ignore storage access restrictions
+    }
   }
 }
 
-export function initGlassMaterial() {
+export function initGlassMaterial(): void {
   refractionSupported.value = supportsBackdropSvgFilter()
   applyGlassMaterial(readSavedMaterial())
 }

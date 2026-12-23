@@ -3,7 +3,7 @@ import upstreamConfig from '../../tailwind.config.js'
 /**
  * Spatial Liquid Glass Tailwind configuration.
  * Extends upstream `tailwind.config.js` via `presets` so upstream changes merge with zero conflicts,
- * while converting `primary` and `dark` palettes + shadows/gradients into live CSS-variable optical tokens.
+ * while converting `primary` and `dark` palettes + OCULI motion/elevation/radii into live CSS tokens.
  */
 export default {
   presets: [upstreamConfig],
@@ -37,11 +37,40 @@ export default {
           800: 'rgb(var(--color-dark-800) / <alpha-value>)',
           900: 'rgb(var(--color-dark-900) / <alpha-value>)',
           950: 'rgb(var(--color-dark-950) / <alpha-value>)'
+        },
+        tone: {
+          ok: 'rgb(var(--tone-ok-rgb) / <alpha-value>)',
+          warn: 'rgb(var(--tone-warn-rgb) / <alpha-value>)',
+          err: 'rgb(var(--tone-err-rgb) / <alpha-value>)',
+          info: 'rgb(var(--tone-info-rgb) / <alpha-value>)',
+          neutral: 'rgb(var(--tone-neutral-rgb) / <alpha-value>)'
         }
       },
+      borderRadius: {
+        control: 'var(--radius-control)',
+        panel: 'var(--radius-panel)',
+        card: 'var(--radius-card)',
+        surface: 'var(--radius-surface)'
+      },
       boxShadow: {
+        resting: 'var(--shadow-resting)',
+        raised: 'var(--shadow-raised)',
+        floating: 'var(--shadow-floating)',
         glow: '0 0 22px rgb(var(--color-primary-500) / 0.34)',
         'glow-lg': '0 0 42px rgb(var(--color-primary-500) / 0.44)'
+      },
+      transitionTimingFunction: {
+        enter: 'var(--ease-enter)',
+        standard: 'var(--ease-standard)',
+        exit: 'var(--ease-exit)',
+        spring: 'var(--ease-spring)'
+      },
+      transitionDuration: {
+        instant: 'var(--duration-instant)',
+        fast: 'var(--duration-fast)',
+        normal: 'var(--duration-normal)',
+        considered: 'var(--duration-considered)',
+        spring: 'var(--duration-spring)'
       },
       backgroundImage: {
         'gradient-primary':
